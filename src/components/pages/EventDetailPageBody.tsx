@@ -12,7 +12,6 @@ import {
   Maximize2,
   MessageCircle,
   Phone,
-  Sparkles,
   X,
 } from "lucide-react";
 import {
@@ -202,7 +201,13 @@ export default function EventDetailPageBody({
                     {event.pricingNote}
                   </span>
                 </div>
-                <Sparkles className="h-5 w-5 text-[#D4AF37]/70" />
+                <a
+                  href={BOOKING_PHONE_TEL}
+                  className="inline-flex items-center gap-1.5 font-festive-sans text-[12px] font-semibold text-[#F8E7BD]/75 transition-colors hover:text-[#D4AF37]"
+                >
+                  <Phone className="h-3.5 w-3.5 text-[#D4AF37]" />
+                  Call for pricing
+                </a>
               </div>
             )}
 

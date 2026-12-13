@@ -4,13 +4,21 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import {
-  ArrowUpRight,
+  Cake,
   CalendarDays,
   Check,
+  Clock,
+  Film,
+  Flame,
+  Gamepad2,
   Maximize2,
   MessageCircle,
+  Mic2,
+  Music,
   Phone,
-  Sparkles,
+  Tent,
+  Waves,
+  type LucideIcon,
 } from "lucide-react";
 import {
   BOOKING_PHONE_DISPLAY,
@@ -95,36 +103,21 @@ function CelebrationParticles({ theme }: { theme: CelebrationEvent["theme"] }) {
   );
 }
 
-function PriceValue({
-  value,
-  accent = false,
-}: {
-  value: string;
-  accent?: boolean;
-}) {
-  const match = value.match(/^(.*?)\s+per\s+(.*)$/i);
+const HIGHLIGHT_ICONS: Array<{ match: RegExp; icon: LucideIcon }> = [
+  { match: /dj|music|dance/i, icon: Music },
+  { match: /karaoke/i, icon: Mic2 },
+  { match: /cake/i, icon: Cake },
+  { match: /tent|stay/i, icon: Tent },
+  { match: /bonfire|fire/i, icon: Flame },
+  { match: /countdown|midnight/i, icon: Clock },
+  { match: /pool|swim/i, icon: Waves },
+  { match: /movie|screening/i, icon: Film },
+  { match: /game/i, icon: Gamepad2 },
+];
 
+function getHighlightIcon(highlight: string): LucideIcon {
   return (
-    <span
-      className={`block font-festive-display font-bold leading-tight ${
-        accent ? "text-[#F8E7BD]" : "text-[#FFF5E6]"
-      }`}
-    >
-      {match ? (
-        <>
-          <span className="text-[26px] tracking-tight sm:text-[30px]">
-            {match[1]}
-          </span>
-          <span className="ml-1.5 font-festive-sans text-[12px] font-semibold text-[#FFF5E6]/60">
-            per {match[2]}
-          </span>
-        </>
-      ) : (
-        <span className="text-[24px] tracking-tight sm:text-[28px]">
-          {value}
-        </span>
-      )}
-    </span>
+    HIGHLIGHT_ICONS.find(({ match }) => match.test(highlight))?.icon ?? Check
   );
 }
 
@@ -151,10 +144,10 @@ function CelebrationCard({
 
   return (
     <motion.article
-      className={`festive-scope ${themeClass} group relative flex h-full flex-col overflow-hidden rounded-[28px] border shadow-[0_30px_90px_rgba(0,0,0,0.4)] transition-[border-color,transform] duration-500 hover:-translate-y-1 ${
+      className={`festive-scope ${themeClass} group relative flex h-full flex-col overflow-hidden rounded-2xl border shadow-xl hover:shadow-2xl transition-[border-color,translate,box-shadow] duration-500 hover:-translate-y-1 ${
         isChristmas
-          ? "festive-card-christmas border-[#D4AF37]/25 hover:border-[#D4AF37]/55"
-          : "festive-card-new-year border-[#D4AF37]/25 hover:border-[#D4AF37]/60"
+          ? "festive-card-christmas hover:shadow-emerald-500/20 border-[#D4AF37]/25 hover:border-[#D4AF37]/55"
+          : "festive-card-new-year hover:shadow-indigo-500/20 border-[#D4AF37]/25 hover:border-[#D4AF37]/60"
       }`}
       initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -165,20 +158,21 @@ function CelebrationCard({
       <CelebrationParticles theme={event.theme} />
 
       {/* Poster */}
-      <div className="relative z-[3] px-3.5 pt-3.5 sm:px-4 sm:pt-4">
+      <div className="relative z-[3] ">
         <button
           type="button"
           onClick={(clickEvent) =>
             onPreviewPoster(event, clickEvent.currentTarget)
           }
-          className="group/poster relative block w-full overflow-hidden rounded-[20px] border border-[#D4AF37]/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+          className="group/poster relative block w-full overflow-hidden cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
           aria-label={`View full poster for ${event.title}`}
         >
           <span
-            className={`relative block h-[300px] w-full p-2 sm:h-[360px] lg:h-[400px] ${
+            className={`relative block w-full pt-12 ${
               isChristmas ? "bg-[#0a1a13]" : "bg-[#060d1b]"
             }`}
           >
+            <span aria-hidden="true" className="absolute inset-0 scale-110 bg-cover bg-center opacity-45 blur-xl" style={{ backgroundImage: `url(${event.poster.src})` }} />
             <Image
               src={event.poster.src}
               alt={event.poster.alt}
@@ -187,20 +181,20 @@ function CelebrationCard({
               loading="lazy"
               sizes="(min-width: 1024px) 560px, (min-width: 640px) 90vw, 100vw"
               unoptimized
-              className="h-full w-full object-contain"
+              className="relative aspect-[10/11] h-auto w-full object-fill transition-[filter] duration-500 group-hover/poster:brightness-110"
             />
           </span>
 
+
           {/* Date badge */}
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/35 bg-[#04100c]/80 px-3 py-1.5 font-festive-sans text-[11px] font-semibold text-[#F8E7BD] backdrop-blur-sm sm:text-[12px]">
+          <span className="absolute left-3 top-2 max-w-[calc(100%-4rem)] inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/35 bg-[#04100c]/80 px-3 py-1.5 font-festive-sans text-[11px] font-semibold text-[#F8E7BD] backdrop-blur-sm sm:text-[12px]">
             <CalendarDays className="h-3.5 w-3.5" />
-            {event.dateLabel}
+            {event.dateLabel.replace("December", "Dec").replace("January", "Jan")}
           </span>
 
           {/* Full poster affordance */}
-          <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-2.5 py-1.5 font-festive-sans text-[11px] font-semibold text-white/90 backdrop-blur-sm transition-colors group-hover/poster:border-[#D4AF37]/60 group-hover/poster:text-[#F8E7BD]">
+          <span className="absolute right-3 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white/90 backdrop-blur-sm transition-colors group-hover/poster:border-[#D4AF37]/60 group-hover/poster:text-[#F8E7BD]">
             <Maximize2 className="h-3.5 w-3.5" />
-            <span className="hidden xs:inline">Full poster</span>
           </span>
 
           {status === "live" && (
@@ -213,64 +207,59 @@ function CelebrationCard({
       </div>
 
       {/* Content */}
-      <div className="relative z-[3] flex flex-1 flex-col px-5 pb-6 pt-5 sm:px-6 sm:pb-7 sm:pt-6">
+      <div className="relative z-[3] flex flex-1 flex-col p-4 sm:p-5">
         <span className="font-festive-sans text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
           {isChristmas ? "Festive Season 2026" : "New Year's Eve 2026"}
         </span>
 
         <h3
           id={`festive-${event.id}-title`}
-          className="mt-2 font-festive-display text-[clamp(26px,2.4vw,34px)] font-extrabold leading-[1.1] text-[#FFF5E6]"
+          className="mt-1 font-serif text-[clamp(1.8rem,7.5vw,2rem)] font-semibold leading-[1.08] tracking-tight text-balance text-[#FFF5E6]"
         >
           {event.title}
         </h3>
-        <p className="mt-2 font-festive-sans text-[15px] font-medium leading-relaxed text-[#F8E7BD]/90 sm:text-[16px]">
+        <p className="mt-2 font-sans text-sm leading-relaxed text-[#FFF5E6]/80">
           {event.subtitle}
         </p>
 
-        <ul className="mt-4 grid gap-2.5">
-          {event.highlights.map((highlight) => (
-            <li
-              key={highlight}
-              className="flex items-start gap-2.5 font-festive-sans text-[14px] leading-snug text-[#FFF5E6]/85 sm:text-[15px]"
-            >
-              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10">
-                <Check className="h-2.5 w-2.5 text-[#D4AF37]" />
+        <div className="mt-4 mb-4 flex flex-wrap gap-1.5">
+          {event.highlights.map((highlight) => {
+            const Icon = getHighlightIcon(highlight);
+            return (
+              <span
+                key={highlight}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/20 bg-white/5 px-2.5 py-1 font-sans text-xs font-medium text-[#FFF5E6]/90"
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0 text-[#D4AF37]" />
+                {highlight}
               </span>
-              {highlight}
-            </li>
-          ))}
-        </ul>
+            );
+          })}
+        </div>
 
         {/* Pricing */}
         <div
-          className={`mt-5 rounded-2xl px-4 py-4 ${
-            isChristmas ? "festive-panel" : "festive-panel festive-panel-new-year"
-          }`}
+          className="mt-auto flex min-h-20 items-center justify-between gap-2 rounded-xl border border-amber-400/35 bg-amber-400/10 px-3 py-3 font-festive-sans sm:px-4"
         >
-          {event.pricing ? (
-            <div className="grid gap-3 sm:grid-cols-[1.15fr_1fr] sm:gap-4">
-              {event.pricing.map((line, lineIndex) => (
-                <div key={line.label}>
-                  <span className="block font-festive-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[#FFF5E6]/55">
-                    {line.label}
-                  </span>
-                  <PriceValue value={line.value} accent={lineIndex > 0} />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <span className="block font-festive-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[#FFF5E6]/55">
-                  Pricing
+          {event.pricing ? event.pricing.map((line, index) => {
+            const [amount, unit] = line.value.split(" per ");
+            return (
+              <div key={line.label} className="last:text-right">
+                <span className="block text-[11px] font-semibold uppercase text-[#FFF5E6]/75">{line.label}</span>
+                <span className={`font-bold tabular-nums ${index ? "text-xl" : "text-2xl text-[#F8E7BD]"}`}>
+                  {amount}
                 </span>
-                <span className="mt-1 block font-festive-display text-[24px] font-extrabold leading-tight tracking-tight text-[#FFF5E6] sm:text-[27px]">
-                  {event.pricingNote ?? "Contact for pricing"}
-                </span>
+                {!index && unit && <span className="hidden text-xs text-[#FFF5E6]/75 sm:inline"> /{unit}</span>}
               </div>
-              <Sparkles className="h-5 w-5 shrink-0 text-[#D4AF37]/70" />
-            </div>
+            );
+          }) : (
+            <a href={BOOKING_PHONE_TEL} className="flex w-full items-center justify-between gap-2 text-[#F8E7BD] hover:underline">
+              <span>
+                <span className="block text-[11px] font-semibold uppercase text-[#FFF5E6]/75">Pricing</span>
+                <span className="text-lg font-bold sm:text-xl">{event.pricingNote ?? "Contact for Pricing"}</span>
+              </span>
+              <Phone className="h-5 w-5 shrink-0 text-[#D4AF37]" />
+            </a>
           )}
         </div>
 
@@ -286,12 +275,12 @@ function CelebrationCard({
           />
         </div>
 
-        <div className="mt-auto pt-6">
-          <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="pt-5">
+          <div className="grid gap-2.5">
             <button
               type="button"
               onClick={() => onOpenEvent(event.id)}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D4AF37]/55 bg-[#D4AF37]/12 px-4 py-3 font-festive-sans text-[13px] font-bold text-[#F8E7BD] transition-colors duration-300 hover:bg-[#D4AF37]/22 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/55 bg-[#D4AF37]/12 px-4 py-3 font-festive-sans text-[13px] font-bold text-[#F8E7BD] transition-colors duration-300 hover:bg-[#D4AF37]/22 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
             >
               View Details
             </button>
@@ -299,28 +288,16 @@ function CelebrationCard({
               href={getCelebrationWhatsAppUrl(event)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 py-3 font-festive-sans text-[13px] font-bold text-white transition-colors hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              className="inline-flex w-full items-center justify-center order-first gap-2 rounded-xl bg-emerald-700 px-4 py-3 font-festive-sans text-[13px] font-bold text-white transition-colors hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             >
               <MessageCircle className="h-4 w-4" />
               Book on WhatsApp
             </a>
           </div>
 
-          <button
-            type="button"
-            onClick={(clickEvent) =>
-              onPreviewPoster(event, clickEvent.currentTarget)
-            }
-            className="mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 font-festive-sans text-[12px] font-semibold text-[#FFF5E6]/65 transition-colors hover:text-[#D4AF37] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
-          >
-            <Maximize2 className="h-3.5 w-3.5" />
-            View full poster
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </button>
-
           <a
             href={BOOKING_PHONE_TEL}
-            className="mt-2 inline-flex w-full items-center justify-center gap-1.5 font-festive-sans text-[12px] font-medium text-[#FFF5E6]/55 transition-colors hover:text-[#D4AF37]"
+            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 font-festive-sans text-[12px] font-medium text-[#FFF5E6]/55 transition-colors hover:text-[#D4AF37]"
           >
             <Phone className="h-3.5 w-3.5" />
             Or call {BOOKING_PHONE_DISPLAY}
@@ -367,21 +344,20 @@ export default function FestiveCelebrations({
           <span className="festive-eyebrow mb-3 block font-festive-sans text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
             Exclusive Festive Experiences
           </span>
-          <h2 className="font-festive-display text-[clamp(34px,4.4vw,56px)] font-extrabold leading-[1.05] text-white">
+          <h2 className="font-serif text-[clamp(40px,5vw,64px)] font-semibold leading-[1.05] text-white">
             Celebrate Under the{" "}
-            <span className="festive-heading-accent text-[#D4AF37]">Stars</span>
+            <span className="festive-heading-accent italic text-[#D4AF37]">Stars</span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl font-festive-sans text-[15px] leading-relaxed text-sand/80 sm:text-[17px]">
-            Two unforgettable celebrations. One extraordinary escape into
-            nature.
+            {visibleEvents.length > 1 ? "Two unforgettable celebrations. One extraordinary escape into nature." : visibleEvents[0].event.dateLabel}
           </p>
         </div>
 
         <div
           className={`mx-auto grid gap-6 lg:gap-8 ${
             visibleEvents.length > 1
-              ? "max-w-6xl items-stretch lg:grid-cols-2"
-              : "max-w-xl"
+              ? "max-w-md items-stretch lg:max-w-[928px] lg:grid-cols-2"
+              : "max-w-md"
           }`}
         >
           {visibleEvents.map(({ event, status }, index) => (

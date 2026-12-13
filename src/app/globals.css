@@ -129,7 +129,7 @@ body {
 
 /* Scrolled navbar: more opaque glass so links stay readable over posters. */
 .glass-nav-scrolled {
-  background: rgba(3, 10, 22, 0.9);
+  background: #0b0f1a;
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   border-bottom: 1px solid rgba(214, 200, 179, 0.14);
@@ -138,7 +138,7 @@ body {
 }
 
 html.light .glass-nav-scrolled {
-  background: rgba(252, 251, 247, 0.95) !important;
+  background: #fcfbf7 !important;
   border-bottom-color: rgba(59, 44, 22, 0.16) !important;
   box-shadow: 0 12px 34px rgba(59, 44, 22, 0.1);
 }
@@ -438,37 +438,19 @@ html.light .notification-panel [data-notification-item]:focus-visible {
 }
 
 .customer-assistance-trigger {
-  background: rgba(8, 15, 32, 0.94);
-  color: #f8e7bd;
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.38);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  background: #183B2B;
+  border: 1.5px solid #C6A66B;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 24%);
+}
+
+.customer-assistance-trigger svg,
+html.light button.customer-assistance-trigger svg {
+  color: #E8CF99 !important;
 }
 
 .customer-assistance-trigger:hover {
-  border-color: rgba(212, 175, 55, 0.7);
-  color: #ffffff;
+  box-shadow: 0 0 20px rgb(218 180 107 / 50%);
 }
-
-html.light .customer-assistance-trigger {
-  background: rgba(255, 250, 240, 0.97) !important;
-  color: #6b4a12 !important;
-  border-color: rgba(139, 94, 26, 0.28) !important;
-  box-shadow: 0 14px 38px rgba(59, 44, 22, 0.16);
-}
-
-html.light button.customer-assistance-trigger {
-  background: rgba(255, 250, 240, 0.97) !important;
-  color: #6b4a12 !important;
-  border-color: rgba(139, 94, 26, 0.28) !important;
-}
-
-html.light button.customer-assistance-trigger:hover {
-  border-color: rgba(139, 94, 26, 0.55) !important;
-  color: #2f210c !important;
-}
-
 html.light .customer-assistance-tooltip {
   background: #fffaf0 !important;
   color: #5a3c12 !important;
@@ -513,6 +495,19 @@ html.light .customer-assistance-panel a[href^="tel:"] {
   box-shadow: 0 28px 90px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(24px) saturate(140%);
   -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+
+html.light #concierge-panel :is(button, a, svg, p, span) {
+  color: #fff5e6 !important;
+}
+
+html.light #concierge-panel textarea {
+  background: #182237 !important;
+  color: #fff5e6 !important;
+}
+
+html.light #concierge-panel textarea::placeholder {
+  color: #c7cedb !important;
 }
 
 html.light .concierge-panel {

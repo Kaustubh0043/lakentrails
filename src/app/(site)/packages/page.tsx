@@ -13,12 +13,7 @@ export const metadata: Metadata = createPageMetadata({
 export default function PackagesPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="Stays & Day Visits"
-        title="Accommodation"
-        accent="packages"
-        description="Clear, verified pricing for day outings and luxury glamping stays. Rates differ on long weekends and holidays."
-      />
+      <PageHeader title="Accommodation packages" />
       <PackagesPageBody />
     </>
   );

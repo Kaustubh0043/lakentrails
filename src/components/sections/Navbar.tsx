@@ -369,6 +369,7 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
   };
 
   const navLinks = [
+    { name: "Home", href: "/" },
     { name: "About", href: "/about" },
     { name: "Experiences", href: "/experiences" },
     { name: "Packages", href: "/packages" },
@@ -447,7 +448,7 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
         className={`fixed left-0 top-0 z-50 w-full transition-all duration-500 ${
           isScrolled
             ? "glass-nav-scrolled shadow-lg"
-            : "border-b border-transparent bg-transparent"
+            : "glass-nav-scrolled"
         }`}
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -482,7 +483,7 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
           )}
         </div>
 
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4 md:px-12">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 2xl:px-12">
           {/* Logo / Branding */}
           <Link href="/" className="group flex shrink-0 items-center gap-3">
             <img
@@ -496,9 +497,9 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
           </Link>
 
           {/* Desktop Nav Links */}
-          <div className="hidden items-center gap-5 xl:flex 2xl:gap-6">
+          <div className="hidden items-center gap-4 xl:flex 2xl:gap-6">
             {navLinks.map((link) => {
-              const linkClass = `relative whitespace-nowrap font-sans text-[11.5px] font-semibold uppercase tracking-[0.1em] transition-colors duration-300 hover:text-sunset xl:text-[12.5px] ${
+              const linkClass = `relative whitespace-nowrap font-sans text-[11.5px] font-semibold uppercase tracking-[0.1em] transition-colors duration-300 hover:text-sunset 2xl:text-[12.5px] ${
                 isActiveLink(link.href)
                   ? "text-sunset"
                   : isScrolled
@@ -636,7 +637,8 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
-            className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#030a16]/98 backdrop-blur-xl xl:hidden"
+            data-lenis-prevent
+            className="fixed inset-0 z-40 flex flex-col items-center overflow-y-auto overscroll-contain pt-32 pb-8 bg-[#030a16]/98 backdrop-blur-xl xl:hidden"
             initial={{ opacity: 0, x: "100%" }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
@@ -648,7 +650,7 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
           >
             <div className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sunset/5 blur-3xl" />
 
-            <div className="z-10 flex flex-col items-center gap-6">
+            <div className="z-10 my-auto flex flex-col items-center gap-4">
               {navLinks.map((link, idx) => {
                 const mobileClass = `font-serif text-2xl font-light uppercase tracking-widest transition-all duration-300 hover:text-sunset ${
                   isActiveLink(link.href) ? "text-sunset" : "text-white/80"
@@ -692,7 +694,7 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
                   setIsMobileMenuOpen(false);
                   onOpenBooking();
                 }}
-                className="mt-8 cursor-pointer rounded-full bg-sunset px-10 py-4 font-sans text-xs font-medium uppercase tracking-[0.2em] text-white shadow-lg shadow-sunset/20 transition-all duration-300 hover:bg-[#fd5e53]"
+                className="mt-3 cursor-pointer rounded-full bg-sunset px-10 py-4 font-sans text-xs font-medium uppercase tracking-[0.2em] text-white shadow-lg shadow-sunset/20 transition-all duration-300 hover:bg-[#fd5e53]"
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: navLinks.length * 0.05 + 0.1 }}

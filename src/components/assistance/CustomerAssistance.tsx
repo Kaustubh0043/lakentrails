@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import TrailMateLogo from "./TrailMateLogo";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -8,7 +9,6 @@ import {
   ArrowRight,
   MessageCircle,
   Phone,
-  Sparkles,
   X,
 } from "lucide-react";
 import { getOverlayCount, subscribeOverlay } from "@/lib/overlay";
@@ -36,6 +36,21 @@ export default function CustomerAssistance() {
   );
   const overlayOpen = overlayCount > 0;
   const showAiButton = AI_CONCIERGE_ENABLED || AI_CONCIERGE_DEV_PREVIEW;
+
+  const [showWelcome, setShowWelcome] = useState(false);
+  useEffect(() => {
+    if (!showAiButton || overlayOpen || openPanel) return;
+    const timer = window.setTimeout(() => {
+      try {
+        if (localStorage.getItem("trailmate-welcomed")) return;
+        localStorage.setItem("trailmate-welcomed", "1");
+        setShowWelcome(true);
+      } catch {
+        // Skip the one-time prompt if storage is blocked.
+      }
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [showAiButton, overlayOpen, openPanel]);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const contactTriggerRef = useRef<HTMLButtonElement>(null);
@@ -228,24 +243,45 @@ export default function CustomerAssistance() {
         )}
       </AnimatePresence>
 
-      <div className="flex flex-col items-end gap-2.5">
+      <div className="flex flex-col items-center gap-3">
         {showAiButton && (
-          <button
-            type="button"
-            onClick={() => setOpenPanel(conciergeOpen ? null : "ai")}
-            aria-haspopup="dialog"
-            aria-expanded={conciergeOpen}
-            aria-controls="concierge-panel"
-            title="AI concierge"
-            aria-label="Open AI concierge"
-            className={`customer-assistance-trigger flex h-12 w-12 cursor-pointer items-center justify-center rounded-full transition-transform duration-200 hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
-              conciergeOpen ? "ring-2 ring-[#D4AF37]/60" : ""
-            }`}
-          >
-            <Sparkles className="h-5 w-5" />
-          </button>
+          <div className="group relative">
+            <button
+              type="button"
+              onClick={() => {
+                setShowWelcome(false);
+                try {
+                  localStorage.setItem("trailmate-welcomed", "1");
+                } catch {
+                  // Opening chat does not require storage.
+                }
+                setOpenPanel(conciergeOpen ? null : "ai");
+              }}
+              aria-haspopup="dialog"
+              aria-expanded={conciergeOpen}
+              aria-controls="concierge-panel"
+              aria-label="Ask TrailMate"
+              className="block size-14 cursor-pointer rounded-full shadow-md hover:shadow-[0_0_20px_rgba(218,180,107,0.5)] focus-visible:outline-2 focus-visible:outline-[#d4af37] motion-safe:transition-[scale,box-shadow] motion-safe:duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95 md:size-16"
+            >
+              <TrailMateLogo />
+            </button>
+            {!openPanel && (showWelcome ? (
+              <div className="dark-force absolute right-full top-1/2 mr-2 flex w-max max-w-[calc(100vw-6rem)] -translate-y-1/2 items-center rounded-2xl border border-[#c6a66b]/60 bg-[#123528] pl-3 text-xs font-medium text-white shadow-lg">
+                <button type="button" className="cursor-pointer py-3 text-left" onClick={() => {
+                  setShowWelcome(false);
+                  setOpenPanel("ai");
+                }}><strong className="font-medium text-white">Planning your stay? Ask me!</strong></button>
+                <button type="button" aria-label="Dismiss welcome" className="grid size-9 shrink-0 cursor-pointer place-items-center" onClick={() => setShowWelcome(false)}>
+                  <X size={15} />
+                </button>
+              </div>
+            ) : (
+              <span role="tooltip" className="customer-assistance-tooltip pointer-events-none absolute right-full top-1/2 mr-2 w-max -translate-y-1/2 rounded-xl bg-[#123528] px-3 py-2 text-xs text-white opacity-0 shadow-md group-hover:opacity-100 group-focus-within:opacity-100">
+                Ask TrailMate
+              </span>
+            ))}
+          </div>
         )}
-
         <div className="group relative">
           <button
             ref={contactTriggerRef}
@@ -255,17 +291,17 @@ export default function CustomerAssistance() {
             aria-expanded={panelOpen}
             aria-controls="customer-assistance-panel"
             aria-label="Contact us"
-            title="Contact us"
-            className="customer-assistance-trigger flex h-[52px] w-[52px] cursor-pointer items-center justify-center rounded-full transition-transform duration-200 hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#030a16]"
+            aria-describedby="contact-tooltip"
+            className="customer-assistance-trigger flex size-14 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#C6A66B] motion-safe:transition-[scale,box-shadow] motion-safe:duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95 md:size-16"
           >
             {panelOpen ? (
               <X className="h-5 w-5" />
             ) : (
-              <MessageCircle className="h-[22px] w-[22px]" />
+              <MessageCircle className="size-6 md:size-7" strokeWidth={1.65} />
             )}
           </button>
-          <span className="customer-assistance-tooltip pointer-events-none absolute right-full top-1/2 mr-3 hidden -translate-y-1/2 whitespace-nowrap rounded-lg border border-[#D4AF37]/25 bg-[#080F20]/95 px-2.5 py-1.5 font-festive-sans text-[12px] font-semibold text-[#F8E7BD] opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 sm:block">
-            Contact us
+          <span id="contact-tooltip" role="tooltip" className="customer-assistance-tooltip pointer-events-none absolute right-full top-1/2 mr-2 w-max -translate-y-1/2 rounded-xl bg-[#183B2B] px-3 py-2 text-xs text-white opacity-0 shadow-md group-hover:opacity-100 group-focus-within:opacity-100">
+            Contact Us
           </span>
         </div>
       </div>

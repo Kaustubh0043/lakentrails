@@ -66,7 +66,7 @@ export default function Packages({
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-20">
           <span className="text-xs font-sans tracking-[0.3em] text-sunset uppercase mb-3 block font-medium">
-            Tariffs & Tariffs
+            Stays & Day Visits
           </span>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif font-light text-white mb-6 uppercase tracking-wider">
             Exotic Glamping <span className="text-glow-sunset italic font-normal text-sunset">& Day Packages</span>

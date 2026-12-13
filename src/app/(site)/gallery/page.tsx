@@ -13,12 +13,7 @@ export const metadata: Metadata = createPageMetadata({
 export default function GalleryPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="Real Moments"
-        title="Photo & video"
-        accent="gallery"
-        description="A look at the shoreline, the stays and the celebrations — filmed and photographed at Lake N Trails."
-      />
+      <PageHeader title="Photo & video gallery" />
       <Gallery />
     </>
   );

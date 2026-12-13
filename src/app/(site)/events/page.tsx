@@ -13,12 +13,7 @@ export const metadata: Metadata = createPageMetadata({
 export default function EventsPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="Dynamic Gatherings"
-        title="Upcoming events &"
-        accent="celebrations"
-        description="Seasonal festivities and recurring lakeside gatherings. Every event booking is handled directly by our team."
-      />
+      <PageHeader title="Upcoming events & celebrations" />
       <EventsPageBody />
     </>
   );

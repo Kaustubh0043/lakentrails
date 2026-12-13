@@ -12,7 +12,7 @@ import {
   Maximize2,
   MessageCircle,
   Phone,
-  Sparkles,
+  CheckCircle2,
   X,
 } from "lucide-react";
 import {
@@ -313,7 +313,8 @@ export default function EventDetailModal({
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-2 font-festive-sans text-[26px] font-bold leading-tight text-[#FFF5E6]">
+                  <p className="mt-2 flex items-center gap-2 font-festive-sans text-[24px] font-bold leading-tight text-[#FFF5E6]">
+                    <Phone className="h-5 w-5 shrink-0 text-[#D4AF37]" />
                     {event.pricingNote ?? "Contact for pricing"}
                   </p>
                 )}
@@ -343,7 +344,7 @@ export default function EventDetailModal({
                     key={line}
                     className="flex items-start gap-2 font-festive-sans text-[13px] leading-relaxed text-[#FFF5E6]/72"
                   >
-                    <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF37]" />
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF37]" />
                     {line}
                   </p>
                 ))}

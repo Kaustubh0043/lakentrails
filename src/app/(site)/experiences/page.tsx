@@ -13,12 +13,7 @@ export const metadata: Metadata = createPageMetadata({
 export default function ExperiencesPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="Lakeside Adventures"
-        title="Resort"
-        accent="experiences"
-        description="Unwind, explore or head out on the water. Every experience is hosted on the shoreline of Adoshi lake."
-      />
+      <PageHeader title="Resort experiences" />
       <ExperiencesPageBody />
     </>
   );

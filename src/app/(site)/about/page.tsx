@@ -13,12 +13,7 @@ export const metadata: Metadata = createPageMetadata({
 export default function AboutPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="The Sanctuary"
-        title="Where lush tropics meet"
-        accent="serene waters"
-        description="A futuristic lakeside tropical resort designed for seekers of luxury, nature and electric vibes — tucked beside Adoshi Dam in Khopoli."
-      />
+      <PageHeader title="Where lush tropics meet serene waters" />
       <AboutPageBody />
     </>
   );

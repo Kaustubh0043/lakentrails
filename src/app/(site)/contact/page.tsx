@@ -14,12 +14,7 @@ export const metadata: Metadata = createPageMetadata({
 export default function ContactPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="We're Here To Help"
-        title="Contact &"
-        accent="directions"
-        description="Adoshi Dam, Mandad Atkargaon, Khopoli 410203 — roughly 1.5 hours from Mumbai and Pune."
-      />
+      <PageHeader title="Contact & directions" />
       <Contact />
       <PageCta
         title="Ready when you are"

@@ -1,61 +1,36 @@
-/**
- * Manually curated Instagram reels.
- *
- * No Instagram API, scraping or automatic synchronisation is used. Fill this
- * list with public reel permalinks and local thumbnails from
- * `public/images/reels/`. The homepage section stays hidden in production
- * until at least one valid reel is enabled.
- */
 export interface InstagramReel {
-  /** Unique configuration key (used for React keys). */
   id: string;
-  /**
-   * Self-hosted video under `public/media/reels/`. When present the reel plays
-   * natively in the modal — no Instagram embed, no third-party cookies.
-   */
-  video?: string;
-  /** Public permalink, e.g. https://www.instagram.com/reel/ABC123/ */
-  permalink: string;
-  /** Local thumbnail under /images/reels/ */
-  thumbnail: string;
   title: string;
+  category: string;
   description: string;
-  category?: string;
-  displayOrder: number;
+  video: string;
+  thumbnail: string;
   enabled: boolean;
 }
 
-export const INSTAGRAM_REELS: readonly InstagramReel[] = [
-  // Example (keep disabled until the real file is added):
-  // {
-  //   id: "lakeside-sunset",
-  //   video: "/media/reels/lakeside-sunset.mp4",
-  //   thumbnail: "/images/reels/lakeside-sunset.webp",
-  //   permalink: "https://www.instagram.com/reel/XXXXXXXXXXX/",
-  //   title: "Lakeside sunset",
-  //   description: "Golden hour over Adoshi lake.",
-  //   category: "Resort",
-  //   displayOrder: 1,
-  //   enabled: true,
-  // },
-];
-
-export function getEnabledReels(): InstagramReel[] {
-  return [...INSTAGRAM_REELS]
-    .filter((reel) => {
-      if (!reel.enabled || !reel.thumbnail) return false;
-
-      const hasLocalVideo = Boolean(reel.video);
-      const hasInstagramLink =
-        /^https:\/\/(www\.)?instagram\.com\/reel\//.test(reel.permalink);
-
-      return hasLocalVideo || hasInstagramLink;
-    })
-    .sort((a, b) => a.displayOrder - b.displayOrder);
+function localReel(id: string, title: string, category: string, description: string): InstagramReel {
+  return {
+    id,
+    title,
+    category,
+    description,
+    video: `/media/reels/optimized/${id}.mp4`,
+    thumbnail: `/images/reels/${id}.webp`,
+    enabled: true,
+  };
 }
 
-export function getReelEmbedUrl(permalink: string): string | null {
-  const match = permalink.match(/instagram\.com\/reel\/([^/?#]+)/);
-  if (!match) return null;
-  return `https://www.instagram.com/reel/${match[1]}/embed/`;
+// Display order follows the list. Only local files are used for playback.
+export const INSTAGRAM_REELS: readonly InstagramReel[] = [
+  localReel("lake-n-trails-exotic-glamping-adoshi-dam", "Adoshi Dam", "Glamping", "A lakeside escape in the hills of Khopoli."),
+  localReel("pleasant-morning-at-lake-n-trails-khopol", "A slow morning", "Resort", "A walk through the palms at Lake N Trails."),
+  localReel("lake-n-trails-always-something-new-alway", "Open-air cinema", "Activities", "Movie night under the stars."),
+  localReel("goodvibes-glamping-camping-viral-lakentr", "After sunset", "Camping", "Lanterns and lights around camp."),
+  localReel("christmas-celebration-2026-at-lake-n-tra", "Christmas 2026", "Christmas", "Celebrate Christmas by the lake."),
+  localReel("lake-n-trails-presents-welcome-2027-cele", "Welcome 2027", "New Year", "Count down to midnight at Lake N Trails."),
+  localReel("happy-diwali-from-lake-n-trails-exotic-g", "Diwali by the lake", "Diwali", "Festival lights at Lake N Trails."),
+];
+
+export function getEnabledReels() {
+  return INSTAGRAM_REELS.filter((reel) => reel.enabled && reel.video && reel.thumbnail);
 }

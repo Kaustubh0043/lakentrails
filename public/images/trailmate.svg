@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <defs><linearGradient id="forest" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#315846"/><stop offset="100%" stop-color="#0d2119"/></linearGradient></defs>
+  <circle cx="40" cy="40" r="37" fill="url(#forest)" stroke="#c6a66b" stroke-width="1.5"/>
+  <path d="M21 26 Q21 19 29 19 H51 Q59 19 59 27 V44 Q59 52 51 52 H35 L25 60 V51 Q21 49 21 43Z" fill="none" stroke="#e8cf99" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M28 40 L39 26 L51 40 M34 32 L39 36 L43 32 M28 44 Q34 40 40 44 T52 44" fill="none" stroke="#e8cf99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="64" cy="15" r="5" fill="#73c99a" stroke="#10251e" stroke-width="2"/>
+</svg>
