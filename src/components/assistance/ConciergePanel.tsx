@@ -221,7 +221,7 @@ export default function ConciergePanel({ onClose }: { onClose: () => void }) {
 
         {error && (
           <div className="rounded-xl border border-amber-300/25 bg-amber-400/10 px-3.5 py-2.5 font-festive-sans text-[12px] leading-relaxed text-amber-100">
-            {error}
+            <TrailMateMessage text={error} />
           </div>
         )}
 

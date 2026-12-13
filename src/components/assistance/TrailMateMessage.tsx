@@ -1,6 +1,7 @@
 import { memo } from "react";
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { normalizeReply } from "./normalizeReply";
 import styles from "./ConciergePanel.module.css";
 
 const plugins = [remarkGfm];
@@ -55,7 +56,7 @@ export default memo(function TrailMateMessage({ text }: { text: string }) {
         urlTransform={safeLink}
         components={components}
       >
-        {text}
+        {normalizeReply(text)}
       </Markdown>
     </div>
   );
