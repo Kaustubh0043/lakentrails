@@ -97,7 +97,7 @@ export default function PoolParty({ onOpenBooking }: PoolPartyProps) {
             transition={{ duration: 1.2 }}
           >
             <img 
-              src="/images/img3.jpeg"
+              src="/images/img3.webp"
               alt="Lakeside Infinity Swimming Pool"
               loading="lazy"
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"

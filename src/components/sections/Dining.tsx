@@ -86,7 +86,7 @@ export default function Dining({ onOpenBooking }: DiningProps) {
           >
             <div 
               className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105"
-              style={{ backgroundImage: "url('/images/lakesideview3.jpeg')" }}
+              style={{ backgroundImage: "url('/images/lakesideview2.webp')" }}
             />
             <div className="absolute inset-0 bg-orange-950/10 group-hover:bg-orange-950/5 transition-colors duration-500 z-[1]" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#020612] via-transparent to-transparent opacity-85 z-[2]" />

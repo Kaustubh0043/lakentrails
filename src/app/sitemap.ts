@@ -1,18 +1,30 @@
 import type { MetadataRoute } from "next";
 
+const SITE_URL = "https://lakentrails.in";
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: "https://lakentrails.in",
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: "https://lakentrails.in/book",
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
+  const lastModified = new Date();
+  const pages: Array<{
+    path: string;
+    priority: number;
+    changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
+  }> = [
+    { path: "", priority: 1.0, changeFrequency: "weekly" },
+    { path: "/about", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/experiences", priority: 0.9, changeFrequency: "monthly" },
+    { path: "/packages", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/events", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/events/christmas-2026", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/events/new-year-2027", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/gallery", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/contact", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/book", priority: 0.8, changeFrequency: "weekly" },
   ];
+
+  return pages.map(({ path, priority, changeFrequency }) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified,
+    changeFrequency,
+    priority,
+  }));
 }

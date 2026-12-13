@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { acquireOverlay } from "@/lib/overlay";
+import { optimizedImage, optimizedVideo } from "@/lib/mediaAssets";
 import { X, Maximize2, ChevronLeft, ChevronRight, Play } from "lucide-react";
 
 interface GalleryItem {
@@ -9,16 +11,48 @@ interface GalleryItem {
   title: string;
   category: string;
   type: "image" | "video";
+  poster?: string;
   colSpan?: string;
   rowSpan?: string;
 }
+
+const RIDER_SPECIAL_FILES: ReadonlyArray<{
+  file: string;
+  type: "image" | "video";
+}> = [
+  { file: "20260719_085827.jpg.jpeg", type: "image" },
+  { file: "20260719_085841.jpg.jpeg", type: "image" },
+  { file: "20260719_085847.jpg.jpeg", type: "image" },
+  { file: "20260719_085850.jpg.jpeg", type: "image" },
+  { file: "20260719_110050.jpg.jpeg", type: "image" },
+  { file: "20260719_122956.jpg", type: "image" },
+  { file: "20260719_123000.jpg.jpeg", type: "image" },
+  { file: "DVP_9279.JPG", type: "image" },
+  { file: "DVP_9280.JPG", type: "image" },
+  { file: "IMG_6641.MOV", type: "video" },
+  { file: "VID-20260719-WA0105.mp4", type: "video" },
+  { file: "VID-20260719-WA0106.mp4", type: "video" },
+  { file: "VID-20260719-WA0108.mp4", type: "video" },
+  { file: "VID-20260719-WA0192.mp4", type: "video" },
+];
+
+const riderSpecialItems: GalleryItem[] = RIDER_SPECIAL_FILES.map(
+  ({ file, type }) => ({
+    src: `/images/Rider's Special/${file}`,
+    title: "Rider's Special Pitstop",
+    category: "Riders Special",
+    type,
+    colSpan: "md:col-span-1",
+    rowSpan: "h-[300px] md:h-[350px]",
+  })
+);
 
 export default function Gallery() {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [visibleCount, setVisibleCount] = useState<number>(12);
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
 
-  const galleryItems: GalleryItem[] = [
+  const rawGalleryItems: GalleryItem[] = [
     {
       src: "/images/IMG_6878.MP4",
       title: "Welcome to Lake N Trails (Official Intro)",
@@ -100,7 +134,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260712_184521.jpg.jpeg",
+      src: "/images/20260712_184521.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -108,7 +142,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260715_191708.jpg.jpeg",
+      src: "/images/20260715_191708.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -132,7 +166,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260709_113356.jpg.jpeg",
+      src: "/images/20260709_113356.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -140,7 +174,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260709_152456.jpg.jpeg",
+      src: "/images/20260709_152456.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -148,7 +182,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260711_162821.jpg.jpeg",
+      src: "/images/20260711_162821.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -156,7 +190,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260711_170221.jpg.jpeg",
+      src: "/images/20260711_170221.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -164,7 +198,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260711_224443.jpg.jpeg",
+      src: "/images/20260711_224443.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -172,7 +206,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260712_104550.jpg.jpeg",
+      src: "/images/20260712_104550.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -180,7 +214,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260712_104825.jpg.jpeg",
+      src: "/images/20260712_104825.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -188,7 +222,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260712_113010.jpg.jpeg",
+      src: "/images/20260712_113010.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -204,7 +238,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260718_170918.jpg.jpeg",
+      src: "/images/20260718_170918.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -212,7 +246,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260718_171843.jpg.jpeg",
+      src: "/images/20260718_171843.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -236,7 +270,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260719_095540.jpg.jpeg",
+      src: "/images/20260719_095540.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -244,7 +278,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260719_101718.jpg.jpeg",
+      src: "/images/20260719_101718.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -276,7 +310,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260724_125325.jpg.jpeg",
+      src: "/images/20260724_125325.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -284,7 +318,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/20260724_190434.jpg.jpeg",
+      src: "/images/20260724_190434.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -292,39 +326,39 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/Dog birthday celebration/20260726_141031.jpg.jpeg",
-      title: "Dog",
-      category: "Dog",
+      src: "/images/Dog birthday celebration/20260726_141031.webp",
+      title: "Dog's Birthday Celebration",
+      category: "Dog's Birthday",
       type: "image",
       colSpan: "md:col-span-1",
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/Dog birthday celebration/20260726_142225.jpg.jpeg",
-      title: "Dog",
-      category: "Dog",
+      src: "/images/Dog birthday celebration/20260726_142225.webp",
+      title: "Dog's Birthday Celebration",
+      category: "Dog's Birthday",
       type: "image",
       colSpan: "md:col-span-1",
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/Dog birthday celebration/20260726_142329.jpg.jpeg",
-      title: "Dog",
-      category: "Dog",
+      src: "/images/Dog birthday celebration/20260726_142329.webp",
+      title: "Dog's Birthday Celebration",
+      category: "Dog's Birthday",
       type: "image",
       colSpan: "md:col-span-1",
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/Dog birthday celebration/20260726_142353.jpg.jpeg",
-      title: "Dog",
-      category: "Dog",
+      src: "/images/Dog birthday celebration/20260726_142353.webp",
+      title: "Dog's Birthday Celebration",
+      category: "Dog's Birthday",
       type: "image",
       colSpan: "md:col-span-1",
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9209.JPG",
+      src: "/images/DVP_9209.webp",
       title: "Lake N Trails Capture",
       category: "Others",
       type: "image",
@@ -332,7 +366,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9215.JPG",
+      src: "/images/DVP_9215.webp",
       title: "Lakeside Swimming Pool & Palms",
       category: "Others",
       type: "image",
@@ -340,7 +374,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9216.JPG",
+      src: "/images/DVP_9216.webp",
       title: "Lakeside Swimming Pool & Palms",
       category: "Others",
       type: "image",
@@ -348,7 +382,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9217.JPG",
+      src: "/images/DVP_9217.webp",
       title: "Lakeside Swimming Pool & Palms",
       category: "Others",
       type: "image",
@@ -356,7 +390,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9218.JPG",
+      src: "/images/DVP_9218.webp",
       title: "Lakeside Swimming Pool & Palms",
       category: "Others",
       type: "image",
@@ -364,7 +398,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9223.JPG",
+      src: "/images/DVP_9223.webp",
       title: "Premium Lakeside Canopy Dinner",
       category: "Others",
       type: "image",
@@ -372,7 +406,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9224.JPG",
+      src: "/images/DVP_9224.webp",
       title: "Premium Lakeside Canopy Dinner",
       category: "Others",
       type: "image",
@@ -380,7 +414,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9227.JPG",
+      src: "/images/DVP_9227.webp",
       title: "Luxury Geodesic Dome Vibe",
       category: "Others",
       type: "image",
@@ -388,7 +422,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9228.JPG",
+      src: "/images/DVP_9228.webp",
       title: "Luxury Geodesic Dome Vibe",
       category: "Others",
       type: "image",
@@ -396,7 +430,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9229.JPG",
+      src: "/images/DVP_9229.webp",
       title: "Luxury Geodesic Dome Vibe",
       category: "Others",
       type: "image",
@@ -404,7 +438,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9231.JPG",
+      src: "/images/DVP_9231.webp",
       title: "Luxury Geodesic Dome Vibe",
       category: "Others",
       type: "image",
@@ -412,7 +446,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9232.JPG",
+      src: "/images/DVP_9232.webp",
       title: "Luxury Geodesic Dome Vibe",
       category: "Others",
       type: "image",
@@ -420,7 +454,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9237.JPG",
+      src: "/images/DVP_9237.webp",
       title: "Palm sitout and lounge deck",
       category: "Others",
       type: "image",
@@ -428,7 +462,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9245.JPG",
+      src: "/images/DVP_9245.webp",
       title: "Palm sitout and lounge deck",
       category: "Others",
       type: "image",
@@ -436,7 +470,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9248.JPG",
+      src: "/images/DVP_9248.webp",
       title: "Lake N Trails Capture",
       category: "Others",
       type: "image",
@@ -444,7 +478,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9254.JPG",
+      src: "/images/DVP_9254.webp",
       title: "Lake N Trails Capture",
       category: "Others",
       type: "image",
@@ -452,7 +486,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/DVP_9272.JPG",
+      src: "/images/DVP_9272.webp",
       title: "Outdoor Hammock & Palm Vibe",
       category: "Others",
       type: "image",
@@ -460,7 +494,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/IMG-20260712-WA0152.jpg.jpeg",
+      src: "/images/IMG-20260712-WA0152.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -468,7 +502,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/IMG-20260726-WA0037.jpg.jpeg",
+      src: "/images/IMG-20260726-WA0037.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -476,7 +510,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/img11.jpeg",
+      src: "/images/img11.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -484,7 +518,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/img12.jpeg",
+      src: "/images/img12.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -492,7 +526,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/img13.jpeg",
+      src: "/images/img13.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -500,7 +534,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/img14.jpeg",
+      src: "/images/img14.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -508,7 +542,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/img15.jpeg",
+      src: "/images/img15.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -516,7 +550,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/img16.jpeg",
+      src: "/images/img16.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -524,7 +558,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/img2_hd.png",
+      src: "/images/img2_hd.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -532,7 +566,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/img3.jpeg",
+      src: "/images/img3.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -540,7 +574,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/img4.jpeg",
+      src: "/images/img4.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -548,7 +582,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/img5.jpeg",
+      src: "/images/img5.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -556,7 +590,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/img6.jpeg",
+      src: "/images/img6.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -564,7 +598,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/img7.jpeg",
+      src: "/images/img7.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -572,7 +606,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/img8.jpeg",
+      src: "/images/img8.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -580,7 +614,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/img9.jpeg",
+      src: "/images/img9.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -780,23 +814,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/IMG_6645.HEIC",
-      title: "Resort Landscape Snapshot",
-      category: "Others",
-      type: "image",
-      colSpan: "md:col-span-1",
-      rowSpan: "h-[300px] md:h-[350px]"
-    },
-    {
-      src: "/images/IMG_6645.jpg",
-      title: "Resort Landscape Snapshot",
-      category: "Others",
-      type: "image",
-      colSpan: "md:col-span-1",
-      rowSpan: "h-[300px] md:h-[350px]"
-    },
-    {
-      src: "/images/IMG_6646.HEIC",
+      src: "/images/IMG_6645.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -860,7 +878,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/IMG_6672.HEIC",
+      src: "/images/IMG_6672.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -868,7 +886,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/IMG_6672.jpg",
+      src: "/images/IMG_6673.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -876,31 +894,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/IMG_6673.HEIC",
-      title: "Resort Landscape Snapshot",
-      category: "Others",
-      type: "image",
-      colSpan: "md:col-span-1",
-      rowSpan: "h-[300px] md:h-[350px]"
-    },
-    {
-      src: "/images/IMG_6673.jpg",
-      title: "Resort Landscape Snapshot",
-      category: "Others",
-      type: "image",
-      colSpan: "md:col-span-1",
-      rowSpan: "h-[300px] md:h-[350px]"
-    },
-    {
-      src: "/images/IMG_6675.HEIC",
-      title: "Resort Landscape Snapshot",
-      category: "Others",
-      type: "image",
-      colSpan: "md:col-span-1",
-      rowSpan: "h-[300px] md:h-[350px]"
-    },
-    {
-      src: "/images/IMG_6675.jpg",
+      src: "/images/IMG_6675.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -916,7 +910,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/IMG_8338.jpeg",
+      src: "/images/IMG_8338.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -924,7 +918,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/IMG_8343.jpeg",
+      src: "/images/IMG_8343.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -932,7 +926,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/IMG_8376.jpeg",
+      src: "/images/IMG_8376.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -940,7 +934,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/IMG_8398.jpeg",
+      src: "/images/IMG_8398.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -948,7 +942,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/IMG_8399.jpeg",
+      src: "/images/IMG_8399.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -956,7 +950,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/IMG_8400.jpeg",
+      src: "/images/IMG_8400.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -964,7 +958,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/lakesideview2.jpeg",
+      src: "/images/lakesideview2.webp",
       title: "Calm Waters of Adoshi Reservoir",
       category: "Others",
       type: "image",
@@ -972,7 +966,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/resort_background_hd_4k.jpg",
+      src: "/images/resort_background_hd_4k.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -996,7 +990,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/WhatsApp Image 2026-05-25 at 8.22.49 PM (2).jpeg",
+      src: "/images/WhatsApp Image 2026-05-25 at 8.22.49 PM (2).webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -1004,7 +998,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/WhatsApp Image 2026-05-25 at 8.22.50 PM (1).jpeg",
+      src: "/images/WhatsApp Image 2026-05-25 at 8.22.50 PM (1).webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -1012,7 +1006,7 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/WhatsApp Image 2026-05-25 at 8.22.50 PM (2).jpeg",
+      src: "/images/WhatsApp Image 2026-05-25 at 8.22.50 PM (2).webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
@@ -1020,14 +1014,22 @@ export default function Gallery() {
       rowSpan: "h-[300px] md:h-[350px]"
     },
     {
-      src: "/images/WhatsApp Image 2026-05-25 at 8.22.50 PM.jpeg",
+      src: "/images/WhatsApp Image 2026-05-25 at 8.22.50 PM.webp",
       title: "Resort Landscape Snapshot",
       category: "Others",
       type: "image",
       colSpan: "md:col-span-1",
       rowSpan: "h-[300px] md:h-[350px]"
-    }
+    },
+    ...riderSpecialItems
   ];
+
+  // Swap source assets for their compressed counterparts once, before filtering.
+  const galleryItems: GalleryItem[] = rawGalleryItems.map((item) =>
+    item.type === "video"
+      ? { ...item, ...optimizedVideo(item.src) }
+      : { ...item, src: optimizedImage(item.src) }
+  );
 
   // Filtering Categories list
   const categories = [
@@ -1038,17 +1040,32 @@ export default function Gallery() {
     "Dog's Birthday",
   ];
 
-  // Listen for global custom events to change filter categories dynamically (e.g. from the top banner)
+  // Listen for global custom events to change filter categories dynamically
+  // (e.g. from the top banner or an event card on another route).
   useEffect(() => {
+    const applyFilter = (tag: string | null | undefined) => {
+      if (!tag) return;
+      setActiveCategory(tag);
+      setVisibleCount(12);
+      setActiveIdx(null);
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    applyFilter(params.get("filter"));
+
     const handleFilterEvent = (e: Event) => {
       const customEvent = e as CustomEvent<string>;
-      if (customEvent.detail) {
-        setActiveCategory(customEvent.detail);
-      }
+      applyFilter(customEvent.detail);
     };
     window.addEventListener("filter-gallery", handleFilterEvent);
     return () => window.removeEventListener("filter-gallery", handleFilterEvent);
   }, []);
+
+  // Fullscreen gallery viewer participates in the shared overlay lock.
+  useEffect(() => {
+    if (activeIdx === null) return;
+    return acquireOverlay();
+  }, [activeIdx]);
 
   // Apply filters
   const filteredItems = galleryItems.filter((item) => {
@@ -1101,6 +1118,7 @@ export default function Gallery() {
               onClick={() => {
                 setActiveCategory(cat);
                 setVisibleCount(12); // Reset count on filter change
+                setActiveIdx(null);
               }}
               className={`px-4 py-2 rounded-full text-[10px] font-sans font-medium uppercase tracking-[0.15em] transition-all duration-300 border cursor-pointer ${
                 activeCategory === cat
@@ -1131,14 +1149,19 @@ export default function Gallery() {
                 onClick={() => setActiveIdx(idx)}
               >
                 {/* Media Element */}
-                {item.src.toLowerCase().endsWith(".mp4") || item.src.toLowerCase().endsWith(".mov") ? (
+                {item.type === "video" ? (
                   <div className="absolute inset-0 w-full h-full">
-                    <video
-                      src={item.src}
-                      muted
-                      playsInline
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"
-                    />
+                    {item.poster ? (
+                      <img
+                        src={item.poster}
+                        alt={item.title}
+                        loading="lazy"
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 bg-[#030a16]" />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#030a16]/60 via-transparent to-transparent" />
                     <div className="absolute inset-0 flex items-center justify-center z-[3]">
                       <div className="w-12 h-12 rounded-full bg-sunset/80 backdrop-blur-sm flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-all duration-300">
                         <Play className="w-5 h-5 fill-current ml-0.5" />
@@ -1175,6 +1198,29 @@ export default function Gallery() {
               </motion.div>
             ))}
           </AnimatePresence>
+
+          {displayedItems.length === 0 && (
+            <div className="col-span-full rounded-2xl glass-panel border border-sand/15 px-6 py-16 text-center">
+              <p className="font-serif text-2xl font-light text-white">
+                No media in this category yet
+              </p>
+              <p className="mx-auto mt-2 max-w-md font-sans text-xs leading-relaxed text-sand/60">
+                New snaps and videos are added regularly. Explore the full
+                gallery in the meantime.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveCategory("All");
+                  setVisibleCount(12);
+                  setActiveIdx(null);
+                }}
+                className="mt-6 rounded-full bg-sunset px-6 py-3 font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-[#fd5e53] cursor-pointer"
+              >
+                View all media
+              </button>
+            </div>
+          )}
         </motion.div>
 
         {/* Load More Button */}
@@ -1212,15 +1258,17 @@ export default function Gallery() {
               transition={{ type: "spring", damping: 30 }}
             >
               {/* Media viewer */}
-              {filteredItems[activeIdx].src.toLowerCase().endsWith(".mp4") || filteredItems[activeIdx].src.toLowerCase().endsWith(".mov") ? (
+              {filteredItems[activeIdx].type === "video" ? (
                 <video
                   src={filteredItems[activeIdx].src}
+                  poster={filteredItems[activeIdx].poster}
                   controls
                   autoPlay
-                  muted={!filteredItems[activeIdx].src.toLowerCase().includes("img_6878")}
+                  preload="metadata"
+                  muted={!/img[-_]6878/i.test(filteredItems[activeIdx].src)}
                   onVolumeChange={(e) => {
                     const video = e.currentTarget;
-                    if (!video.src.toLowerCase().includes("img_6878")) {
+                    if (!/img[-_]6878/i.test(video.src)) {
                       video.muted = true;
                       video.volume = 0;
                     }

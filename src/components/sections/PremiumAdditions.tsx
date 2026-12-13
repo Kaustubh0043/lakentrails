@@ -314,7 +314,7 @@ export default function PremiumAdditions() {
                 <div className="relative w-full aspect-[4/3] sm:aspect-video rounded-xl overflow-hidden border border-sand/15 bg-[#030a16] flex flex-col items-center justify-center p-5 sm:p-8 text-center group shadow-lg dark-force">
                   {/* Blurred Background image for high-end feel */}
                   <img 
-                    src="/images/resort_background_hd_4k.jpg" 
+                    src="/images/resort_background_hd_4k.webp" 
                     alt="360 Tour coming soon preview" 
                     className="absolute inset-0 w-full h-full object-cover blur-[6px] opacity-40"
                   />
