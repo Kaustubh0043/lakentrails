@@ -27,15 +27,15 @@ export default function LoadingScreen({ onComplete }: { onComplete: () => void }
           clearInterval(timer);
           setTimeout(() => {
             setIsFinished(true);
-            setTimeout(onComplete, 800); // Let exit animations play
-          }, 500);
+            setTimeout(onComplete, 500); // Let exit animations play
+          }, 150);
           return 100;
         }
         // Increment progress by randomized amounts for realism
-        const increment = Math.floor(Math.random() * 12) + 3;
+        const increment = Math.floor(Math.random() * 14) + 6;
         return Math.min(prev + increment, 100);
       });
-    }, 70);
+    }, 55);
 
     return () => clearInterval(timer);
   }, [onComplete]);
@@ -93,7 +93,7 @@ export default function LoadingScreen({ onComplete }: { onComplete: () => void }
               className="w-24 h-24 mb-6 text-sand flex items-center justify-center"
             >
               <img 
-                src="/images/logo.png" 
+                src="/images/logo.webp" 
                 className="w-full h-full object-contain rounded-full drop-shadow-[0_0_15px_rgba(255,107,53,0.4)]" 
                 alt="Lake N Trails Logo" 
               />

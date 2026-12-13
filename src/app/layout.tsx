@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import {
+  Cormorant_Garamond,
+  Inter,
+  Manrope,
+  Plus_Jakarta_Sans,
+  Space_Grotesk,
+} from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
 
@@ -14,6 +20,31 @@ const luxurySans = Inter({
   variable: "--font-luxury-sans",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
+});
+
+// Festive typography. These variables are applied only inside the seasonal
+// celebration, notification and customer-assistance components; the rest of
+// the site keeps its existing Cormorant Garamond + Inter pairing.
+const festiveDisplay = Plus_Jakarta_Sans({
+  variable: "--font-festive-display",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  style: ["normal"],
+  display: "swap",
+});
+
+const festiveSans = Manrope({
+  variable: "--font-festive-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
+
+const festiveCountdown = Space_Grotesk({
+  variable: "--font-festive-countdown",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -61,7 +92,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "https://lakentrails.in/images/resort_background_hd_4k.jpg",
+        url: "https://lakentrails.in/images/og-image.jpg",
         width: 1200,
         height: 630,
         alt: "Lake N Trails Exotic Glamping",
@@ -73,7 +104,7 @@ export const metadata: Metadata = {
     title: "Lake N Trails Exotic Glamping | Luxury Lakeside Tropical Escape",
     description:
       "Escape Ordinary, Experience Exotic. Immerse yourself in a luxurious tropical Bali vibe with dynamic nightlife, kayaking, pool parties, and stargazing.",
-    images: ["https://lakentrails.in/images/resort_background_hd_4k.jpg"],
+    images: ["https://lakentrails.in/images/og-image.jpg"],
   },
   verification: {
     google: "Jm4LCwh6HmhUZP4TU4nz61oxx5Vx5uFqbKizgFmat1o",
@@ -88,7 +119,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${luxurySerif.variable} ${luxurySans.variable} scroll-smooth`}
+      className={`${luxurySerif.variable} ${luxurySans.variable} ${festiveDisplay.variable} ${festiveSans.variable} ${festiveCountdown.variable} scroll-smooth`}
       suppressHydrationWarning
     >
       <head>
@@ -107,6 +138,28 @@ export default function RootLayout({
                 } catch (e) {}
               })();
             `,
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Resort",
+              name: "Lake N Trails Exotic Glamping",
+              url: "https://lakentrails.in",
+              telephone: "+91-7058434645",
+              email: "lakentrailsglamping@gmail.com",
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: "Adoshi Dam, Mandad Atkargaon",
+                addressLocality: "Khopoli",
+                addressRegion: "Maharashtra",
+                postalCode: "410203",
+                addressCountry: "IN",
+              },
+              sameAs: ["https://www.instagram.com/lakentrails/"],
+            }),
           }}
         />
       </head>

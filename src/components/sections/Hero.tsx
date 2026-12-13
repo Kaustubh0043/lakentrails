@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { ChevronDown, Compass, Calendar, Image as ImageIcon } from "lucide-react";
 
@@ -37,21 +38,14 @@ export default function Hero({ onOpenBooking }: HeroProps) {
             WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%)"
           }}
         >
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover opacity-60"
-          >
-            <source src="/images/IMG_8361.MOV" type="video/quicktime" />
-            <source src="/images/IMG_8361.MOV" type="video/mp4" />
-            <img 
-              src="/images/resort_background_hd_4k.jpg" 
-              className="w-full h-full object-cover opacity-80" 
-              alt="Resort background fallback" 
-            />
-          </video>
+          <motion.div
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full bg-cover bg-center opacity-60"
+            style={{ backgroundImage: "url('/images/hero-mobile.webp')" }}
+            initial={{ scale: 1 }}
+            animate={{ scale: [1, 1.06, 1] }}
+            transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
+          />
         </div>
       ) : (
         <div className="absolute inset-0 w-full h-full pointer-events-none z-0 bg-[#030a16]" />
@@ -89,7 +83,7 @@ export default function Hero({ onOpenBooking }: HeroProps) {
           className="mb-8"
         >
           <img
-            src="/images/logo.png"
+            src="/images/logo.webp"
             className="w-24 h-24 object-contain rounded-full border border-sand/15 shadow-[0_0_20px_rgba(255,107,53,0.15)]"
             alt="Lake N Trails Logo"
           />
@@ -129,13 +123,13 @@ export default function Hero({ onOpenBooking }: HeroProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease: "easeOut", delay: 1.8 }}
         >
-          <a
-            href="#about"
+          <Link
+            href="/experiences"
             className="w-48 py-3.5 px-6 rounded-full glass-button text-[10px] font-sans uppercase tracking-[0.2em] font-medium flex items-center justify-center gap-2 shadow-lg"
           >
             <Compass className="w-3.5 h-3.5" />
             Explore Experience
-          </a>
+          </Link>
 
           <button
             onClick={onOpenBooking}
@@ -145,13 +139,13 @@ export default function Hero({ onOpenBooking }: HeroProps) {
             Book Events
           </button>
 
-          <a
-            href="#gallery"
+          <Link
+            href="/gallery"
             className="w-48 py-3.5 px-6 rounded-full glass-button text-[10px] font-sans uppercase tracking-[0.2em] font-medium flex items-center justify-center gap-2 shadow-lg"
           >
             <ImageIcon className="w-3.5 h-3.5" />
             View Gallery
-          </a>
+          </Link>
         </motion.div>
       </div>
 

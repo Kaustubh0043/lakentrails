@@ -24,9 +24,13 @@ import {
 
 interface PackagesProps {
   onOpenBooking: (experience: string) => void;
+  variant?: "full" | "featured";
 }
 
-export default function Packages({ onOpenBooking }: PackagesProps) {
+export default function Packages({
+  onOpenBooking,
+  variant = "full",
+}: PackagesProps) {
   const inclusionsAll = [
     { icon: Waves, label: "Swimming Pool" },
     { icon: Map, label: "Nature Trails" },
@@ -46,7 +50,7 @@ export default function Packages({ onOpenBooking }: PackagesProps) {
         <div className="flex justify-center mb-10">
           <div className="flex flex-col items-center gap-3 group">
             <img 
-              src="/images/logo.png" 
+              src="/images/logo.webp" 
               className="w-20 h-20 object-contain rounded-full group-hover:scale-105 transition-transform duration-500" 
               alt="Lake N Trails Logo" 
             />
@@ -275,6 +279,8 @@ export default function Packages({ onOpenBooking }: PackagesProps) {
 
         </div>
 
+        {variant === "full" && (
+          <>
         {/* Common Inclusions Footer Banner */}
         <motion.div 
           className="max-w-5xl mx-auto rounded-2xl glass-panel border border-sand/10 p-8 text-center relative bg-[#030f26]/20 mb-12"
@@ -347,6 +353,8 @@ export default function Packages({ onOpenBooking }: PackagesProps) {
             </div>
           </div>
         </motion.div>
+          </>
+        )}
 
         <div className="border-t border-sand/5 mt-16 max-w-2xl mx-auto" />
 

@@ -935,7 +935,7 @@ ${formData.name}`;
                         {/* Package Info */}
                         <div className="flex gap-4">
                           <img
-                            src={pricing.isStay ? "/images/IMG_8399.jpeg" : "/images/img3.jpeg"}
+                            src={pricing.isStay ? "/images/IMG_8399.webp" : "/images/img3.webp"}
                             alt={pricing.packageName}
                             loading="lazy"
                             className="w-16 h-16 rounded-lg object-cover border border-sand/10 flex-shrink-0"

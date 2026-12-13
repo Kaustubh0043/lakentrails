@@ -110,7 +110,6 @@ body {
   -webkit-backdrop-filter: blur(4px);
   border: 1px solid rgba(214, 200, 179, 0.2);
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
 }
 
 .glass-button:hover {
@@ -125,8 +124,48 @@ body {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid rgba(214, 200, 179, 0.05);
-  will-change: transform;
   transform: translate3d(0, 0, 0);
+}
+
+/* Scrolled navbar: more opaque glass so links stay readable over posters. */
+.glass-nav-scrolled {
+  background: rgba(3, 10, 22, 0.9);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-bottom: 1px solid rgba(214, 200, 179, 0.14);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.3);
+  transform: translate3d(0, 0, 0);
+}
+
+html.light .glass-nav-scrolled {
+  background: rgba(252, 251, 247, 0.95) !important;
+  border-bottom-color: rgba(59, 44, 22, 0.16) !important;
+  box-shadow: 0 12px 34px rgba(59, 44, 22, 0.1);
+}
+
+/* Festive typography utilities. Applied only by the seasonal components. */
+.font-festive-display {
+  font-family: var(--font-festive-display), "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.font-festive-sans {
+  font-family: var(--font-festive-sans), system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+}
+
+.font-festive-countdown {
+  font-family: var(--font-festive-countdown), "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+html {
+  scroll-padding-top: 7.5rem;
+}
+
+section[id] {
+  scroll-margin-top: 7.5rem;
 }
 
 /* Glowing text and borders */
@@ -228,7 +267,7 @@ html.light h5,
 html.light h6,
 html.light p,
 html.light li,
-html.light span:not(.text-sunset):not(.text-glow-sunset):not(.text-luxury-teal):not(.text-emerald-400),
+html.light span:not(.text-sunset):not(.text-glow-sunset):not(.text-luxury-teal):not(.text-emerald-400):not(.announcement-bar-text):not(.notification-date),
 html.light a:not(.text-sunset):not(.text-glow-sunset),
 html.light button:not(.bg-sunset):not(.bg-\[\#ff385c\]):not(.bg-emerald-500):not(.bg-emerald-600) {
   color: #020c1b !important;
@@ -313,6 +352,32 @@ html.light .hero-radial {
   display: none !important;
 }
 
+/* Reels section uses a darker surface than the generic section rule targets. */
+html.light #reels {
+  background-color: #fcfbf7 !important;
+}
+
+/* Event detail pages stay dark in both themes (like the event modal). */
+html.light #event-detail {
+  background-color: #050b18 !important;
+}
+
+html.light #event-detail [class*="text-[#D4AF37]"] {
+  color: #d4af37 !important;
+}
+
+html.light #event-detail [class*="text-[#F8E7BD]"] {
+  color: #f8e7bd !important;
+}
+
+html.light #event-detail [class*="text-[#E5A2A2]"] {
+  color: #e5a2a2 !important;
+}
+
+html.light #event-detail a[href^="https://wa.me"] {
+  color: #ffffff !important;
+}
+
 /* Explicitly override navigation bar buttons in light mode */
 html.light nav button:not(.bg-sunset),
 html.light nav button:not(.bg-sunset) *,
@@ -336,4 +401,372 @@ html.light #companion button.bg-sunset {
 
 html.light #companion button.bg-sunset * {
   color: #ffffff !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Notification dropdown + customer assistance
+   --------------------------------------------------------------------------- */
+.notification-panel {
+  background: rgba(8, 14, 26, 0.97);
+  border: 1px solid rgba(212, 200, 179, 0.16);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+}
+
+html.light .notification-panel {
+  background: rgba(252, 251, 247, 0.99) !important;
+  border-color: rgba(59, 44, 22, 0.16) !important;
+}
+
+.notification-date {
+  color: #d4af37;
+}
+
+html.light .notification-date {
+  color: #8b5e1a !important;
+}
+
+html.light .notification-panel [data-notification-item] {
+  background-color: rgba(59, 44, 22, 0.045) !important;
+  border-color: rgba(59, 44, 22, 0.12) !important;
+}
+
+html.light .notification-panel [data-notification-item]:hover,
+html.light .notification-panel [data-notification-item]:focus-visible {
+  background-color: rgba(255, 107, 53, 0.08) !important;
+  border-color: rgba(255, 107, 53, 0.35) !important;
+}
+
+.customer-assistance-trigger {
+  background: rgba(8, 15, 32, 0.94);
+  color: #f8e7bd;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.customer-assistance-trigger:hover {
+  border-color: rgba(212, 175, 55, 0.7);
+  color: #ffffff;
+}
+
+html.light .customer-assistance-trigger {
+  background: rgba(255, 250, 240, 0.97) !important;
+  color: #6b4a12 !important;
+  border-color: rgba(139, 94, 26, 0.28) !important;
+  box-shadow: 0 14px 38px rgba(59, 44, 22, 0.16);
+}
+
+html.light button.customer-assistance-trigger {
+  background: rgba(255, 250, 240, 0.97) !important;
+  color: #6b4a12 !important;
+  border-color: rgba(139, 94, 26, 0.28) !important;
+}
+
+html.light button.customer-assistance-trigger:hover {
+  border-color: rgba(139, 94, 26, 0.55) !important;
+  color: #2f210c !important;
+}
+
+html.light .customer-assistance-tooltip {
+  background: #fffaf0 !important;
+  color: #5a3c12 !important;
+  border-color: rgba(139, 94, 26, 0.25) !important;
+}
+
+.customer-assistance-panel {
+  background: rgba(8, 15, 32, 0.98);
+  color: #fff5e6;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+
+html.light .customer-assistance-panel {
+  background: rgba(255, 250, 240, 0.99) !important;
+  color: #1b1206 !important;
+  border-color: rgba(139, 94, 26, 0.22) !important;
+  box-shadow: 0 28px 90px rgba(59, 44, 22, 0.18);
+}
+
+html.light .customer-assistance-panel h3,
+html.light .customer-assistance-panel p,
+html.light .customer-assistance-panel span:not(.customer-assistance-keep-light) {
+  color: #1b1206 !important;
+}
+
+html.light .customer-assistance-panel a[href^="https://wa.me"] {
+  color: #ffffff !important;
+}
+
+html.light .customer-assistance-panel a[href^="tel:"] {
+  color: #5a3c12 !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Seasonal celebrations
+   Locally scoped palette and surfaces. The global light-theme overrides are
+   intentionally broad, so festive surfaces are isolated here instead of
+   changing the site-wide palette.
+--------------------------------------------------------------------------- */
+
+.festive-section {
+  background:
+    radial-gradient(ellipse at 15% 8%, rgba(139, 30, 45, 0.16), transparent 46%),
+    radial-gradient(ellipse at 88% 92%, rgba(23, 43, 73, 0.58), transparent 55%),
+    linear-gradient(180deg, #02060e 0%, #050b18 52%, #02060e 100%);
+}
+
+.festive-scope {
+  --festive-cranberry: #8b1e2d;
+  --festive-forest: #123d2b;
+  --festive-gold: #d4af37;
+  --festive-ivory: #fff5e6;
+  --festive-navy: #080f20;
+  --festive-deep-blue: #172b49;
+  --festive-champagne: #f8e7bd;
+  color: var(--festive-ivory);
+}
+
+.festive-card-christmas {
+  background:
+    radial-gradient(circle at 90% 4%, rgba(139, 30, 45, 0.42), transparent 46%),
+    radial-gradient(circle at 6% 98%, rgba(18, 61, 43, 0.55), transparent 50%),
+    linear-gradient(160deg, #0f3325 0%, #071410 58%, #140a0d 100%);
+}
+
+.festive-heading-accent {
+  text-shadow: 0 0 18px rgba(212, 175, 55, 0.22);
+}
+
+.festive-card-new-year {
+  background:
+    radial-gradient(circle at 88% 4%, rgba(212, 175, 55, 0.14), transparent 44%),
+    radial-gradient(circle at 4% 96%, rgba(23, 43, 73, 0.75), transparent 54%),
+    linear-gradient(160deg, #101f3a 0%, #070d1b 58%, #0a1222 100%);
+}
+
+/* Premium event-card anatomy */
+.festive-panel {
+  background: rgba(3, 9, 20, 0.42);
+  border: 1px solid rgba(212, 175, 55, 0.16);
+}
+
+.festive-panel-new-year {
+  background: rgba(8, 15, 32, 0.42);
+}
+
+.festive-countdown-tile {
+  min-width: 0;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.festive-card-christmas .festive-countdown-tile {
+  background: rgba(6, 20, 15, 0.5);
+  border-color: rgba(214, 200, 179, 0.18);
+}
+
+.festive-card-new-year .festive-countdown-tile {
+  background: rgba(4, 9, 20, 0.55);
+}
+
+/* Light theme: warm section behind intentionally dark seasonal cards. The
+   global light-theme text rules are extremely broad and use !important, so the
+   ID scope below (which beats any number of classes) is required to keep the
+   card and modal copy readable. */
+html.light .festive-section {
+  background:
+    radial-gradient(ellipse at 15% 8%, rgba(139, 30, 45, 0.07), transparent 46%),
+    radial-gradient(ellipse at 88% 92%, rgba(23, 43, 73, 0.08), transparent 55%),
+    #fffaf0 !important;
+}
+
+html.light #celebrations .festive-eyebrow {
+  color: #8b5e1a !important;
+}
+
+html.light #celebrations .festive-heading-accent {
+  color: #8b5e1a !important;
+  text-shadow: none;
+}
+
+html.light #celebrations .festive-phone-link {
+  color: #8b5e1a !important;
+}
+
+html.light #celebrations .festive-scope,
+html.light #celebrations .festive-scope h1,
+html.light #celebrations .festive-scope h2,
+html.light #celebrations .festive-scope h3,
+html.light #celebrations .festive-scope h4,
+html.light #celebrations .festive-scope h5,
+html.light #celebrations .festive-scope h6,
+html.light #celebrations .festive-scope p,
+html.light #celebrations .festive-scope li,
+html.light #celebrations .festive-scope span,
+html.light #celebrations .festive-scope a,
+html.light #celebrations .festive-scope button,
+html.light #celebrations .festive-scope div,
+html.light #celebrations .festive-scope svg {
+  color: #fff5e6 !important;
+}
+
+html.light #celebrations .festive-scope [class*="text-[#D4AF37]"] {
+  color: #d4af37 !important;
+}
+
+html.light #celebrations .festive-scope [class*="text-[#F8E7BD]"] {
+  color: #f8e7bd !important;
+}
+
+html.light #celebrations .festive-scope .text-emerald-100 {
+  color: #d1fae5 !important;
+}
+
+/* The event modal is a dark overlay in both themes. */
+html.light #celebration-event-modal,
+html.light #celebration-event-modal h1,
+html.light #celebration-event-modal h2,
+html.light #celebration-event-modal h3,
+html.light #celebration-event-modal h4,
+html.light #celebration-event-modal p,
+html.light #celebration-event-modal li,
+html.light #celebration-event-modal span,
+html.light #celebration-event-modal a,
+html.light #celebration-event-modal button,
+html.light #celebration-event-modal div,
+html.light #celebration-event-modal svg {
+  color: #fff5e6 !important;
+}
+
+/* The site-wide light theme paints every <section> cream. Inside the dark
+   modal those blocks must stay transparent so their dark surfaces show. */
+html.light #celebration-event-modal section {
+  background-color: transparent !important;
+}
+
+html.light #celebration-event-modal .bg-black\/20 {
+  background-color: rgba(0, 0, 0, 0.4) !important;
+}
+
+html.light #celebration-event-modal .bg-white\/5 {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.light #celebration-event-modal [class*="text-[#D4AF37]"] {
+  color: #d4af37 !important;
+}
+
+html.light #celebration-event-modal [class*="text-[#F8E7BD]"] {
+  color: #f8e7bd !important;
+}
+
+html.light #celebration-event-modal [class*="text-[#E5A2A2]"] {
+  color: #e5a2a2 !important;
+}
+
+html.light #celebration-event-modal a[href^="https://wa.me"] {
+  color: #ffffff !important;
+}
+
+html.light #celebration-poster-preview,
+html.light #celebration-poster-preview * {
+  color: #ffffff !important;
+}
+
+html.light #celebration-poster-preview button {
+  color: #ffffff !important;
+}
+
+/* Localised snowfall and gold sparkles */
+.festive-snow-particle {
+  position: absolute;
+  top: -8px;
+  border-radius: 9999px;
+  background: #fff5e6;
+  filter: blur(0.2px);
+  animation-name: festiveSnowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.festive-sparkle-particle {
+  position: absolute;
+  border-radius: 9999px;
+  background: #d4af37;
+  box-shadow: 0 0 6px rgba(212, 175, 55, 0.7);
+  animation-name: festiveTwinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@keyframes festiveSnowfall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  88% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(18px, 980px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes festiveTwinkle {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.15;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-snow-particle,
+  .festive-sparkle-particle {
+    animation: none !important;
+    opacity: 0.22 !important;
+  }
+
+  .festive-live-dot {
+    animation: none !important;
+  }
+}
+
+/* Announcement bar keeps its white text in light mode. */
+html.light .announcement-bar-text,
+html.light .announcement-bar-text * {
+  color: #fcfbf7 !important;
+}
+
+/* Mobile performance: large backdrop blurs are expensive while scrolling. */
+@media (max-width: 768px) {
+  .glass-panel,
+  .glass-panel-dark {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .glass-nav-scrolled,
+  html.light .glass-nav-scrolled {
+    backdrop-filter: blur(9px) saturate(130%);
+    -webkit-backdrop-filter: blur(9px) saturate(130%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

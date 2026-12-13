@@ -1216,7 +1216,7 @@ ${formData.name}`;
                     {/* Stay Info Card */}
                     <div className="flex gap-4 items-center border-b border-sand/10 pb-5">
                       <img
-                        src={pricing.isStay ? "/images/IMG_8399.jpeg" : "/images/img3.jpeg"}
+                        src={pricing.isStay ? "/images/IMG_8399.webp" : "/images/img3.webp"}
                         alt={pricing.packageName}
                         className="w-18 h-18 rounded-xl object-cover border border-sand/10 flex-shrink-0"
                       />
@@ -1506,7 +1506,7 @@ export default function BookingPage() {
         <div className="max-w-7xl mx-auto px-6 md:px-12 py-5 flex justify-between items-center">
           <Link href="/" className="flex items-center gap-3 group">
             <img 
-              src="/images/logo.png" 
+              src="/images/logo.webp" 
               className="w-7 h-7 object-contain rounded-full group-hover:scale-105 transition-transform duration-500" 
               alt="Lake N Trails Logo" 
             />

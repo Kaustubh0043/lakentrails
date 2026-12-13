@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 import { 
   Flame, 
   Waves, 
@@ -15,9 +16,13 @@ import {
 
 interface ExperiencesProps {
   onOpenBooking: (experience: string) => void;
+  variant?: "full" | "featured";
 }
 
-export default function Experiences({ onOpenBooking }: ExperiencesProps) {
+export default function Experiences({
+  onOpenBooking,
+  variant = "full",
+}: ExperiencesProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: "left" | "right") => {
@@ -39,7 +44,7 @@ export default function Experiences({ onOpenBooking }: ExperiencesProps) {
       title: "Campfire Nights &",
       titleAccent: "Starry Glamping",
       description: "Unplug from the daily grid and gather around the warmth of a lakeside bonfire. Our premium camping setup features spacious, waterproof luxury glamping tents with comfortable bedding, ambient solar lighting, clean modern restroom facilities, and pet-friendly spaces. Perfect for friend groups, couples, and stargazers.",
-      image: "/images/IMG_8399.jpeg", // Camping image
+      image: "/images/IMG_8399.webp", // Camping image
       imageLabel: "Lakeside Tents",
       imageDesc: "Gather around the warm lakeside bonfire under a starry night sky.",
       ctaLabel: "Book Camping Stay",
@@ -63,7 +68,7 @@ export default function Experiences({ onOpenBooking }: ExperiencesProps) {
       title: "Lakeside Swimming",
       titleAccent: "Pool & Relaxation",
       description: "Cool off and relax by our premium lakeside infinity swimming pool. Surrounded by lush tropical palms and scenic views of Adoshi lake, it's the perfect spot to unwind, take a refreshing dip, or lounge on the deck with a chilled drink under the warm sun.",
-      image: "/images/DVP_9228.JPG", // Pool image
+      image: "/images/DVP_9228.webp", // Pool image
       imageLabel: "Tropical Vibe Stay",
       imageDesc: "Relax by our sparkling pool deck with peaceful landscape views.",
       ctaLabel: "Book Pool Stay",
@@ -87,7 +92,7 @@ export default function Experiences({ onOpenBooking }: ExperiencesProps) {
       title: "Luxury Tropical",
       titleAccent: "Lakeside Dining",
       description: "Relax with uninterrupted views of the calm Adoshi reservoir and the majestic Sahyadri mountain peaks. Our lakeside dining space blends natural, open-air scenery with a premium tropical atmosphere, offering the perfect spot to enjoy sunset tea, refreshing mocktails, and fresh local dishes as twilight paints the sky.",
-      image: "/images/IMG_6673.jpg", // Converted Dining image
+      image: "/images/IMG_6673.webp", // Converted Dining image
       imageLabel: "Scenic Shoreline View",
       imageDesc: "Gaze across the calm waters at the majestic Sahyadri mountain peaks from your dining table.",
       ctaLabel: "Reserve a Table",
@@ -111,7 +116,7 @@ export default function Experiences({ onOpenBooking }: ExperiencesProps) {
       title: "The Sunset",
       titleAccent: "Experience",
       description: "When the sky catches fire and the lake mirrors the warm colors of dusk, Lake N Trails Exotic Glamping transforms into a dreamy paradise. It is a moment of pure magic, perfect for quiet reflection, photography, or enjoying high-tea with friends on our sunset decks.",
-      image: "/images/img2_hd.png", // Sunset image
+      image: "/images/img2_hd.webp", // Sunset image
       imageLabel: "Daily Sunset Ritual",
       imageDesc: "Gaze at the crimson and gold of the departing sun reflecting on the calm lake reservoir.",
       ctaLabel: "Book Sunset Stay",
@@ -135,7 +140,7 @@ export default function Experiences({ onOpenBooking }: ExperiencesProps) {
       title: "Breakfast Ride for",
       titleAccent: "Passionate Riders",
       description: "Gear up for a scenic morning cruise along the winding roads to Adoshi Dam. Every weekend, we host a special Complimentary Breakfast Ride for riding groups and solo motor enthusiasts. Park your bikes in our dedicated secure spaces, stretch out on our lakeside lawns, and enjoy a piping-hot, hearty complimentary breakfast with fellow riders overlooking the calm reservoir.",
-      image: "/images/Rider's Special/20260719_122956.jpg", // Rider image
+      image: "/images/Rider's Special/20260719_122956.webp", // Rider image
       imageLabel: "Lakeside Riding Destination",
       imageDesc: "Connect with the community, park along the scenic lawns, and recharge with a hearty breakfast.",
       ctaLabel: "Register for Ride",
@@ -154,6 +159,9 @@ export default function Experiences({ onOpenBooking }: ExperiencesProps) {
       ]
     }
   ];
+
+  const visibleExperiences =
+    variant === "featured" ? experienceData.slice(0, 3) : experienceData;
 
   return (
     <section id="experiences" className="relative w-full py-20 md:py-28 bg-[#030a16] overflow-hidden border-b border-sand/5">
@@ -202,7 +210,7 @@ export default function Experiences({ onOpenBooking }: ExperiencesProps) {
           className="flex overflow-x-auto gap-6 pb-6 pt-2 px-1 snap-x snap-mandatory scrollbar-hide scroll-smooth"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
-          {experienceData.map((exp) => (
+          {visibleExperiences.map((exp) => (
             <div 
               key={exp.id}
               className="w-[335px] xs:w-[375px] sm:w-[440px] md:w-[780px] flex-shrink-0 snap-center rounded-2xl overflow-hidden glass-panel border border-sand/15 bg-[#030f26]/20 p-4.5 xs:p-6 md:p-7 flex flex-col-reverse md:flex-row gap-5 md:gap-7 relative group hover:border-sunset/30 transition-all duration-500"
@@ -287,6 +295,18 @@ export default function Experiences({ onOpenBooking }: ExperiencesProps) {
             </div>
           ))}
         </div>
+
+        {variant === "featured" && (
+          <div className="mt-8 flex justify-center">
+            <Link
+              href="/experiences"
+              className="inline-flex items-center gap-2 rounded-full border border-sand/25 bg-white/5 px-7 py-3.5 font-sans text-[10px] font-medium uppercase tracking-[0.2em] text-white transition-all duration-300 hover:border-sunset/60 hover:text-sunset"
+            >
+              Explore All Experiences
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

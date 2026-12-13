@@ -91,7 +91,7 @@ export default function Sunset() {
         >
           <div 
             className="absolute inset-0 bg-cover bg-center transition-transform duration-[2000ms] group-hover:scale-103"
-            style={{ backgroundImage: "url('/images/lakesideview3.jpeg')" }}
+            style={{ backgroundImage: "url('/images/lakesideview2.webp')" }}
           />
           <div className="absolute inset-0 bg-orange-950/20 group-hover:bg-transparent transition-colors duration-700 z-[1]" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#030a16] via-[#030a16]/30 to-transparent z-[2]" />

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Flame } from "lucide-react";
 
 export default function Footer() {
@@ -40,16 +41,16 @@ export default function Footer() {
           
           {/* Column 1: Brand & Description */}
           <div className="md:col-span-2 space-y-4 text-left">
-            <a href="#" className="flex items-center gap-3 group">
+            <Link href="/" className="flex items-center gap-3 group">
               <img 
-                src="/images/logo.png" 
+                src="/images/logo.webp" 
                 className="w-9 h-9 object-contain rounded-full group-hover:scale-105 transition-transform duration-500" 
                 alt="Lake N Trails Logo" 
               />
               <span className="font-serif text-md tracking-[0.3em] font-light text-white">
                 LAKE N TRAILS
               </span>
-            </a>
+            </Link>
             
             <p className="text-xs text-sand/65 max-w-sm leading-relaxed">
               Your futuristic tropical lakeside haven. Blending Bali aesthetics with vibrant nightlife, camping under starry skies, water sports, and custom group event lawns.
@@ -79,24 +80,34 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <a href="#about" className="text-sand/65 hover:text-sunset transition-colors">
+                <Link href="/about" className="text-sand/65 hover:text-sunset transition-colors">
                   Our Story
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#experiences" className="text-sand/65 hover:text-sunset transition-colors">
+                <Link href="/experiences" className="text-sand/65 hover:text-sunset transition-colors">
                   Experiences
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#packages" className="text-sand/65 hover:text-sunset transition-colors">
+                <Link href="/packages" className="text-sand/65 hover:text-sunset transition-colors">
                   Packages
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#contact" className="text-sand/65 hover:text-sunset transition-colors">
+                <Link href="/events" className="text-sand/65 hover:text-sunset transition-colors">
+                  Events
+                </Link>
+              </li>
+              <li>
+                <Link href="/gallery" className="text-sand/65 hover:text-sunset transition-colors">
+                  Gallery
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="text-sand/65 hover:text-sunset transition-colors">
                   Contact Us
-                </a>
+                </Link>
               </li>
               <li>
                 <a 

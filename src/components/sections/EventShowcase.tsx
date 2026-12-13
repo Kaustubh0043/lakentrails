@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { Bike, Dog, Sparkles } from "lucide-react";
 
 interface EventShowcaseProps {
@@ -8,6 +9,7 @@ interface EventShowcaseProps {
 }
 
 export default function EventShowcase({ onOpenBooking }: EventShowcaseProps) {
+  const router = useRouter();
   const events = [
     {
       icon: <Bike className="w-6 h-6 text-sunset" />,
@@ -32,7 +34,10 @@ export default function EventShowcase({ onOpenBooking }: EventShowcaseProps) {
       setTimeout(() => {
         window.dispatchEvent(new CustomEvent("filter-gallery", { detail: filterTag }));
       }, 100);
+      return;
     }
+
+    router.push(`/gallery?filter=${encodeURIComponent(filterTag)}`);
   };
 
   return (
