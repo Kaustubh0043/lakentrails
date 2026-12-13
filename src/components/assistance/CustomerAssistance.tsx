@@ -12,10 +12,8 @@ import {
   X,
 } from "lucide-react";
 import { getOverlayCount, subscribeOverlay } from "@/lib/overlay";
-import {
-  AI_CONCIERGE_DEV_PREVIEW,
-  AI_CONCIERGE_ENABLED,
-} from "@/lib/siteFeatures";
+import { AI_CONCIERGE_ENABLED, AI_CONCIERGE_DEV_PREVIEW } from "@/lib/siteFeatures";
+import ConciergePanel from "@/components/assistance/ConciergePanel";
 
 const WHATSAPP_URL =
   "https://wa.me/917058434645?text=" +
@@ -45,6 +43,7 @@ export default function CustomerAssistance() {
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const panelOpen = openPanel === "contact";
+  const conciergeOpen = openPanel === "ai";
 
   // Never compete with a full-screen modal, lightbox or mobile menu. Closing
   // from the overlay subscription (rather than synchronously in an effect)
@@ -58,13 +57,16 @@ export default function CustomerAssistance() {
   );
 
   useEffect(() => {
-    if (!panelOpen) return;
+    if (openPanel === null) return;
 
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
-    const frame = requestAnimationFrame(() => closeButtonRef.current?.focus());
+    const frame =
+      openPanel === "contact"
+        ? requestAnimationFrame(() => closeButtonRef.current?.focus())
+        : null;
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target;
@@ -83,12 +85,12 @@ export default function CustomerAssistance() {
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      cancelAnimationFrame(frame);
+      if (frame !== null) cancelAnimationFrame(frame);
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
       previousFocusRef.current?.focus();
     };
-  }, [panelOpen]);
+  }, [openPanel]);
 
   const toggleContact = () => {
     if (openPanel === "contact") {
@@ -205,14 +207,40 @@ export default function CustomerAssistance() {
         )}
       </AnimatePresence>
 
+      <AnimatePresence>
+        {conciergeOpen && (
+          <motion.div
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 12, scale: 0.98 }
+            }
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 12, scale: 0.98 }
+            }
+            transition={{ duration: prefersReducedMotion ? 0.12 : 0.22 }}
+          >
+            <ConciergePanel onClose={() => setOpenPanel(null)} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="flex flex-col items-end gap-2.5">
         {showAiButton && (
           <button
             type="button"
-            disabled
-            title="AI Concierge — coming soon"
-            aria-label="AI Concierge, coming soon"
-            className="customer-assistance-trigger flex h-12 w-12 cursor-not-allowed items-center justify-center rounded-full opacity-70"
+            onClick={() => setOpenPanel(conciergeOpen ? null : "ai")}
+            aria-haspopup="dialog"
+            aria-expanded={conciergeOpen}
+            aria-controls="concierge-panel"
+            title="AI concierge"
+            aria-label="Open AI concierge"
+            className={`customer-assistance-trigger flex h-12 w-12 cursor-pointer items-center justify-center rounded-full transition-transform duration-200 hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+              conciergeOpen ? "ring-2 ring-[#D4AF37]/60" : ""
+            }`}
           >
             <Sparkles className="h-5 w-5" />
           </button>
