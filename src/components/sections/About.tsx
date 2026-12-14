@@ -1,32 +1,13 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { Compass, Music, Flame, Sparkles, MapPin, Smile } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight, CalendarHeart, Car, Flame, Kayak, MapPin, Music, PawPrint, Sunrise, TentTree } from "lucide-react";
+import OwnerProfile from "../pages/OwnerProfile";
+import styles from "../pages/Shoreline.module.css";
 
 export default function About() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 30, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const },
-    },
-  };
-
   const amenities = [
     {
-      icon: <Compass className="w-5 h-5 text-sunset" />,
+      icon: <Kayak className="w-5 h-5 text-sunset" />,
       title: "Kayaking & Boating",
       desc: "Chart your path across the quiet ripples of Adoshi lake.",
     },
@@ -41,12 +22,12 @@ export default function About() {
       desc: "Electrify your senses with lakeside club beats and vibrant rain parties.",
     },
     {
-      icon: <Sparkles className="w-5 h-5 text-sunset" />,
+      icon: <CalendarHeart className="w-5 h-5 text-sunset" />,
       title: "Custom Group Events",
       desc: "Host breathtaking birthday celebrations, reunions, and family get-togethers.",
     },
     {
-      icon: <Smile className="w-5 h-5 text-sunset" />,
+      icon: <PawPrint className="w-5 h-5 text-sunset" />,
       title: "Pet-Friendly Stay",
       desc: "Bring your furry family members along for the outdoor adventures.",
     },
@@ -58,107 +39,65 @@ export default function About() {
   ];
 
   return (
-    <section id="about" className="relative w-full py-24 md:py-32 bg-[#030a16] overflow-hidden">
-      {/* Background Soft Glow Mesh */}
-      <div className="absolute top-[30%] left-[60%] w-[500px] h-[500px] rounded-full bg-emerald-dark/10 blur-[150px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          
-          <motion.div 
-            className="lg:col-span-7 flex flex-col items-start text-left order-2 lg:order-1"
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-          >
-            <motion.span 
-              variants={itemVariants}
-              className="text-xs font-sans tracking-[0.3em] text-sunset uppercase mb-3 font-medium"
-            >
-              The Sanctuary
-            </motion.span>
-            
-            <motion.h2 
-              variants={itemVariants}
-              className="text-4xl md:text-5xl lg:text-6xl font-serif font-light text-white mb-6 leading-tight"
-            >
-              Where Lush Tropics Meet <br />
-              <span className="text-glow-sunset italic font-normal text-sunset">Serene Waters</span>
-            </motion.h2>
-            
-            <motion.p 
-              variants={itemVariants}
-              className="text-sand/80 text-sm md:text-base font-sans leading-relaxed mb-6 max-w-xl"
-            >
-              Lake N Trails Exotic Glamping is a futuristic lakeside tropical resort designed for seekers of ultimate luxury and electric vibes. Tucked away near Adoshi Dam, Khopoli, we blend the peaceful, lush green atmosphere of Bali with next-generation party vibes, camping under the starlit skies, and dynamic lake activities. 
-            </motion.p>
-
-            {/* Travel Distance Badges */}
-            <motion.div 
-              variants={itemVariants}
-              className="flex flex-wrap gap-3 mb-8 text-[10px] font-sans font-medium uppercase tracking-wider"
-            >
-              <span className="px-3.5 py-1.5 rounded-full bg-sunset/10 border border-sunset/25 text-sunset">🚗 25 km from Lonavala (~30 mins)</span>
-              <span className="px-3.5 py-1.5 rounded-full bg-sunset/10 border border-sunset/25 text-sunset">🚗 80 km from Mumbai (~1.5 hrs)</span>
-              <span className="px-3.5 py-1.5 rounded-full bg-sunset/10 border border-sunset/25 text-sunset">🚗 90 km from Pune (~1.5 hrs)</span>
-            </motion.div>
-
-            {/* Amenities Grid */}
-            <motion.div 
-              variants={itemVariants}
-              className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full pt-4"
-            >
-              {amenities.map((item, idx) => (
-                <div key={idx} className="flex gap-4 items-start group">
-                  <div className="p-2.5 rounded-lg bg-[#030f26]/40 border border-sand/10 group-hover:border-sunset/40 transition-colors duration-300">
-                    {item.icon}
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-serif font-medium text-[#fcfbf7] mb-1 group-hover:text-sunset transition-colors duration-300">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs text-sand/60 font-sans leading-normal">
-                      {item.desc}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </motion.div>
-          </motion.div>
-
-          <motion.div 
-            className="lg:col-span-5 relative w-full aspect-[4/5] sm:aspect-square lg:aspect-[4/5] rounded-2xl overflow-hidden glass-panel border border-sand/20 group cursor-pointer order-1 lg:order-2"
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] as const }}
-          >
-            {/* Visual background image with zoom hover */}
-            <div 
-              className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105"
-              style={{ backgroundImage: "url('/images/Dog birthday celebration/20260726_142225.webp')" }}
-            />
-            {/* Matte gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#030a16] via-transparent to-transparent opacity-60 z-[1]" />
-            <div className="absolute inset-0 bg-emerald-dark/10 group-hover:bg-sunset/5 transition-colors duration-500 z-[1]" />
-
-            {/* Dynamic visual overlay text */}
-            <div className="absolute bottom-8 left-8 right-8 z-10">
-              <span className="text-[9px] font-sans uppercase tracking-[0.35em] text-sunset mb-2 block font-semibold">
-                Lakeside Gateway
-              </span>
-              <h3 className="text-2xl font-serif font-light text-white leading-tight uppercase tracking-wider mb-2">
-                A Pet-Friendly Oasis
-              </h3>
-              <p className="text-[11px] font-sans text-sand/70 leading-relaxed max-w-xs">
-                Walk down our stone steps directly to the waterfront shore. Our palm-fringed shoreline lawns provide a spacious, open space for your pets to run, play, and enjoy the cool lake breeze.
-              </p>
-            </div>
-          </motion.div>
-
+    <div id="about" className={styles.wrap}>
+      <section className={`${styles.story} grid items-center gap-9 pt-20 pb-16 md:grid-cols-2 md:gap-12 md:pt-28 md:pb-24`}>
+        <div>
+          <p className={styles.eyebrow}><MapPin size={17} /> Adoshi Dam · Khopoli</p>
+          <h2 className={styles.title}>Life by<br /><em>the water</em></h2>
+          <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#fff5e6]">
+            At Lake N Trails Exotic Glamping, the Sahyadri hills rise just beyond the water. The view changes with the light, from the first swim to the last cup of tea.
+          </p>
+          <p className="mt-4 max-w-lg font-medium leading-relaxed text-sand">
+            Our Bali-inspired resort sits beside Adoshi Dam in Maharashtra. Spend the day among the palms, bring your dog to the shoreline lawns or settle into a glamping tent for a night under the stars.
+          </p>
+          <Link href="/experiences" className={styles.button}>Explore experiences <ArrowUpRight size={18} /></Link>
         </div>
-      </div>
-    </section>
+        <figure className="relative overflow-hidden rounded-[26px] border border-sand/15">
+          <Image src="/images/WhatsApp Image 2026-05-25 at 8.22.49 PM (2).webp" width={1200} height={1600} fetchPriority="high" loading="eager" alt="The hills reflected in the water at Adoshi Dam" className="aspect-[5/4] w-full object-cover md:aspect-[4/5]" />
+          <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#030a16]/90 to-transparent p-6 pt-14 text-sm font-semibold">Adoshi Lake · Khopoli</figcaption>
+        </figure>
+      </section>
+
+      <section id="purpose" className="grid gap-9 border-y border-sand/15 py-12 md:grid-cols-2 md:gap-16 md:py-16">
+        <div>
+          <h2 className="flex items-center gap-4"><Sunrise className="text-sunset" size={30} />Our vision</h2>
+          <p className="mt-4 text-base font-medium leading-relaxed text-sand">A lakeside retreat where a quiet afternoon in nature and a celebration with friends can share the same shoreline.</p>
+        </div>
+        <div>
+          <h2 className="flex items-center gap-4"><TentTree className="text-sunset" size={30} />Our mission</h2>
+          <p className="mt-4 text-base font-medium leading-relaxed text-sand">To make outdoor stays comfortable at the water’s edge, with furnished tents, lakeside meals and activities for families and groups.</p>
+        </div>
+      </section>
+      <OwnerProfile />
+      <section className="py-16 md:py-24">
+        <p className={styles.eyebrow}>At the resort</p>
+        <h2 className="mt-3">From paddles to bonfires</h2>
+        <div className="mt-8 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+          {amenities.map(({ icon, title, desc }) => (
+            <div key={title} className="flex items-start gap-4 border-t border-sand/15 pt-6">
+              <span className="rounded-xl bg-sunset/10 p-3">{icon}</span>
+              <div>
+                <h3 className="text-lg">{title}</h3>
+                <p className="mt-2 text-base font-medium leading-relaxed text-sand">{desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <Link href="/packages" className={styles.button}>Compare packages <ArrowUpRight size={18} /></Link>
+      </section>
+      <section className="grid items-center gap-6 rounded-2xl border border-sand/15 bg-[#091424] p-6 md:grid-cols-2 md:p-9">
+        <div>
+          <p className={styles.eyebrow}><Car size={20} />By road</p>
+          <h2 className="my-3">Getting here</h2>
+          <p className="text-base text-sand">Adoshi Dam, Mandad Atkargaon, Khopoli 410203</p>
+          <Link href="/contact" className={styles.link}>Contact &amp; directions <ArrowUpRight size={18} /></Link>
+        </div>
+        <ul className="divide-y divide-sand/15 text-base font-medium">
+          {[["Lonavala", "25 km · 30 min"], ["Mumbai", "80 km · 1.5 hr"], ["Pune", "90 km · 1.5 hr"]].map(([city, trip]) => (
+            <li key={city} className="flex flex-wrap justify-between gap-2 py-3"><span>{city}</span><span className="text-sand">~ {trip}</span></li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }

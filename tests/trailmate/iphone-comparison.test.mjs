@@ -16,14 +16,14 @@ const cases = [
 ];
 for (const file of process.argv.slice(2)) cases.push(readFileSync(file, "utf8"));
 
-for (const width of [1366, 390]) {
+for (const width of [1366, 375, 390]) {
   test("TrailMate comparison at " + width, async () => {
     const browser = await webkit.launch();
     try {
       const page = await browser.newPage({
         viewport: { width, height: 844 },
-        isMobile: width === 390,
-        hasTouch: width === 390,
+        isMobile: width < 500,
+        hasTouch: width < 500,
       });
       page.setDefaultTimeout(9000);
       let reply;
@@ -31,6 +31,7 @@ for (const width of [1366, 390]) {
         route.fulfill(reply ? { json: { reply } } : { status: 503, json: {} })
       );
       await page.goto(origin + "/events", { waitUntil: "domcontentloaded" });
+      await page.getByRole("button", { name: "Reject All" }).click();
       await page.getByRole("button", { name: "Ask TrailMate" }).click();
       const log = page.getByRole("log");
       const input = page.getByRole("textbox", { name: "Message TrailMate" });
@@ -50,10 +51,10 @@ for (const width of [1366, 390]) {
           assert.equal(await log.getByRole("heading", { name: "Package Options" }).count(), i + 1);
           assert.equal(await log.locator('a[href="/book"]').count(), i + 1);
           assert.equal(await log.locator("em").count(), i + 1);
-          if (width === 390) assert.ok(await table.evaluate(t => {
+          if (width < 500) assert.ok(await table.evaluate(t => {
             const wrap = t.parentElement;
-            wrap.scrollLeft = 50;
-            return wrap.scrollLeft > 0 && getComputedStyle(t).fontSize === "14px";
+            return wrap.scrollLeft === 0 && wrap.scrollWidth <= wrap.clientWidth + 1 &&
+              getComputedStyle(t).fontSize === "14px";
           }));
         }
         // WebKit includes the vertical scrollbar gutter in scrollWidth.
@@ -62,6 +63,20 @@ for (const width of [1366, 390]) {
           const wrap = t.parentElement.getBoundingClientRect();
           const log = t.closest('[role="log"]').getBoundingClientRect();
           return wrap.left >= log.left && wrap.right <= log.right && wrap.width > 200;
+        }));
+      }
+      if (width < 500) {
+        reply = "| Package | Mon | Tue | Wed | Thu | Fri | Sat | Sun |\n" +
+          "|---|---|---|---|---|---|---|---|\n| Stay | A | B | C | D | E | F | G |";
+        await input.fill("Weekly comparison");
+        await page.getByRole("button", { name: "Send message" }).click();
+        const wide = log.locator("table").nth(cases.length);
+        await wide.waitFor();
+        assert.ok(await wide.evaluate(t => {
+          const wrap = t.parentElement;
+          if (wrap.scrollLeft !== 0) return false;
+          wrap.scrollLeft = 50;
+          return wrap.scrollLeft > 0;
         }));
       }
       reply = "### More information\n\n- **Meals**\n- Activities\n\n1. Choose\n2. Book\n\n[unsafe](javascript:alert%281%29) <img src=x>";

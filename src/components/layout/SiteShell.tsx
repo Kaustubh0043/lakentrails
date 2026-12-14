@@ -5,10 +5,8 @@ import { useRouter } from "next/navigation";
 import Lenis from "lenis";
 
 import Navbar from "@/components/sections/Navbar";
-import Footer from "@/components/sections/Footer";
 import CustomerAssistance from "@/components/assistance/CustomerAssistance";
 import EventDetailModal from "@/components/celebrations/EventDetailModal";
-import CelebrationOverlay from "@/components/celebrations/CelebrationOverlay";
 import LegacyHashRedirect from "@/components/layout/LegacyHashRedirect";
 import {
   SiteActionsProvider,
@@ -19,7 +17,7 @@ import { registerLenis } from "@/lib/lenis";
 
 /**
  * Shared public-site chrome: announcement bar, navbar, footer, booking modal,
- * contact widget and the seasonal celebration overlay. Individual routes only
+ * contact widget. Individual routes only
  * provide their page content.
  */
 export default function SiteShell({ children }: { children: React.ReactNode }) {
@@ -82,9 +80,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
         <main className="relative w-full">{children}</main>
 
-        <Footer />
         <CustomerAssistance />
-        <CelebrationOverlay />
         <LegacyHashRedirect />
 
         {activeEvent && (

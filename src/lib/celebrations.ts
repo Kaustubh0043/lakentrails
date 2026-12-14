@@ -14,6 +14,8 @@ export const BOOKING_PHONE_DISPLAY = "+91 7058434645";
 export const BOOKING_PHONE_TEL = "tel:+917058434645";
 export const BOOKING_WHATSAPP_NUMBER = "917058434645";
 
+import { CHECK_IN } from "./celebrationMoments";
+
 export type CelebrationId = "christmas-2026" | "new-year-2027";
 export type CelebrationTheme = "christmas" | "new-year";
 export type CelebrationStatus = "upcoming" | "live" | "expired";
@@ -96,7 +98,7 @@ export const CELEBRATIONS: readonly CelebrationEvent[] = [
       "This Christmas, escape into nature and celebrate with your loved ones! Join us on 25th December 2026 for a magical Christmas night filled with music, fun, food and unforgettable memories.",
     dateLabel: "25–26 December 2026",
     liveLabel: "Christmas Celebration is live",
-    countdownTargetIso: "2026-12-25T16:00:00+05:30",
+    countdownTargetIso: CHECK_IN.christmas,
     expiryIso: "2026-12-26T11:00:00+05:30",
     poster: {
       src: "/images/celebrations/christmas-2026.webp",
@@ -161,7 +163,7 @@ export const CELEBRATIONS: readonly CelebrationEvent[] = [
       "Celebrate New Year's Eve amidst beautiful lakes, mountains and nature!",
     dateLabel: "31 December 2026 – 1 January 2027",
     liveLabel: "Welcome 2027 is underway",
-    countdownTargetIso: "2026-12-31T15:30:00+05:30",
+    countdownTargetIso: CHECK_IN.newYear,
     expiryIso: "2027-01-02T00:00:00+05:30",
     poster: {
       src: "/images/celebrations/new-year-2027.webp",
@@ -291,7 +293,7 @@ export function getCountdownParts(
   nowMs: number
 ): CountdownParts {
   const totalMs = Math.max(0, Date.parse(targetIso) - nowMs);
-  const totalSeconds = Math.floor(totalMs / 1000);
+  const totalSeconds = Math.ceil(totalMs / 1000);
 
   return {
     totalMs,

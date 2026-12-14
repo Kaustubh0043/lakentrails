@@ -13,7 +13,9 @@ import {
 } from "lucide-react";
 import { getOverlayCount, subscribeOverlay } from "@/lib/overlay";
 import { AI_CONCIERGE_ENABLED, AI_CONCIERGE_DEV_PREVIEW } from "@/lib/siteFeatures";
-import ConciergePanel from "@/components/assistance/ConciergePanel";
+import dynamic from "next/dynamic";
+
+const ConciergePanel = dynamic(() => import("@/components/assistance/ConciergePanel"));
 
 const WHATSAPP_URL =
   "https://wa.me/917058434645?text=" +
@@ -40,16 +42,22 @@ export default function CustomerAssistance() {
   const [showWelcome, setShowWelcome] = useState(false);
   useEffect(() => {
     if (!showAiButton || overlayOpen || openPanel) return;
+    const dismiss = () => setShowWelcome(false);
     const timer = window.setTimeout(() => {
+      if (window.scrollY > 80) return;
       try {
         if (localStorage.getItem("trailmate-welcomed")) return;
         localStorage.setItem("trailmate-welcomed", "1");
         setShowWelcome(true);
+        window.addEventListener("scroll", dismiss, { once: true, passive: true });
       } catch {
         // Skip the one-time prompt if storage is blocked.
       }
     }, 1800);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", dismiss);
+    };
   }, [showAiButton, overlayOpen, openPanel]);
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -225,6 +233,7 @@ export default function CustomerAssistance() {
       <AnimatePresence>
         {conciergeOpen && (
           <motion.div
+            className="max-sm:fixed max-sm:inset-x-0 max-sm:top-0 max-sm:z-10"
             initial={
               prefersReducedMotion
                 ? { opacity: 0 }

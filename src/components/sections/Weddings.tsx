@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Sparkles, CalendarDays, Heart, Award } from "lucide-react";
+import { CalendarDays, Heart, Award } from "lucide-react";
 
 interface WeddingsProps {
   onOpenBooking: () => void;

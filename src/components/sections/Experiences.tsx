@@ -1,15 +1,19 @@
 "use client";
 
+import CardImage from "./CardImage";
+
 import { useRef } from "react";
 import Link from "next/link";
 import { 
   Flame, 
-  Waves, 
+  WavesLadder,
   Sunset as SunsetIcon, 
   Utensils, 
   Compass, 
-  Sparkles, 
-  Award, 
+  MoonStar,
+  CircleParking,
+  Kayak,
+  CupSoda,
   ChevronLeft,
   ChevronRight
 } from "lucide-react";
@@ -27,9 +31,8 @@ export default function Experiences({
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
-      const { scrollLeft, clientWidth } = scrollRef.current;
-      // Scroll by 80% of container width for a smooth card-by-card feel
-      const scrollAmount = clientWidth > 768 ? 600 : 320;
+      const { scrollLeft, children } = scrollRef.current;
+      const scrollAmount = children[1].getBoundingClientRect().left - children[0].getBoundingClientRect().left;
       const scrollTo = direction === "left" 
         ? scrollLeft - scrollAmount
         : scrollLeft + scrollAmount;
@@ -56,7 +59,7 @@ export default function Experiences({
           desc: "Warm up with cozy fires, marshmallows, and acoustic tunes right on the water edge."
         },
         {
-          icon: <Sparkles className="w-4 h-4" />,
+          icon: <MoonStar className="w-4 h-4" />,
           label: "Stargazing Deck",
           desc: "Unobstructed night sky views away from city light pollution."
         }
@@ -75,7 +78,7 @@ export default function Experiences({
       bookingCode: "pool-party",
       highlights: [
         {
-          icon: <Waves className="w-4 h-4" />,
+          icon: <WavesLadder className="w-4 h-4" />,
           label: "Infinity Pool Views",
           desc: "Soak in panoramic vistas of the lake and mountains as you swim."
         },
@@ -104,7 +107,7 @@ export default function Experiences({
           desc: "Watch the sun set directly behind the mountain ridges, reflecting gold on the water."
         },
         {
-          icon: <Utensils className="w-4 h-4" />,
+          icon: <CupSoda className="w-4 h-4" />,
           label: "Twilight Mocktails & Tea",
           desc: "Sip handcrafted fresh fruit infusions and enjoy warm tea as evening sets in."
         }
@@ -128,7 +131,7 @@ export default function Experiences({
           desc: "The ultimate deck to watch the sun slip behind the Sahyadri mountains."
         },
         {
-          icon: <Compass className="w-4 h-4" />,
+          icon: <Kayak className="w-4 h-4" />,
           label: "Kayaking & Rowboats",
           desc: "Paddle out into the calm water as the sunset colors reflect around you."
         }
@@ -147,7 +150,7 @@ export default function Experiences({
       bookingCode: "day-outing",
       highlights: [
         {
-          icon: <Award className="w-4 h-4" />,
+          icon: <CircleParking className="w-4 h-4" />,
           label: "Dedicated Rider Parking",
           desc: "Secure, paved parking spots right next to the lawns for your precious machines."
         },
@@ -181,12 +184,12 @@ export default function Experiences({
               Resort <span className="text-glow-sunset italic font-normal text-sunset">Experiences</span>
             </h2>
             <p className="text-sand/80 text-sm font-sans leading-relaxed">
-              Unwind, explore, or embark on a water adventure. Swipe or scroll right to discover all our luxury offerings.
+              Unwind, explore, or embark on a water adventure. <span className="md:hidden">Swipe or scroll right to discover all our luxury offerings.</span>
             </p>
           </div>
           
           {/* Navigation Arrows */}
-          <div className="flex gap-3 self-end md:self-auto">
+          <div className="flex gap-3 self-end md:hidden">
             <button
               onClick={() => scroll("left")}
               className="w-10 h-10 rounded-full border border-sand/15 flex items-center justify-center text-white hover:border-sunset hover:text-sunset transition-all cursor-pointer bg-[#030f26]/20 backdrop-blur-sm shadow-md"
@@ -204,30 +207,30 @@ export default function Experiences({
           </div>
         </div>
 
-        {/* Horizontal scrollable container */}
+        {/* Keep the swipe track on phones and show complete cards on larger screens. */}
         <div 
           ref={scrollRef}
-          className="flex overflow-x-auto gap-6 pb-6 pt-2 px-1 snap-x snap-mandatory scrollbar-hide scroll-smooth"
+          className="flex overflow-x-auto gap-6 pb-6 pt-2 px-1 snap-x snap-mandatory scrollbar-hide scroll-smooth md:grid md:grid-cols-4 md:overflow-visible md:snap-none xl:grid-cols-3 xl:gap-8"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {visibleExperiences.map((exp) => (
             <div 
               key={exp.id}
-              className="w-[335px] xs:w-[375px] sm:w-[440px] md:w-[780px] flex-shrink-0 snap-center rounded-2xl overflow-hidden glass-panel border border-sand/15 bg-[#030f26]/20 p-4.5 xs:p-6 md:p-7 flex flex-col-reverse md:flex-row gap-5 md:gap-7 relative group hover:border-sunset/30 transition-all duration-500"
+              className="w-[min(335px,88vw)] sm:w-[440px] max-w-full md:w-auto md:min-w-0 md:max-xl:col-span-2 md:max-xl:last:odd:col-start-2 flex-shrink-0 snap-center rounded-2xl overflow-hidden glass-panel border border-sand/15 bg-[#030f26]/20 p-4 md:p-6 flex flex-col-reverse gap-5 md:gap-6 relative group hover:border-sunset/30 transition-all duration-500"
             >
               {/* Content Column */}
               <div className="flex-1 flex flex-col justify-between text-left space-y-4 md:space-y-6">
                 <div className="space-y-3">
-                  <span className="text-[10px] font-sans tracking-[0.25em] text-sunset uppercase font-semibold block">
+                  <span className="text-xs font-sans tracking-[0.12em] text-sunset uppercase font-semibold block">
                     {exp.category}
                   </span>
-                  <h3 className="text-xl md:text-2xl lg:text-3xl font-serif font-light text-white leading-tight">
+                  <h3 className="text-xl md:text-2xl lg:text-3xl font-bold text-white leading-tight">
                     {exp.title} <br />
                     <span className="text-glow-sunset italic font-normal text-sunset">
                       {exp.titleAccent}
                     </span>
                   </h3>
-                  <p className="text-sand/80 text-[11px] md:text-xs font-sans leading-relaxed">
+                  <p className="text-sand/95 text-base font-medium font-sans leading-relaxed">
                     {exp.description}
                   </p>
                 </div>
@@ -240,10 +243,10 @@ export default function Experiences({
                         {item.icon}
                       </div>
                       <div>
-                        <span className="text-[11px] font-semibold text-[#fcfbf7] block">
+                        <span className="text-base font-bold text-[#fcfbf7] block">
                           {item.label}
                         </span>
-                        <span className="text-[10px] text-sand/50 leading-relaxed block mt-0.5">
+                        <span className="text-base font-medium text-sand/95 leading-relaxed block mt-0.5">
                           {item.desc}
                         </span>
                       </div>
@@ -254,7 +257,7 @@ export default function Experiences({
                 <div className="pt-2">
                   <button
                     onClick={() => onOpenBooking(exp.bookingCode)}
-                    className="px-5 py-2.5 rounded-full bg-sunset hover:bg-[#fd5e53] text-white text-[9px] font-sans uppercase tracking-[0.2em] font-medium transition-all duration-300 cursor-pointer shadow-lg shadow-sunset/10"
+                    className="px-5 py-2.5 rounded-full bg-sunset hover:bg-[#fd5e53] text-white text-[15px] font-sans tracking-wide font-bold transition-all duration-300 cursor-pointer shadow-lg shadow-sunset/10"
                   >
                     {exp.ctaLabel}
                   </button>
@@ -262,18 +265,18 @@ export default function Experiences({
               </div>
 
               {/* Media Column */}
-              <div className="w-full md:w-[280px] aspect-[16/10] md:aspect-[3/4] rounded-xl overflow-hidden relative flex-shrink-0">
+              <div className="w-full aspect-[16/10] md:aspect-[4/3] rounded-xl overflow-hidden relative flex-shrink-0">
                 {exp.image.toLowerCase().endsWith(".mov") || exp.image.toLowerCase().endsWith(".mp4") ? (
                   <video
                     src={exp.image}
-                    autoPlay
+                    controls preload="none"
                     loop
                     muted
                     playsInline
                     className="absolute inset-0 w-full h-full object-cover"
                   />
                 ) : (
-                  <img
+                  <CardImage
                     src={exp.image}
                     alt={exp.imageLabel}
                     loading="lazy"
@@ -284,10 +287,10 @@ export default function Experiences({
                 <div className="absolute inset-0 bg-gradient-to-t from-[#030a16] via-transparent to-transparent opacity-80 z-[2]" />
                 
                 <div className="absolute bottom-4 left-4 right-4 z-10 text-left">
-                  <span className="text-[9px] font-sans uppercase tracking-[0.25em] text-sunset font-medium block">
+                  <span className="text-xs font-sans uppercase tracking-[0.12em] text-sunset font-medium block">
                     {exp.imageLabel}
                   </span>
-                  <p className="text-[9px] text-sand/60 font-sans mt-0.5 leading-normal">
+                  <p className="text-[15px] font-medium text-white/95 font-sans mt-0.5 leading-normal">
                     {exp.imageDesc}
                   </p>
                 </div>
@@ -300,7 +303,7 @@ export default function Experiences({
           <div className="mt-8 flex justify-center">
             <Link
               href="/experiences"
-              className="inline-flex items-center gap-2 rounded-full border border-sand/25 bg-white/5 px-7 py-3.5 font-sans text-[10px] font-medium uppercase tracking-[0.2em] text-white transition-all duration-300 hover:border-sunset/60 hover:text-sunset"
+              className="inline-flex items-center gap-2 rounded-full border border-sand/25 bg-white/5 px-7 py-3.5 font-sans text-xs font-medium uppercase tracking-[0.2em] text-white transition-all duration-300 hover:border-sunset/60 hover:text-sunset"
             >
               Explore All Experiences
               <ChevronRight className="h-4 w-4" />

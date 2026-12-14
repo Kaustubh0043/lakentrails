@@ -6,7 +6,6 @@ import { motion, useMotionValue, useSpring } from "framer-motion";
 export default function CustomCursor() {
   const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [isMobile, setIsMobile] = useState(true);
 
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
@@ -16,16 +15,6 @@ export default function CustomCursor() {
   const cursorYSpring = useSpring(cursorY, springConfig);
 
   useEffect(() => {
-    // Check if device supports hover (desktop)
-    const mediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
-    setIsMobile(!mediaQuery.matches);
-
-    const handleMediaQueryChange = (e: MediaQueryListEvent) => {
-      setIsMobile(!e.matches);
-    };
-
-    mediaQuery.addEventListener("change", handleMediaQueryChange);
-
     const moveCursor = (e: MouseEvent) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
@@ -67,7 +56,6 @@ export default function CustomCursor() {
     document.addEventListener("mouseenter", handleMouseEnterWindow);
 
     return () => {
-      mediaQuery.removeEventListener("change", handleMediaQueryChange);
       window.removeEventListener("mousemove", moveCursor);
       window.removeEventListener("mouseover", handleMouseOver);
       document.removeEventListener("mouseleave", handleMouseLeaveWindow);
@@ -75,13 +63,13 @@ export default function CustomCursor() {
     };
   }, [cursorX, cursorY, visible]);
 
-  if (isMobile || !visible) return null;
+  if (!visible) return null;
 
   return (
     <>
       {/* Outer Glow Ring */}
       <motion.div
-        className="fixed top-0 left-0 w-8 h-8 rounded-full border pointer-events-none z-[999999] mix-blend-screen will-change-transform"
+        className="hidden pointer-fine:block fixed top-0 left-0 w-8 h-8 rounded-full border pointer-events-none z-[999999] mix-blend-screen will-change-transform"
         style={{
           x: cursorXSpring,
           y: cursorYSpring,
@@ -94,7 +82,7 @@ export default function CustomCursor() {
       />
       {/* Inner Dot */}
       <motion.div
-        className="fixed top-0 left-0 w-2 h-2 bg-sunset rounded-full pointer-events-none z-[999999] will-change-transform"
+        className="hidden pointer-fine:block fixed top-0 left-0 w-2 h-2 bg-sunset rounded-full pointer-events-none z-[999999] will-change-transform"
         style={{
           x: cursorX,
           y: cursorY,

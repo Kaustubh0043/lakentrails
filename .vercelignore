@@ -1,0 +1,149 @@
+# Source reels only. The optimized subdirectory ships.
+/public/media/reels/*.mp4
+/*.zip
+/.env*
+
+# Gallery originals and artwork with verified optimized replacements.
+/public/images/20260709_113356.jpg.jpeg
+/public/images/20260709_152456.jpg.jpeg
+/public/images/20260711_162821.jpg.jpeg
+/public/images/20260711_170221.jpg.jpeg
+/public/images/20260711_224443.jpg.jpeg
+/public/images/20260712_104550.jpg.jpeg
+/public/images/20260712_104825.jpg.jpeg
+/public/images/20260712_113010.jpg.jpeg
+/public/images/20260712_184521.jpg.jpeg
+/public/images/20260715_181522.mp4
+/public/images/20260715_191708.jpg.jpeg
+/public/images/20260718_170918.jpg.jpeg
+/public/images/20260718_171843.jpg.jpeg
+/public/images/20260718_201415.mp4
+/public/images/20260718_201428.mp4
+/public/images/20260719_095540.jpg.jpeg
+/public/images/20260719_101718.jpg.jpeg
+/public/images/20260719_103307.mp4
+/public/images/20260719_103315.mp4
+/public/images/20260719_105948.mp4
+/public/images/20260724_125325.jpg.jpeg
+/public/images/20260724_190434.jpg.jpeg
+/public/images/DVP_9209.JPG
+/public/images/DVP_9215.JPG
+/public/images/DVP_9216.JPG
+/public/images/DVP_9217.JPG
+/public/images/DVP_9218.JPG
+/public/images/DVP_9223.JPG
+/public/images/DVP_9224.JPG
+/public/images/DVP_9227.JPG
+/public/images/DVP_9228.JPG
+/public/images/DVP_9229.JPG
+/public/images/DVP_9231.JPG
+/public/images/DVP_9232.JPG
+/public/images/DVP_9237.JPG
+/public/images/DVP_9245.JPG
+/public/images/DVP_9248.JPG
+/public/images/DVP_9254.JPG
+/public/images/DVP_9272.JPG
+/public/images/Dog birthday celebration/20260726_141031.jpg.jpeg
+/public/images/Dog birthday celebration/20260726_142225.jpg.jpeg
+/public/images/Dog birthday celebration/20260726_142329.jpg.jpeg
+/public/images/Dog birthday celebration/20260726_142353.jpg.jpeg
+/public/images/IMG-20260712-WA0152.jpg.jpeg
+/public/images/IMG-20260726-WA0037.jpg.jpeg
+/public/images/IMG_6569.MOV
+/public/images/IMG_6572.MOV
+/public/images/IMG_6574.MOV
+/public/images/IMG_6576.MOV
+/public/images/IMG_6578.MOV
+/public/images/IMG_6580.MOV
+/public/images/IMG_6582.MOV
+/public/images/IMG_6586.MOV
+/public/images/IMG_6591.MOV
+/public/images/IMG_6593.MOV
+/public/images/IMG_6594.MOV
+/public/images/IMG_6595.MOV
+/public/images/IMG_6596.MOV
+/public/images/IMG_6597.MOV
+/public/images/IMG_6600.MOV
+/public/images/IMG_6601.MOV
+/public/images/IMG_6602.MOV
+/public/images/IMG_6603.MOV
+/public/images/IMG_6605.MOV
+/public/images/IMG_6607.MOV
+/public/images/IMG_6608.MOV
+/public/images/IMG_6612.MOV
+/public/images/IMG_6614.MOV
+/public/images/IMG_6620.MOV
+/public/images/IMG_6622.MOV
+/public/images/IMG_6634.MOV
+/public/images/IMG_6639.MOV
+/public/images/IMG_6642.MOV
+/public/images/IMG_6643.MOV
+/public/images/IMG_6645.HEIC
+/public/images/IMG_6645.jpg
+/public/images/IMG_6648.MOV
+/public/images/IMG_6649.MOV
+/public/images/IMG_6651.MOV
+/public/images/IMG_6652.MOV
+/public/images/IMG_6653.MOV
+/public/images/IMG_6654.MOV
+/public/images/IMG_6655.MOV
+/public/images/IMG_6660.MOV
+/public/images/IMG_6663.MOV
+/public/images/IMG_6664.MOV
+/public/images/IMG_6665.MOV
+/public/images/IMG_6666.MOV
+/public/images/IMG_6667.MOV
+/public/images/IMG_6672.HEIC
+/public/images/IMG_6672.jpg
+/public/images/IMG_6673.HEIC
+/public/images/IMG_6673.jpg
+/public/images/IMG_6675.HEIC
+/public/images/IMG_6675.jpg
+/public/images/IMG_6684.MOV
+/public/images/IMG_6878.MP4
+/public/images/IMG_8338.jpeg
+/public/images/IMG_8343.jpeg
+/public/images/IMG_8376.jpeg
+/public/images/IMG_8398.jpeg
+/public/images/IMG_8399.jpeg
+/public/images/IMG_8400.jpeg
+/public/images/Rider's Special/20260719_085827.jpg.jpeg
+/public/images/Rider's Special/20260719_085841.jpg.jpeg
+/public/images/Rider's Special/20260719_085847.jpg.jpeg
+/public/images/Rider's Special/20260719_085850.jpg.jpeg
+/public/images/Rider's Special/20260719_110050.jpg.jpeg
+/public/images/Rider's Special/20260719_122956.jpg
+/public/images/Rider's Special/20260719_123000.jpg.jpeg
+/public/images/Rider's Special/DVP_9279.JPG
+/public/images/Rider's Special/DVP_9280.JPG
+/public/images/Rider's Special/IMG_6641.MOV
+/public/images/Rider's Special/VID-20260719-WA0105.mp4
+/public/images/Rider's Special/VID-20260719-WA0106.mp4
+/public/images/Rider's Special/VID-20260719-WA0108.mp4
+/public/images/Rider's Special/VID-20260719-WA0192.mp4
+/public/images/VID-20260719-WA0223.mp4
+/public/images/VID-20260726-WA0041.mp4
+/public/images/WhatsApp Image 2026-05-25 at 8.22.49 PM (2).jpeg
+/public/images/WhatsApp Image 2026-05-25 at 8.22.50 PM (1).jpeg
+/public/images/WhatsApp Image 2026-05-25 at 8.22.50 PM (2).jpeg
+/public/images/WhatsApp Image 2026-05-25 at 8.22.50 PM.jpeg
+/public/images/booking_preview.png
+/public/images/homepage_preview.png
+/public/images/img11.jpeg
+/public/images/img12.jpeg
+/public/images/img13.jpeg
+/public/images/img14.jpeg
+/public/images/img15.jpeg
+/public/images/img16.jpeg
+/public/images/img2_hd.png
+/public/images/img3.jpeg
+/public/images/img4.jpeg
+/public/images/img5.jpeg
+/public/images/img6.jpeg
+/public/images/img7.jpeg
+/public/images/img8.jpeg
+/public/images/img9.jpeg
+/public/images/lakesideview2.jpeg
+/public/images/logo.png
+/public/images/resort_background_hd_4k.jpg
+/public/images/theme_preview.png

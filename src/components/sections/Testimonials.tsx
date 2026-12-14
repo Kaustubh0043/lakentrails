@@ -14,40 +14,13 @@ interface Review {
 }
 
 export default function Testimonials() {
-  const defaultReviews: Review[] = [
-    {
-      name: "Rahul Krshirsagar",
-      role: "Weekend Traveler",
-      text: "Lake N Trails is an absolute gem. The lakeside camping under the stars combined with the neon pool party in the evening is unmatched. It feels like a high-end luxury resort in Bali, but it's right near Khopoli!",
-      rating: 5,
-      delay: 0,
-      floatDuration: 5,
-    },
-    {
-      name: "Kaustubh Jadhav",
-      role: "Resort Visitor",
-      text: "We hosted our family gathering and photoshoots here. The sunset backdrop is breathtaking, and the team accommodated our every request. Our guests loved the pet-friendly vibe!",
-      rating: 5,
-      delay: 0.2,
-      floatDuration: 6,
-    },
-    {
-      name: "Mukesh Ghime",
-      role: "Event Organizer",
-      text: "Excellent venue for corporate team building. The combination of water sports (kayaking and boating) and the rain dance night made it memorable for the entire department. Highly recommended!",
-      rating: 5,
-      delay: 0.4,
-      floatDuration: 5.5,
-    },
-  ];
-
   const [reviews, setReviews] = useState<Review[]>([]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [newReview, setNewReview] = useState({
     name: "",
     role: "",
     text: "",
-    rating: 5,
+    rating: 0,
   });
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   
@@ -55,25 +28,25 @@ export default function Testimonials() {
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  // Load reviews from MongoDB API + default reviews
+  // Load reviews from MongoDB API
   useEffect(() => {
     const fetchReviews = async () => {
       try {
         const response = await fetch("/api/reviews");
         if (response.ok) {
           const data = await response.json();
-          const mappedReviews = data.map((r: Review, idx: number) => ({
+          const mappedReviews = data.filter((r: Review) => Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 5).map((r: Review, idx: number) => ({
             ...r,
             delay: 0.1 * (idx % 5),
             floatDuration: 4.5 + Math.random() * 2,
           }));
-          setReviews([...defaultReviews, ...mappedReviews]);
+          setReviews(mappedReviews);
         } else {
-          setReviews(defaultReviews);
+          setReviews([]);
         }
       } catch (err) {
         console.error("Failed to load reviews:", err);
-        setReviews(defaultReviews);
+        setReviews([]);
       }
     };
     fetchReviews();
@@ -82,6 +55,10 @@ export default function Testimonials() {
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newReview.name || !newReview.text) return;
+    if (!newReview.rating) {
+      setSubmitError("Choose a star rating before posting.");
+      return;
+    }
 
     setIsSubmitting(true);
     setSubmitError(null);
@@ -102,7 +79,7 @@ export default function Testimonials() {
 
       if (response.ok) {
         setSubmitSuccess(true);
-        setNewReview({ name: "", role: "", text: "", rating: 5 });
+        setNewReview({ name: "", role: "", text: "", rating: 0 });
         setTimeout(() => {
           setIsFormOpen(false);
           setSubmitSuccess(false);
@@ -206,13 +183,14 @@ export default function Testimonials() {
                     </motion.div>
                   ) : (
                     <form onSubmit={handleSubmitReview} className="space-y-4 font-sans">
+                      <p className="text-sm text-slate-200">Approved reviews, including your display name and role, are public. Avoid personal details. <a className="underline" href="/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a></p>
                       {/* Name input */}
                       <div className="space-y-1">
                         <label className="block text-[10px] uppercase tracking-widest text-sand/40">Full Name</label>
                         <input
                           type="text"
                           required
-                          value={newReview.name}
+                          maxLength={100} value={newReview.name}
                           onChange={(e) => setNewReview((prev) => ({ ...prev, name: e.target.value }))}
                           placeholder="John Doe"
                           className="w-full px-4 py-3 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/30"
@@ -224,7 +202,7 @@ export default function Testimonials() {
                         <label className="block text-[10px] uppercase tracking-widest text-sand/40">Stay Tag (e.g. Glamping Guest, Family outing)</label>
                         <input
                           type="text"
-                          value={newReview.role}
+                          maxLength={80} value={newReview.role}
                           onChange={(e) => setNewReview((prev) => ({ ...prev, role: e.target.value }))}
                           placeholder="Family Vacationer"
                           className="w-full px-4 py-3 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/30"
@@ -233,31 +211,33 @@ export default function Testimonials() {
 
                       {/* Interactive Star Picker */}
                       <div className="space-y-1">
-                        <label className="block text-[10px] uppercase tracking-widest text-sand/40">Star Rating</label>
+                        <label className="block text-sm font-semibold text-sand/90">Star Rating</label>
                         <div className="flex gap-2 py-1 items-center">
                           {[1, 2, 3, 4, 5].map((rate) => {
                             const isLit = hoverRating !== null ? rate <= hoverRating : rate <= newReview.rating;
                             return (
                               <button
                                 key={rate}
+                                aria-label={rate + " out of 5 stars"}
+                                aria-pressed={newReview.rating === rate}
                                 type="button"
                                 onClick={() => handleRatingClick(rate)}
                                 onMouseEnter={() => setHoverRating(rate)}
                                 onMouseLeave={() => setHoverRating(null)}
-                                className="focus:outline-none transition-transform active:scale-90"
+                                className="focus-visible:outline-2 transition-transform active:scale-90"
                               >
                                 <Star
                                   className={`w-6 h-6 cursor-pointer transition-all ${
                                     isLit 
                                       ? "fill-sunset text-sunset drop-shadow-[0_0_5px_rgba(255,107,53,0.3)]" 
-                                      : "text-sand/20"
+                                      : "text-sand/60"
                                   }`}
                                 />
                               </button>
                             );
                           })}
                           <span className="text-xs text-sand/50 font-medium ml-2 uppercase tracking-widest">
-                            {newReview.rating} Star{newReview.rating > 1 ? "s" : ""}
+                            {newReview.rating ? newReview.rating + " / 5" : "Choose"}
                           </span>
                         </div>
                       </div>
@@ -268,7 +248,7 @@ export default function Testimonials() {
                         <textarea
                           required
                           rows={3}
-                          value={newReview.text}
+                          maxLength={2000} value={newReview.text}
                           onChange={(e) => setNewReview((prev) => ({ ...prev, text: e.target.value }))}
                           placeholder="Detail your experience, food, stay, pool vibe, or service..."
                           className="w-full px-4 py-3 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/30 resize-none"

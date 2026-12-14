@@ -37,11 +37,30 @@ export default function ConciergePanel({ onClose }: { onClose: () => void }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const followReplies = useRef(true);
   const latestRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    const panel = panelRef.current;
+    if (!viewport || !panel) return;
+    // iOS can pan the visual viewport as well as resize it for the keyboard.
+    const sync = () => {
+      panel.style.setProperty("--visible-height", `${viewport.height}px`);
+      panel.style.setProperty("--visible-top", `${viewport.offsetTop}px`);
+    };
+    sync();
+    viewport.addEventListener("resize", sync);
+    viewport.addEventListener("scroll", sync);
+    return () => {
+      viewport.removeEventListener("resize", sync);
+      viewport.removeEventListener("scroll", sync);
+    };
+  }, []);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => inputRef.current?.focus());
@@ -151,10 +170,10 @@ export default function ConciergePanel({ onClose }: { onClose: () => void }) {
   return (
     <div
       id="concierge-panel"
+      ref={panelRef}
       role="dialog"
       aria-label="TrailMate chat"
-      className="concierge-panel dark-force flex h-[42rem] w-[min(30rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl text-left"
-      style={{ maxHeight: "calc(100dvh - 11rem - env(safe-area-inset-bottom))" }}
+      className={`${styles.panel} concierge-panel dark-force flex h-[42rem] w-[min(30rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl text-left`}
     >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
         <div className="flex items-center gap-2.5">
@@ -289,7 +308,8 @@ export default function ConciergePanel({ onClose }: { onClose: () => void }) {
         </div>
         <p className="mt-2 font-festive-sans text-[11px] leading-snug text-white/75">
           Automated answers from verified resort information. Availability and
-          final pricing are confirmed by our team.
+          final pricing are confirmed by our team. Recent messages go to Gemini. Avoid personal details.{" "}
+          <a target="_blank" rel="noopener" href="/legal/privacy" className="underline">Privacy Policy</a> · <a target="_blank" rel="noopener" href="/legal/trailmate" className="underline">AI disclaimer</a>
         </p>
       </div>
     </div>

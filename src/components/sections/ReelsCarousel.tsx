@@ -31,6 +31,7 @@ export default function ReelsCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeReel, setActiveReel] = useState<number | null>(null);
 
+  const hoverTimer = useRef<number | undefined>(undefined);
   const current = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
@@ -43,10 +44,27 @@ export default function ReelsCarousel() {
         }
       }
     }, { threshold: 0.35 });
-    track.querySelectorAll("video").forEach((player) => observer.observe(player));
-    const pause = () => current.current?.pause();
+    // preload="none" only defers the video stream, not its poster.
+    const posters = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const player = entry.target as HTMLVideoElement;
+        player.poster = player.dataset.poster!;
+        posters.unobserve(player);
+      }
+    }, { rootMargin: "350px 0px" });
+    track.querySelectorAll("video").forEach((player) => {
+      posters.observe(player);
+      observer.observe(player);
+    });
+    const cancelHover = () => window.clearTimeout(hoverTimer.current);
+    const pause = () => {
+      cancelHover();
+      current.current?.pause();
+    };
     document.addEventListener("visibilitychange", pause);
     return () => {
+      posters.disconnect();
       observer.disconnect();
       document.removeEventListener("visibilitychange", pause);
       pause();
@@ -128,23 +146,33 @@ export default function ReelsCarousel() {
               className={styles.card}
               aria-label={`${activeReel === index ? "Pause" : "Play"} reel: ${reel.title}`}
               onPointerEnter={(event) => {
-                if (event.pointerType === "mouse" && window.matchMedia("(hover: hover) and (min-width: 768px)").matches) {
-                  play(event.currentTarget.querySelector("video")!, index);
+                const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+                if (event.pointerType === "mouse" && window.innerWidth >= 768 && !connection?.saveData) {
+                  const player = event.currentTarget.querySelector("video")!;
+                  window.clearTimeout(hoverTimer.current);
+                  hoverTimer.current = window.setTimeout(() => {
+                    if (document.hidden || !player.closest("button:hover")) return;
+                    const rect = player.getBoundingClientRect();
+                    const visible = Math.min(innerHeight, rect.bottom) - Math.max(0, rect.top);
+                    if (visible >= rect.height * 0.35) play(player, index);
+                  }, 120);
                 }
               }}
               onPointerLeave={(event) => {
+                window.clearTimeout(hoverTimer.current);
                 if (event.pointerType === "mouse" && window.innerWidth >= 768) {
                   event.currentTarget.querySelector("video")?.pause();
                 }
               }}
               onClick={(event) => {
+                window.clearTimeout(hoverTimer.current);
                 const player = event.currentTarget.querySelector("video")!;
                 if (player.paused) play(player, index);
                 else player.pause();
               }}
             >
               <video
-                poster={reel.thumbnail}
+                data-poster={reel.thumbnail}
                 muted loop playsInline preload="none" disablePictureInPicture
                 aria-hidden="true"
                 onPlay={(event) => {

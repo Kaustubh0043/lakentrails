@@ -6,9 +6,11 @@
  * section together. The concierge is instructed never to invent anything
  * outside this knowledge.
  */
+import { rates, rupees } from "./booking";
+
 export const CONCIERGE_KNOWLEDGE = `
 RESORT
-- Name: Lake N Trails Exotic Glamping.
+- Trading name: Lake N Trails Exotic Glamping. The resort location is not a verified registered office.
 - Setting: a Bali-inspired lakeside tropical resort beside Adoshi Dam, Khopoli, Maharashtra, India.
 - Address: Adoshi Dam, Mandad Atkargaon, Khopoli 410203, India.
 - Distances: about 25 km / 30 minutes from Lonavala, about 80 km / 1.5 hours from Mumbai, about 90 km / 1.5 hours from Pune.
@@ -40,6 +42,8 @@ Ultimate Stay Package:
 - Includes glamping dome or small tent accommodation, meals and resort activities.
 
 Rates differ on long weekends and holidays. Always ask the team for the final quote for specific dates.
+- Day outings cost an additional ${rupees(rates["day-outing"].pet)} per pet per day. Overnight stays cost an additional ${rupees(rates["stay-package"].pet)} per pet for the entire stay, charged once regardless of nights. Confirm arrangements with reservations.
+- The calculator estimates GST at 5% on the subtotal including pet charges. Actual tax is subject to verification. Never present the estimate as a final invoice.
 
 EVENTS
 Christmas Celebration 2026:
@@ -56,6 +60,11 @@ Welcome 2027 (New Year's Eve):
 - Dinner is not included; kayaking is chargeable.
 
 BOOKING RULES
+- No online payments. Reservations communicates payment instructions, deposits and settlement deadlines directly before confirmation. Do not suggest payment amounts, accounts or links.
+- Standard bookings receive a full refund for cancellations received at least 168 hours before scheduled check-in (IST), including exactly 168 hours. Later guest cancellations have no refund or date change.
+- Peak holidays, long weekends and festivals are non-refundable and non-transferable. Peak-date and special-event restrictions are disclosed before payment. Ask the team which dates or terms apply.
+- If the resort cancels, guests can choose a full refund or alternative dates. Eligible refunds are processed within 7–10 working days to the original payment method.
+- Refer guests to /legal/cancellation, /legal/booking and /legal/pets. For complaints or privacy requests use the official resort email and phone above. See /legal/support and /legal/privacy. The proposed contact, response times and retention schedule are awaiting approval. Do not identify an authorised officer or promise timeframes for complaints or deletion.
 - Bookings are confirmed only by the Lake N Trails team, not by this chat.
 - Direct guests to WhatsApp +91 7058434645, call the same number, or use the /book page.
 - Never invent availability, discounts, refunds, transport, room numbers or policies that are not listed above.

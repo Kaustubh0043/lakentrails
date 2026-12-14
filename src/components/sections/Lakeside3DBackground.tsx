@@ -56,7 +56,7 @@ export default function Lakeside3DBackground() {
         positions[index + 2] = z;
 
         const t = iy / AMOUNTY; // 0 to 1
-        let particleColor = new THREE.Color();
+        const particleColor = new THREE.Color();
         if (t < 0.3) {
           particleColor.copy(colorFront).lerp(colorMid, t / 0.3);
         } else if (t < 0.7) {

@@ -1,3 +1,4 @@
+import { requestJson } from "@/lib/requestJson";
 import { NextResponse } from "next/server";
 import { CONCIERGE_SYSTEM_PROMPT } from "@/lib/conciergeKnowledge";
 
@@ -31,6 +32,7 @@ const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const rateBuckets = new Map<string, number[]>();
 
 function getClientKey(request: Request): string {
+  if (process.env.VERCEL === "1") return request.headers.get("x-vercel-forwarded-for") || "unknown";
   const forwarded = request.headers.get("x-forwarded-for");
   const ip = forwarded?.split(",")[0]?.trim();
   return ip || request.headers.get("x-real-ip") || "unknown";
@@ -114,13 +116,7 @@ export async function POST(request: Request) {
     return jsonError(429, "rate_limited", { retryAfterSeconds: 600 });
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonError(400, "invalid_request");
-  }
-
+  const body = await requestJson(request, 24576);
   const messages = (body as { messages?: unknown })?.messages;
   if (!isValidMessages(messages)) {
     return jsonError(400, "invalid_request");

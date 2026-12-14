@@ -1,3 +1,6 @@
+.panel {
+  max-height: calc(100dvh - 11rem - env(safe-area-inset-bottom));
+}
 .bubble {
   min-width: 0;
   padding: 12px 15px;
@@ -95,6 +98,26 @@
     30% { opacity: 1; transform: translateY(-2px) }
   }
 }
+@media (width < 40rem) {
+  .panel {
+    --available: calc(var(--visible-height, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    width: calc(96% - env(safe-area-inset-left) - env(safe-area-inset-right));
+    height: calc(var(--available) * .9);
+    max-height: none;
+    margin-left: calc(2% + env(safe-area-inset-left));
+    margin-top: calc(var(--visible-top, 0px) + env(safe-area-inset-top) + var(--available) * .05);
+  }
+  .panel > div { padding: 8px 10px }
+  .panel > [role="log"] { padding-inline: 6px }
+  .bubble { padding: 10px }
+  .bubble:has(.tableWrap) { padding-inline: 6px }
+  .tableWrap :is(th,td) {
+    min-width: 4.5rem;
+    padding: 7px 5px;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}
 @media (max-width: 480px) {
-  .bubble { font-size: 14px; padding: 11px 12px }
+  .bubble { font-size: 14px }
 }

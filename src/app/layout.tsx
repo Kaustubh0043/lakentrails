@@ -1,34 +1,24 @@
 import type { Metadata } from "next";
 import {
-  Cormorant_Garamond,
-  Inter,
+  Playfair_Display,
   Manrope,
   Plus_Jakarta_Sans,
   Space_Grotesk,
 } from "next/font/google";
 import "./globals.css";
-import { Analytics } from "@vercel/analytics/react";
+import CelebrationOverlay from "@/components/celebrations/CelebrationOverlay";
+import CookieSettings from "@/components/layout/CookieSettings";
+import Footer from "@/components/sections/Footer";
 
-const luxurySerif = Cormorant_Garamond({
+const luxurySerif = Playfair_Display({
   variable: "--font-luxury-serif",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
   style: ["normal", "italic"],
 });
 
-const luxurySans = Inter({
-  variable: "--font-luxury-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-// Festive typography. These variables are applied only inside the seasonal
-// celebration, notification and customer-assistance components; the rest of
-// the site keeps its existing Cormorant Garamond + Inter pairing.
 const festiveDisplay = Plus_Jakarta_Sans({
   variable: "--font-festive-display",
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
   style: ["normal"],
   display: "swap",
 });
@@ -36,14 +26,12 @@ const festiveDisplay = Plus_Jakarta_Sans({
 const festiveSans = Manrope({
   variable: "--font-festive-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
 const festiveCountdown = Space_Grotesk({
   variable: "--font-festive-countdown",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
   display: "swap",
 });
 
@@ -51,7 +39,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://lakentrails.in"),
   title: "Lake N Trails Exotic Glamping | Luxury Lakeside Tropical Escape Khopoli",
   description:
-    "Experience the ultimate luxury lakeside tropical getaway at Lake N Trails Exotic Glamping in Khopoli. Featuring premium stays, private pool parties, bonfires under the stars, custom group celebrations, events, rain dance, and kayaking in a dreamy Bali-inspired tropical vibe.",
+    "Explore lakeside glamping, day outings, kayaking and celebrations at Adoshi Dam in Khopoli. Compare packages and send a booking enquiry.",
   keywords: [
     "Lake N Trails",
     "Lake N Trails Exotic Glamping",
@@ -88,7 +76,7 @@ export const metadata: Metadata = {
       "Escape Ordinary, Experience Exotic. Immerse yourself in a luxurious tropical Bali vibe with dynamic nightlife, kayaking, pool parties, and stargazing.",
     url: "https://lakentrails.in",
     siteName: "Lake N Trails Exotic Glamping",
-    locale: "en_US",
+    locale: "en_IN",
     type: "website",
     images: [
       {
@@ -119,27 +107,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${luxurySerif.variable} ${luxurySans.variable} ${festiveDisplay.variable} ${festiveSans.variable} ${festiveCountdown.variable} scroll-smooth`}
-      suppressHydrationWarning
+      className={`${luxurySerif.variable} ${festiveDisplay.variable} ${festiveSans.variable} ${festiveCountdown.variable} scroll-smooth`}
+      style={{ backgroundColor: "#030a16", colorScheme: "dark" }}
     >
       <head>
-        <meta name="google-site-verification" content="Jm4LCwh6HmhUZP4TU4nz61oxx5Vx5uFqbKizgFmat1o" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  const saved = localStorage.getItem('theme');
-                  if (saved === 'light') {
-                    document.documentElement.classList.add('light');
-                  } else {
-                    document.documentElement.classList.remove('light');
-                  }
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
+        <meta name="color-scheme" content="dark" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -148,6 +120,8 @@ export default function RootLayout({
               "@type": "Resort",
               name: "Lake N Trails Exotic Glamping",
               url: "https://lakentrails.in",
+              image: "https://lakentrails.in/images/og-image.jpg",
+              logo: "https://lakentrails.in/images/resort-mark.png",
               telephone: "+91-7058434645",
               email: "lakentrailsglamping@gmail.com",
               address: {
@@ -164,8 +138,11 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased bg-[#030a16] text-[#fcfbf7] selection:bg-sunset selection:text-white">
-        {children}
-        <Analytics />
+        <CookieSettings>
+          {children}
+          <Footer />
+          <CelebrationOverlay />
+        </CookieSettings>
       </body>
     </html>
   );

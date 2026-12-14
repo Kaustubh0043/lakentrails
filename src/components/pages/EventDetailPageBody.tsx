@@ -177,12 +177,12 @@ export default function EventDetailPageBody({
               <div className="mt-5 grid gap-3 rounded-2xl border border-[#D4AF37]/20 bg-black/20 p-4 sm:grid-cols-2">
                 {event.pricing.map((line) => (
                   <div key={line.label}>
-                    <span className="block font-festive-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[#FFF5E6]/55">
+                    <span className="block font-festive-sans text-base font-medium text-[#FFF5E6]/95">
                       {line.label}
                     </span>
                     <span className="mt-1 block font-festive-display text-[24px] font-bold text-[#FFF5E6]">
                       {line.value.replace(/\s+per\s+.*$/i, "")}
-                      <span className="ml-1 font-festive-sans text-[12px] font-semibold text-[#FFF5E6]/55">
+                      <span className="ml-1 font-festive-sans text-sm font-semibold text-[#FFF5E6]/85">
                         {line.value.match(/per\s+(.*)$/i)?.[0] ?? ""}
                       </span>
                     </span>
@@ -194,7 +194,7 @@ export default function EventDetailPageBody({
             {!event.pricing && event.pricingNote && (
               <div className="mt-5 flex items-center justify-between rounded-2xl border border-[#D4AF37]/20 bg-black/20 p-4">
                 <div>
-                  <span className="block font-festive-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[#FFF5E6]/55">
+                  <span className="block font-festive-sans text-base font-medium text-[#FFF5E6]/95">
                     Pricing
                   </span>
                   <span className="mt-1 block font-festive-display text-[26px] font-extrabold text-[#FFF5E6]">
@@ -230,7 +230,7 @@ export default function EventDetailPageBody({
               </a>
             </div>
 
-            <p className="mt-4 flex items-start gap-2 font-festive-sans text-[12px] leading-relaxed text-[#FFF5E6]/55">
+            <p className="mt-4 flex items-start gap-2 font-festive-sans text-[15px] font-medium leading-relaxed text-[#FFF5E6]/85">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]/70" />
               {event.venue}
             </p>

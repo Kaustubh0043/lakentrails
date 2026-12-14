@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ChevronDown, Compass, Calendar, Image as ImageIcon } from "lucide-react";
@@ -10,49 +10,26 @@ interface HeroProps {
 }
 
 export default function Hero({ onOpenBooking }: HeroProps) {
-  const [mounted, setMounted] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    const checkMobile = () => {
-      const mobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-        navigator.userAgent
-      );
-      setIsMobile(window.innerWidth < 1024 || mobileUA);
-    };
-
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
   return (
-    <section className="relative w-full h-screen flex items-center justify-center overflow-hidden bg-[#030a16]">
-      {/* Simple Color Background for Desktop, Video background for Mobile */}
-      {mounted && isMobile ? (
-        <div 
-          className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0 bg-[#030a16]"
-          style={{
-            maskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%)",
-            WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%)"
-          }}
+    <section className="relative w-full min-h-[max(100svh,790px)] md:min-h-[max(100svh,740px)] flex items-center justify-center overflow-hidden bg-[#030a16]">
+      <picture
+          className="absolute inset-0 overflow-hidden pointer-events-none"
+          style={{ maskImage: "linear-gradient(black 75%, transparent)" }}
         >
-          <motion.div
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full bg-cover bg-center opacity-60"
-            style={{ backgroundImage: "url('/images/hero-mobile.webp')" }}
-            initial={{ scale: 1 }}
-            animate={{ scale: [1, 1.06, 1] }}
-            transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
+          <source media="(width < 768px)" type="image/avif" srcSet="/images/lakeside-illustration.avif" />
+          <source media="(width < 768px)" type="image/webp" srcSet="/images/lakeside-illustration.webp" />
+          <source media="(max-width: 1023px), (hover: none) and (pointer: coarse)" srcSet="/images/IMG_8343.webp" />
+          {/* Native picture selects a single format without a desktop preload. */}
+          <img
+            alt=""
+            fetchPriority="high"
+            src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+            className="absolute inset-0 w-full h-full object-cover object-[62%_center] md:object-[52%_center] opacity-90 md:opacity-75 md:motion-safe:animate-[heroDrift_26s_ease-in-out_infinite]"
           />
-        </div>
-      ) : (
-        <div className="absolute inset-0 w-full h-full pointer-events-none z-0 bg-[#030a16]" />
-      )}
+      </picture>
 
       {/* Luxury Dark Radial Vignette & Gradient Overlays */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#030a16]/60 via-transparent to-[#030a16] z-[1] pointer-events-none hero-overlay" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#030a16]/60 via-[#030a16]/35 md:via-[#030a16]/45 lg:via-transparent to-[#030a16] z-[1] pointer-events-none hero-overlay" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(3,10,22,0)_20%,rgba(3,10,22,0.85)_100%)] z-[1] pointer-events-none hero-radial" />
 
       {/* Ambient Lens Flare Effect */}
@@ -60,7 +37,7 @@ export default function Hero({ onOpenBooking }: HeroProps) {
       <div className="absolute bottom-[20%] left-[5%] w-[400px] h-[400px] rounded-full bg-luxury-teal/5 blur-[140px] pointer-events-none z-[1] animate-pulse-slow" style={{ animationDelay: '2s' }} />
 
       {/* Content Overlay */}
-      <div className="relative z-10 max-w-5xl mx-auto px-6 md:px-12 text-center flex flex-col items-center select-none pt-16">
+      <div className="hero-copy relative z-10 max-w-5xl mx-auto px-6 md:px-12 text-center flex flex-col items-center select-none pt-28 pb-40 md:pb-8">
         
         {/* Soft Glowing Badge */}
         <motion.div
@@ -70,7 +47,7 @@ export default function Hero({ onOpenBooking }: HeroProps) {
           transition={{ duration: 0.8, delay: 1.2 }}
         >
           <span className="w-1.5 h-1.5 rounded-full bg-sunset animate-ping" />
-          <span className="text-[9px] font-sans font-medium uppercase tracking-[0.3em] text-sand">
+          <span className="text-xs font-sans font-medium uppercase tracking-[0.3em] text-sand">
             Luxury Lakeside Haven
           </span>
         </motion.div>
@@ -80,10 +57,11 @@ export default function Hero({ onOpenBooking }: HeroProps) {
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, delay: 1.3 }}
-          className="mb-8"
+          className="mb-4 md:mb-8"
         >
-          <img
+          <Image loading="eager"
             src="/images/logo.webp"
+            fetchPriority="high" width={96} height={96}
             className="w-24 h-24 object-contain rounded-full border border-sand/15 shadow-[0_0_20px_rgba(255,107,53,0.15)]"
             alt="Lake N Trails Logo"
           />
@@ -92,22 +70,22 @@ export default function Hero({ onOpenBooking }: HeroProps) {
         {/* Big Luxury Serif Title */}
         <div className="overflow-hidden mb-4">
           <motion.h1
-            className="text-5xl sm:text-6xl md:text-8xl lg:text-9xl font-serif font-light text-white tracking-wider leading-[0.95] flex flex-col items-center gap-2"
+            className="text-[clamp(36px,10.5vw,44px)] sm:text-6xl md:text-7xl lg:text-[clamp(80px,8vw,112px)] font-serif font-medium text-white tracking-normal leading-[1.16] flex flex-col items-center gap-2"
             initial={{ y: "100%", opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] as const, delay: 1.4 }}
           >
             <span>Lake N Trails</span>
-            <span className="text-glow-sunset italic font-normal text-sunset text-2xl sm:text-3xl md:text-5xl lg:text-6xl tracking-wide mt-2 font-serif">
+            <span className="text-glow-sunset italic font-normal text-sunset text-2xl sm:text-3xl md:text-5xl lg:text-6xl tracking-wide mt-2 pb-2 font-serif">
               Exotic Glamping
             </span>
           </motion.h1>
         </div>
 
         {/* Tagline */}
-        <div className="overflow-hidden mb-10">
+        <div className="overflow-hidden mb-5 md:mb-10">
           <motion.p
-            className="text-lg sm:text-2xl md:text-3xl font-serif italic text-sand/80 tracking-wide"
+            className="text-lg sm:text-2xl md:text-3xl font-serif italic text-sand/80 max-md:text-white max-md:drop-shadow-md tracking-wide"
             initial={{ y: "100%", opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] as const, delay: 1.6 }}
@@ -118,14 +96,14 @@ export default function Hero({ onOpenBooking }: HeroProps) {
 
         {/* Interactive Glassmorphism CTA Buttons */}
         <motion.div
-          className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 z-20"
+          className="flex flex-col md:flex-row items-center gap-3 md:gap-6 z-20"
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease: "easeOut", delay: 1.8 }}
         >
           <Link
             href="/experiences"
-            className="w-48 py-3.5 px-6 rounded-full glass-button text-[10px] font-sans uppercase tracking-[0.2em] font-medium flex items-center justify-center gap-2 shadow-lg"
+            className="w-52 py-3 md:py-3.5 px-3 rounded-full glass-button text-[15px] font-sans tracking-wide font-medium flex items-center justify-center gap-2 shadow-lg"
           >
             <Compass className="w-3.5 h-3.5" />
             Explore Experience
@@ -133,7 +111,7 @@ export default function Hero({ onOpenBooking }: HeroProps) {
 
           <button
             onClick={onOpenBooking}
-            className="w-48 py-3.5 px-6 rounded-full bg-sunset hover:bg-[#fd5e53] text-white text-[10px] font-sans uppercase tracking-[0.2em] font-medium flex items-center justify-center gap-2 transition-all duration-300 shadow-xl shadow-sunset/15 cursor-pointer hover:-translate-y-0.5 hover:shadow-sunset/25"
+            className="w-52 py-3 md:py-3.5 px-3 rounded-full bg-sunset hover:bg-[#fd5e53] text-white text-[15px] font-sans tracking-wide font-medium flex items-center justify-center gap-2 transition-all duration-300 shadow-xl shadow-sunset/15 cursor-pointer hover:-translate-y-0.5 hover:shadow-sunset/25"
           >
             <Calendar className="w-3.5 h-3.5" />
             Book Events
@@ -141,7 +119,7 @@ export default function Hero({ onOpenBooking }: HeroProps) {
 
           <Link
             href="/gallery"
-            className="w-48 py-3.5 px-6 rounded-full glass-button text-[10px] font-sans uppercase tracking-[0.2em] font-medium flex items-center justify-center gap-2 shadow-lg"
+            className="w-52 py-3 md:py-3.5 px-3 rounded-full glass-button text-[15px] font-sans tracking-wide font-medium flex items-center justify-center gap-2 shadow-lg"
           >
             <ImageIcon className="w-3.5 h-3.5" />
             View Gallery
@@ -149,14 +127,16 @@ export default function Hero({ onOpenBooking }: HeroProps) {
         </motion.div>
       </div>
 
+      <span className="absolute bottom-12 z-10 md:hidden text-sm text-white/85">Illustrative lakeside scene</span>
+
       {/* Smooth Scroll Down Indicator */}
       <motion.div
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2"
+        className="hidden md:flex absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-2"
         initial={{ opacity: 0 }}
         animate={{ opacity: 0.6 }}
         transition={{ delay: 2.2, duration: 1 }}
       >
-        <span className="text-[8px] font-sans uppercase tracking-[0.3em] text-sand/60">
+        <span className="text-xs font-sans uppercase tracking-[0.3em] text-sand/80">
           Scroll to explore
         </span>
         <motion.div

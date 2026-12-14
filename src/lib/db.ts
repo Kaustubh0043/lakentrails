@@ -7,11 +7,10 @@ interface MongooseCache {
 
 // Support connection caching in global scope across Next.js serverless invocations
 declare global {
-  // eslint-disable-next-line no-var
   var mongooseCache: MongooseCache | undefined;
 }
 
-let cached = global.mongooseCache || { conn: null, promise: null };
+const cached = global.mongooseCache || { conn: null, promise: null };
 global.mongooseCache = cached;
 
 export async function connectToDatabase() {
