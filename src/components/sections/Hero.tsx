@@ -11,20 +11,19 @@ interface HeroProps {
 
 export default function Hero({ onOpenBooking }: HeroProps) {
   return (
-    <section className="relative w-full min-h-[max(100svh,790px)] md:min-h-[max(100svh,740px)] flex items-center justify-center overflow-hidden bg-[#030a16]">
+    <section className="relative w-full md:min-h-[max(100svh,740px)] flex items-center justify-center overflow-hidden bg-[#030a16]">
       <picture
           className="absolute inset-0 overflow-hidden pointer-events-none"
           style={{ maskImage: "linear-gradient(black 75%, transparent)" }}
         >
-          <source media="(width < 768px)" type="image/avif" srcSet="/images/lakeside-illustration.avif" />
-          <source media="(width < 768px)" type="image/webp" srcSet="/images/lakeside-illustration.webp" />
+          <source media="(width < 768px)" type="image/webp" srcSet="/images/hero-pool-mobile.webp" />
           <source media="(max-width: 1023px), (hover: none) and (pointer: coarse)" srcSet="/images/IMG_8343.webp" />
           {/* Native picture selects a single format without a desktop preload. */}
           <img
             alt=""
             fetchPriority="high"
             src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-            className="absolute inset-0 w-full h-full object-cover object-[62%_center] md:object-[52%_center] opacity-90 md:opacity-75 md:motion-safe:animate-[heroDrift_26s_ease-in-out_infinite]"
+            className="absolute inset-0 w-full h-full object-cover object-center md:object-[52%_center] opacity-90 md:opacity-75 md:motion-safe:animate-[heroDrift_26s_ease-in-out_infinite]"
           />
       </picture>
 
@@ -37,7 +36,7 @@ export default function Hero({ onOpenBooking }: HeroProps) {
       <div className="absolute bottom-[20%] left-[5%] w-[400px] h-[400px] rounded-full bg-luxury-teal/5 blur-[140px] pointer-events-none z-[1] animate-pulse-slow" style={{ animationDelay: '2s' }} />
 
       {/* Content Overlay */}
-      <div className="hero-copy relative z-10 max-w-5xl mx-auto px-6 md:px-12 text-center flex flex-col items-center select-none pt-28 pb-40 md:pb-8">
+      <div className="hero-copy relative z-10 max-w-5xl mx-auto px-6 md:px-12 text-center flex flex-col items-center select-none pt-28 pb-10 md:pb-8">
         
         {/* Soft Glowing Badge */}
         <motion.div
@@ -127,7 +126,6 @@ export default function Hero({ onOpenBooking }: HeroProps) {
         </motion.div>
       </div>
 
-      <span className="absolute bottom-12 z-10 md:hidden text-sm text-white/85">Illustrative lakeside scene</span>
 
       {/* Smooth Scroll Down Indicator */}
       <motion.div
