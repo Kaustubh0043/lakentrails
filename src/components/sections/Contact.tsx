@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
+import { useCookieSettings } from "@/components/layout/CookieSettings";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Phone, Mail, MapPin, MessageSquare, Send } from "lucide-react";
 
 export default function Contact() {
+  const { maps, customize } = useCookieSettings();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -65,7 +68,7 @@ export default function Contact() {
               <div className="flex gap-4 items-start">
                 <MapPin className="w-5 h-5 text-sunset mt-0.5 flex-shrink-0" />
                 <div>
-                  <h4 className="text-xs uppercase tracking-wider text-sand/50 mb-1">Location</h4>
+                  <h4 className="text-xs uppercase tracking-wider text-sand/80 mb-1">Location</h4>
                   <a 
                     href="https://maps.google.com/?q=Adoshi+Dam,+Mandad+Atkargaon,+Khopoli+410203"
                     target="_blank" 
@@ -78,15 +81,15 @@ export default function Contact() {
               </div>
 
               <div className="flex gap-2.5 items-start pl-9 border-l border-sand/10 py-1 flex-col space-y-1">
-                <span className="text-xs text-sand/75 font-sans">📍 25 km from Lonavala (~30 mins)</span>
-                <span className="text-xs text-sand/75 font-sans">📍 80 km from Mumbai (~1.5 hours)</span>
-                <span className="text-xs text-sand/75 font-sans">📍 90 km from Pune (~1.5 hours)</span>
+                <span className="text-xs text-sand/75 font-sans"><MapPin aria-hidden="true" className="inline-block size-4 mr-1 text-sunset" /> 25 km from Lonavala (~30 mins)</span>
+                <span className="text-xs text-sand/75 font-sans"><MapPin aria-hidden="true" className="inline-block size-4 mr-1 text-sunset" /> 80 km from Mumbai (~1.5 hours)</span>
+                <span className="text-xs text-sand/75 font-sans"><MapPin aria-hidden="true" className="inline-block size-4 mr-1 text-sunset" /> 90 km from Pune (~1.5 hours)</span>
               </div>
 
               <div className="flex gap-4 items-start">
                 <Phone className="w-5 h-5 text-sunset mt-0.5 flex-shrink-0" />
                 <div>
-                  <h4 className="text-xs uppercase tracking-wider text-sand/50 mb-1">Phone Number</h4>
+                  <h4 className="text-xs uppercase tracking-wider text-sand/80 mb-1">Phone Number</h4>
                   <div className="space-y-1">
                     <a href="tel:+917058434645" className="text-sm text-white hover:text-sunset transition-colors block">
                       +91 7058434645
@@ -101,7 +104,7 @@ export default function Contact() {
               <div className="flex gap-4 items-start">
                 <Mail className="w-5 h-5 text-sunset mt-0.5 flex-shrink-0" />
                 <div>
-                  <h4 className="text-xs uppercase tracking-wider text-sand/50 mb-1">Email Address</h4>
+                  <h4 className="text-xs uppercase tracking-wider text-sand/80 mb-1">Email Address</h4>
                   <a href="mailto:lakentrailsglamping@gmail.com" className="text-sm text-white hover:text-sunset transition-colors block">
                     lakentrailsglamping@gmail.com
                   </a>
@@ -115,7 +118,7 @@ export default function Contact() {
                   <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                 </svg>
                 <div>
-                  <h4 className="text-xs uppercase tracking-wider text-sand/50 mb-1">Instagram Feed</h4>
+                  <h4 className="text-xs uppercase tracking-wider text-sand/80 mb-1">Instagram Feed</h4>
                   <a 
                     href="https://www.instagram.com/lakentrails/" 
                     target="_blank" 
@@ -147,62 +150,63 @@ export default function Contact() {
               </h3>
 
               <form onSubmit={handleSendEmail} className="space-y-6 font-sans">
+                <p className="text-sm text-slate-200">This opens your email app. We use your details to reply. Avoid sensitive information. <Link className="underline" href="/legal/privacy">Privacy Policy</Link></p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-[10px] uppercase tracking-widest text-sand/55 mb-2">Your Name</label>
+                    <label htmlFor="contact-name" className="block text-xs uppercase tracking-widest text-sand/85 mb-2">Your Name</label>
                     <input
                       type="text"
-                      name="name"
+                      id="contact-name" name="name"
                       required
                       value={formData.name}
                       onChange={handleChange}
                       placeholder="e.g. Rahul Patil"
-                      className="w-full px-4 py-3.5 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/25"
+                      className="w-full px-4 py-3.5 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/70"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase tracking-widest text-sand/55 mb-2">Email Address</label>
+                    <label htmlFor="contact-email" className="block text-xs uppercase tracking-widest text-sand/85 mb-2">Email Address</label>
                     <input
                       type="email"
-                      name="email"
+                      id="contact-email" name="email"
                       required
                       value={formData.email}
                       onChange={handleChange}
                       placeholder="e.g. rahul@gmail.com"
-                      className="w-full px-4 py-3.5 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/25"
+                      className="w-full px-4 py-3.5 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/70"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase tracking-widest text-sand/55 mb-2">Subject</label>
+                  <label htmlFor="contact-subject" className="block text-xs uppercase tracking-widest text-sand/85 mb-2">Subject</label>
                   <input
                     type="text"
-                    name="subject"
+                    id="contact-subject" name="subject"
                     required
                     value={formData.subject}
                     onChange={handleChange}
                     placeholder="e.g. Camping Booking Inquiry"
-                    className="w-full px-4 py-3.5 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/25"
+                    className="w-full px-4 py-3.5 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/70"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase tracking-widest text-sand/55 mb-2">Your Message</label>
+                  <label htmlFor="contact-message" className="block text-xs uppercase tracking-widest text-sand/85 mb-2">Your Message</label>
                   <textarea
-                    name="message"
+                    id="contact-message" name="message"
                     required
                     rows={4}
                     value={formData.message}
                     onChange={handleChange}
                     placeholder="Write details about your plan..."
-                    className="w-full px-4 py-3.5 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/25 resize-none"
+                    className="w-full px-4 py-3.5 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/70 resize-none"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="px-8 py-4 rounded-lg bg-sunset hover:bg-[#fd5e53] text-white font-medium text-xs uppercase tracking-[0.2em] transition-all duration-300 flex items-center gap-2 shadow-lg shadow-sunset/15 cursor-pointer"
+                  className="px-8 py-4 rounded-lg bg-sunset hover:bg-[#fd5e53] text-white font-semibold text-[15px] tracking-wide transition-all duration-300 flex items-center gap-2 shadow-lg shadow-sunset/15 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   Submit Enquiry
@@ -220,7 +224,7 @@ export default function Contact() {
           viewport={{ once: true }}
           transition={{ duration: 1 }}
         >
-          <iframe
+          {maps ? <iframe
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3779.645353158913!2d73.35123531538356!3d18.735234567845347!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7fed70ab7f293%3A0xe21be4a6bf66e999!2sAdoshi%20Dam!5e0!3m2!1sen!2sin!4v1684561234567!5m2!1sen!2sin"
             width="100%"
             height="100%"
@@ -228,13 +232,15 @@ export default function Contact() {
             allowFullScreen={false}
             loading="lazy"
             title="Lake N Trails Location Map - Adoshi Dam"
-          ></iframe>
+          ></iframe> : <div className="h-full flex items-center justify-center p-6 text-center">
+            <button onClick={customize} className="underline text-[#E8CF99]">Enable Google Maps in Cookie Settings</button>
+          </div>}
           
           {/* Overlay Map Badge */}
           <div className="absolute top-4 right-4 glass-panel p-4 rounded-xl border border-sand/20 text-left pointer-events-none">
-            <span className="text-[9px] font-sans font-semibold uppercase tracking-widest text-sunset mb-1.5 block">Resort Coordinates</span>
+            <span className="text-xs font-sans font-semibold uppercase tracking-widest text-sunset mb-1.5 block">Resort Coordinates</span>
             <span className="text-xs font-serif font-light text-white block">Adoshi Dam, Mandad Atkargaon</span>
-            <span className="text-[10px] text-sand/60 block mt-0.5">Khopoli 410203 India</span>
+            <span className="text-xs text-sand/80 block mt-0.5">Khopoli 410203 India</span>
           </div>
         </motion.div>
       </div>

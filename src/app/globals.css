@@ -25,7 +25,7 @@
   --color-matte-black: var(--color-matte-black);
   
   --font-serif: var(--font-luxury-serif), Georgia, serif;
-  --font-sans: var(--font-luxury-sans), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-festive-sans), system-ui, -apple-system, sans-serif;
   
   --animate-pulse-slow: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-float: float 6s ease-in-out infinite;
@@ -137,13 +137,6 @@ body {
   transform: translate3d(0, 0, 0);
 }
 
-html.light .glass-nav-scrolled {
-  background: #fcfbf7 !important;
-  border-bottom-color: rgba(59, 44, 22, 0.16) !important;
-  box-shadow: 0 12px 34px rgba(59, 44, 22, 0.1);
-}
-
-/* Festive typography utilities. Applied only by the seasonal components. */
 .font-festive-display {
   font-family: var(--font-festive-display), "Segoe UI", system-ui, sans-serif;
   letter-spacing: -0.02em;
@@ -210,199 +203,6 @@ html.lenis, html.lenis body {
 
 
 
-/* Light Theme Overrides */
-html.light {
-  --background: #fcfbf7;
-  --foreground: #020c1b;
-  --color-deep-blue: #f2ede4;
-  --color-matte-black: #ffffff;
-  --color-sand: #3b2c16;
-}
-
-html.light body {
-  background-color: #fcfbf7 !important;
-  color: #020c1b !important;
-}
-
-/* Base structural tags background override */
-html.light section,
-html.light main,
-html.light [class*="bg-[#030a16]"] {
-  background-color: #fcfbf7 !important;
-}
-
-/* Secondary alternate sections for design contrast */
-html.light section#testimonials,
-html.light section#dining,
-html.light section#weddings,
-html.light footer,
-html.light [class*="bg-[#020612]"] {
-  background-color: #f2ede4 !important;
-}
-
-/* Navbars, headers, and floating widgets */
-html.light nav,
-html.light header,
-html.light [class*="bg-[#030a16]/40"],
-html.light [class*="bg-[#080e1a]"] {
-  background-color: rgba(252, 251, 247, 0.9) !important;
-  border-color: rgba(59, 44, 22, 0.15) !important;
-}
-
-/* Cards & panels override using class wildcard attribute matching */
-html.light .glass-panel,
-html.light .glass-panel-dark,
-html.light [class*="bg-[#030f26]"] {
-  background-color: #ffffff !important;
-  border-color: rgba(59, 44, 22, 0.15) !important;
-  box-shadow: 0 8px 32px 0 rgba(59, 44, 22, 0.08) !important;
-}
-
-/* Text overrides preserving color accents */
-html.light h1,
-html.light h2,
-html.light h3,
-html.light h4,
-html.light h5,
-html.light h6,
-html.light p,
-html.light li,
-html.light span:not(.text-sunset):not(.text-glow-sunset):not(.text-luxury-teal):not(.text-emerald-400):not(.announcement-bar-text):not(.notification-date),
-html.light a:not(.text-sunset):not(.text-glow-sunset),
-html.light button:not(.bg-sunset):not(.bg-\[\#ff385c\]):not(.bg-emerald-500):not(.bg-emerald-600) {
-  color: #020c1b !important;
-}
-
-/* Subtle secondary texts */
-html.light .text-sand\/80,
-html.light .text-sand\/70,
-html.light .text-sand\/65,
-html.light .text-sand\/60,
-html.light .text-sand\/50,
-html.light .text-sand\/40,
-html.light .text-sand\/30 {
-  color: rgba(2, 12, 27, 0.65) !important;
-}
-
-html.light .text-glow-sunset {
-  text-shadow: 0 0 10px rgba(255, 107, 53, 0.2);
-  color: #ff6b35 !important;
-}
-
-/* Input fields overrides */
-html.light input,
-html.light select,
-html.light textarea {
-  color: #020c1b !important;
-  background-color: #ffffff !important;
-  border-color: rgba(59, 44, 22, 0.25) !important;
-}
-
-html.light input::placeholder,
-html.light textarea::placeholder {
-  color: rgba(2, 12, 27, 0.45) !important;
-}
-
-/* Borders adjustment */
-html.light .border-sand\/15,
-html.light .border-sand\/10,
-html.light .border-sand\/5 {
-  border-color: rgba(59, 44, 22, 0.15) !important;
-}
-
-html.light .bg-white\/5 {
-  background-color: rgba(0, 0, 0, 0.05) !important;
-}
-
-html.light .bg-white\/10 {
-  background-color: rgba(0, 0, 0, 0.08) !important;
-}
-
-html.light .custom-cursor-ring {
-  border-color: #ff6b35 !important;
-}
-
-html.light .custom-cursor-dot {
-  background-color: #ff6b35 !important;
-}
-
-/* Force elements inside .dark-force containers to stay white/light */
-html.light .dark-force,
-html.light .dark-force h1,
-html.light .dark-force h2,
-html.light .dark-force h3,
-html.light .dark-force h4,
-html.light .dark-force h5,
-html.light .dark-force h6,
-html.light .dark-force p,
-html.light .dark-force span,
-html.light .dark-force div,
-html.light .dark-force svg {
-  color: #ffffff !important;
-}
-
-/* Force mobile menu drawer background to light sand on smartphones */
-html.light .fixed.z-40.xl\:hidden {
-  background-color: rgba(252, 251, 247, 0.98) !important;
-}
-
-/* Hide dark overlay gradients in hero section in light mode */
-html.light .hero-overlay,
-html.light .hero-radial {
-  display: none !important;
-}
-
-/* Reels section uses a darker surface than the generic section rule targets. */
-html.light #reels {
-  background-color: #fcfbf7 !important;
-}
-
-/* Event detail pages stay dark in both themes (like the event modal). */
-html.light #event-detail {
-  background-color: #050b18 !important;
-}
-
-html.light #event-detail [class*="text-[#D4AF37]"] {
-  color: #d4af37 !important;
-}
-
-html.light #event-detail [class*="text-[#F8E7BD]"] {
-  color: #f8e7bd !important;
-}
-
-html.light #event-detail [class*="text-[#E5A2A2]"] {
-  color: #e5a2a2 !important;
-}
-
-html.light #event-detail a[href^="https://wa.me"] {
-  color: #ffffff !important;
-}
-
-/* Explicitly override navigation bar buttons in light mode */
-html.light nav button:not(.bg-sunset),
-html.light nav button:not(.bg-sunset) *,
-html.light header button:not(.bg-sunset),
-html.light header button:not(.bg-sunset) * {
-  color: #020c1b !important;
-}
-
-/* Explicitly override companion guides buttons in light mode */
-html.light #companion button {
-  background-color: rgba(0, 0, 0, 0.05) !important;
-  border-color: rgba(59, 44, 22, 0.15) !important;
-  color: #020c1b !important;
-}
-
-html.light #companion button.bg-sunset {
-  background-color: #ff6b35 !important;
-  border-color: #ff6b35 !important;
-  color: #ffffff !important;
-}
-
-html.light #companion button.bg-sunset * {
-  color: #ffffff !important;
-}
-
 /* ---------------------------------------------------------------------------
    Notification dropdown + customer assistance
    --------------------------------------------------------------------------- */
@@ -413,28 +213,8 @@ html.light #companion button.bg-sunset * {
   -webkit-backdrop-filter: blur(22px) saturate(140%);
 }
 
-html.light .notification-panel {
-  background: rgba(252, 251, 247, 0.99) !important;
-  border-color: rgba(59, 44, 22, 0.16) !important;
-}
-
 .notification-date {
   color: #d4af37;
-}
-
-html.light .notification-date {
-  color: #8b5e1a !important;
-}
-
-html.light .notification-panel [data-notification-item] {
-  background-color: rgba(59, 44, 22, 0.045) !important;
-  border-color: rgba(59, 44, 22, 0.12) !important;
-}
-
-html.light .notification-panel [data-notification-item]:hover,
-html.light .notification-panel [data-notification-item]:focus-visible {
-  background-color: rgba(255, 107, 53, 0.08) !important;
-  border-color: rgba(255, 107, 53, 0.35) !important;
 }
 
 .customer-assistance-trigger {
@@ -443,20 +223,13 @@ html.light .notification-panel [data-notification-item]:focus-visible {
   box-shadow: 0 4px 16px rgb(0 0 0 / 24%);
 }
 
-.customer-assistance-trigger svg,
-html.light button.customer-assistance-trigger svg {
+.customer-assistance-trigger svg {
   color: #E8CF99 !important;
 }
 
 .customer-assistance-trigger:hover {
   box-shadow: 0 0 20px rgb(218 180 107 / 50%);
 }
-html.light .customer-assistance-tooltip {
-  background: #fffaf0 !important;
-  color: #5a3c12 !important;
-  border-color: rgba(139, 94, 26, 0.25) !important;
-}
-
 .customer-assistance-panel {
   background: rgba(8, 15, 32, 0.98);
   color: #fff5e6;
@@ -466,28 +239,6 @@ html.light .customer-assistance-tooltip {
   -webkit-backdrop-filter: blur(24px) saturate(140%);
 }
 
-html.light .customer-assistance-panel {
-  background: rgba(255, 250, 240, 0.99) !important;
-  color: #1b1206 !important;
-  border-color: rgba(139, 94, 26, 0.22) !important;
-  box-shadow: 0 28px 90px rgba(59, 44, 22, 0.18);
-}
-
-html.light .customer-assistance-panel h3,
-html.light .customer-assistance-panel p,
-html.light .customer-assistance-panel span:not(.customer-assistance-keep-light) {
-  color: #1b1206 !important;
-}
-
-html.light .customer-assistance-panel a[href^="https://wa.me"] {
-  color: #ffffff !important;
-}
-
-html.light .customer-assistance-panel a[href^="tel:"] {
-  color: #5a3c12 !important;
-}
-
-/* AI concierge stays on a dark surface in both themes for chat readability. */
 .concierge-panel {
   background: rgba(8, 15, 32, 0.99);
   color: #fff5e6;
@@ -497,31 +248,7 @@ html.light .customer-assistance-panel a[href^="tel:"] {
   -webkit-backdrop-filter: blur(24px) saturate(140%);
 }
 
-html.light #concierge-panel :is(button, a, svg, p, span) {
-  color: #fff5e6 !important;
-}
-
-html.light #concierge-panel textarea {
-  background: #182237 !important;
-  color: #fff5e6 !important;
-}
-
-html.light #concierge-panel textarea::placeholder {
-  color: #c7cedb !important;
-}
-
-html.light .concierge-panel {
-  background: rgba(8, 15, 32, 0.99) !important;
-  border-color: rgba(212, 175, 55, 0.28) !important;
-  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.45);
-}
-
-/* ---------------------------------------------------------------------------
-   Seasonal celebrations
-   Locally scoped palette and surfaces. The global light-theme overrides are
-   intentionally broad, so festive surfaces are isolated here instead of
-   changing the site-wide palette.
---------------------------------------------------------------------------- */
+/* Seasonal celebrations */
 
 .festive-section {
   background:
@@ -584,181 +311,10 @@ html.light .concierge-panel {
   background: rgba(4, 9, 20, 0.55);
 }
 
-/* Light theme: warm section behind intentionally dark seasonal cards. The
-   global light-theme text rules are extremely broad and use !important, so the
-   ID scope below (which beats any number of classes) is required to keep the
-   card and modal copy readable. */
-html.light .festive-section {
-  background:
-    radial-gradient(ellipse at 15% 8%, rgba(139, 30, 45, 0.07), transparent 46%),
-    radial-gradient(ellipse at 88% 92%, rgba(23, 43, 73, 0.08), transparent 55%),
-    #fffaf0 !important;
-}
-
-html.light #celebrations .festive-eyebrow {
-  color: #8b5e1a !important;
-}
-
-html.light #celebrations .festive-heading-accent {
-  color: #8b5e1a !important;
-  text-shadow: none;
-}
-
-html.light #celebrations .festive-phone-link {
-  color: #8b5e1a !important;
-}
-
-html.light #celebrations .festive-scope,
-html.light #celebrations .festive-scope h1,
-html.light #celebrations .festive-scope h2,
-html.light #celebrations .festive-scope h3,
-html.light #celebrations .festive-scope h4,
-html.light #celebrations .festive-scope h5,
-html.light #celebrations .festive-scope h6,
-html.light #celebrations .festive-scope p,
-html.light #celebrations .festive-scope li,
-html.light #celebrations .festive-scope span,
-html.light #celebrations .festive-scope a,
-html.light #celebrations .festive-scope button,
-html.light #celebrations .festive-scope div,
-html.light #celebrations .festive-scope svg {
-  color: #fff5e6 !important;
-}
-
-html.light #celebrations .festive-scope [class*="text-[#D4AF37]"] {
-  color: #d4af37 !important;
-}
-
-html.light #celebrations .festive-scope [class*="text-[#F8E7BD]"] {
-  color: #f8e7bd !important;
-}
-
-html.light #celebrations .festive-scope .text-emerald-100 {
-  color: #d1fae5 !important;
-}
-
-/* The event modal is a dark overlay in both themes. */
-html.light #celebration-event-modal,
-html.light #celebration-event-modal h1,
-html.light #celebration-event-modal h2,
-html.light #celebration-event-modal h3,
-html.light #celebration-event-modal h4,
-html.light #celebration-event-modal p,
-html.light #celebration-event-modal li,
-html.light #celebration-event-modal span,
-html.light #celebration-event-modal a,
-html.light #celebration-event-modal button,
-html.light #celebration-event-modal div,
-html.light #celebration-event-modal svg {
-  color: #fff5e6 !important;
-}
-
-/* The site-wide light theme paints every <section> cream. Inside the dark
-   modal those blocks must stay transparent so their dark surfaces show. */
-html.light #celebration-event-modal section {
-  background-color: transparent !important;
-}
-
-html.light #celebration-event-modal .bg-black\/20 {
-  background-color: rgba(0, 0, 0, 0.4) !important;
-}
-
-html.light #celebration-event-modal .bg-white\/5 {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-}
-
-html.light #celebration-event-modal [class*="text-[#D4AF37]"] {
-  color: #d4af37 !important;
-}
-
-html.light #celebration-event-modal [class*="text-[#F8E7BD]"] {
-  color: #f8e7bd !important;
-}
-
-html.light #celebration-event-modal [class*="text-[#E5A2A2]"] {
-  color: #e5a2a2 !important;
-}
-
-html.light #celebration-event-modal a[href^="https://wa.me"] {
-  color: #ffffff !important;
-}
-
-html.light #celebration-poster-preview,
-html.light #celebration-poster-preview * {
-  color: #ffffff !important;
-}
-
-html.light #celebration-poster-preview button {
-  color: #ffffff !important;
-}
-
-/* Localised snowfall and gold sparkles */
-.festive-snow-particle {
-  position: absolute;
-  top: -8px;
-  border-radius: 9999px;
-  background: #fff5e6;
-  filter: blur(0.2px);
-  animation-name: festiveSnowfall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-.festive-sparkle-particle {
-  position: absolute;
-  border-radius: 9999px;
-  background: #d4af37;
-  box-shadow: 0 0 6px rgba(212, 175, 55, 0.7);
-  animation-name: festiveTwinkle;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
-}
-
-@keyframes festiveSnowfall {
-  0% {
-    transform: translate3d(0, -10px, 0);
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.7;
-  }
-  88% {
-    opacity: 0.5;
-  }
-  100% {
-    transform: translate3d(18px, 980px, 0);
-    opacity: 0;
-  }
-}
-
-@keyframes festiveTwinkle {
-  0% {
-    transform: scale(0.6);
-    opacity: 0.15;
-  }
-  100% {
-    transform: scale(1.35);
-    opacity: 0.9;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .festive-snow-particle,
-  .festive-sparkle-particle {
-    animation: none !important;
-    opacity: 0.22 !important;
-  }
-
   .festive-live-dot {
     animation: none !important;
   }
-}
-
-/* Announcement bar keeps its white text in light mode. */
-html.light .announcement-bar-text,
-html.light .announcement-bar-text * {
-  color: #fcfbf7 !important;
 }
 
 /* Mobile performance: large backdrop blurs are expensive while scrolling. */
@@ -769,8 +325,7 @@ html.light .announcement-bar-text * {
     -webkit-backdrop-filter: blur(4px);
   }
 
-  .glass-nav-scrolled,
-  html.light .glass-nav-scrolled {
+  .glass-nav-scrolled {
     backdrop-filter: blur(9px) saturate(130%);
     -webkit-backdrop-filter: blur(9px) saturate(130%);
   }
@@ -780,4 +335,92 @@ html.light .announcement-bar-text * {
   html {
     scroll-behavior: auto;
   }
+}
+
+/* Permanent dark surfaces and shared reading scale. */
+html {
+  color-scheme: dark;
+  background: var(--background);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-festive-sans), system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+:where(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+  font-size: 16px;
+}
+
+option, optgroup {
+  background: #080f20;
+  color: var(--foreground);
+}
+
+:where(h2, h3, h4, h5) {
+  font-family: var(--font-festive-display), system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+:where(section h2, footer h2):not(.font-festive-display) {
+  font-size: clamp(26px, 2.9vw + 1px, 46px);
+  text-transform: none;
+}
+
+:where(section h3.font-serif, article h3.font-serif) {
+  font-size: clamp(18px, 1.6vw, 24px);
+  text-transform: none;
+}
+
+:where(section, footer, form) p:is(.text-xs, .text-sm) {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+:where(.text-sand\/30, .text-sand\/40, .text-sand\/50) {
+  color: rgb(214 200 179 / 80%);
+}
+
+:where(button, a).bg-sunset {
+  color: #030a16;
+  font-weight: 700;
+}
+
+svg.lucide {
+  stroke-width: 1.8;
+  flex-shrink: 0;
+}
+
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid #e8cf99;
+  outline-offset: 3px;
+}
+
+:where(section, form, footer) :is(.text-\[8px\], .text-\[9px\], .text-\[10px\]):not(.font-festive-sans) {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+:where(form, section) button:where(.bg-sunset, .glass-button):not([aria-label]) {
+  font-size: 15px;
+  letter-spacing: 0.03em;
+}
+
+@keyframes heroDrift {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+/* Show the mobile headline and actions without waiting for desktop entrance delays. */
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .hero-copy > div, .hero-copy h1, .hero-copy p {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .hero-copy .animate-ping { animation: none; }
 }

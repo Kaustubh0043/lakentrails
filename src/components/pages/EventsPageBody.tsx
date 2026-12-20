@@ -8,7 +8,7 @@ import { useSiteActions } from "@/components/layout/SiteActions";
 import { useCelebrationClock } from "@/hooks/useCelebrationClock";
 
 export default function EventsPageBody() {
-  const { openBooking, openEvent } = useSiteActions();
+  const { openEvent } = useSiteActions();
   const { visibleEvents } = useCelebrationClock(60_000);
 
   return (
@@ -44,7 +44,7 @@ export default function EventsPageBody() {
         </section>
       )}
 
-      <EventShowcase onOpenBooking={() => openBooking("camping")} />
+      <EventShowcase />
 
       <PageCta
         title="Planning a private celebration?"

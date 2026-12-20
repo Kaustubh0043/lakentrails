@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Utensils, Flame, Sparkles, Compass } from "lucide-react";
 
 interface DiningProps {
   onOpenBooking: () => void;

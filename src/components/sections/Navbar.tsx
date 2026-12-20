@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -7,8 +8,6 @@ import {
   Bell,
   ChevronRight,
   Menu,
-  Moon,
-  Sun,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -69,16 +68,16 @@ const LEGACY_ANNOUNCEMENTS: Announcement[] = [
     kind: "gallery",
     tag: "Riders Special",
     desktop:
-      "🏍️ Rider's Special Pitstop & Glamping Package — Click to see snaps and videos!",
-    mobile: "🏍️ Rider's Special Pitstop — Explore",
+      "Rider's Special Pitstop & Glamping Package — Click to see snaps and videos!",
+    mobile: "Rider's Special Pitstop — Explore",
   },
   {
     id: "dogs",
     kind: "gallery",
     tag: "Dog's Birthday",
     desktop:
-      "🐶 Dog's Birthday Celebration Lakeside Package — Click to see snaps and videos!",
-    mobile: "🐶 Dog's Birthday Celebration — Explore",
+      "Dog's Birthday Celebration Lakeside Package — Click to see snaps and videos!",
+    mobile: "Dog's Birthday Celebration — Explore",
   },
 ];
 
@@ -118,7 +117,6 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [bannerIdx, setBannerIdx] = useState(0);
   const [isBannerPaused, setIsBannerPaused] = useState(false);
   const prefersReducedMotion = useReducedMotion();
@@ -140,27 +138,6 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
   }, []);
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setTheme(
-        document.documentElement.classList.contains("light") ? "light" : "dark"
-      );
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
-  const toggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    if (next === "light") {
-      document.documentElement.classList.add("light");
-      localStorage.setItem("theme", "light");
-    } else {
-      document.documentElement.classList.remove("light");
-      localStorage.setItem("theme", "dark");
-    }
-  };
-
-  useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
     };
@@ -173,7 +150,15 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
   // floating customer-assistance controls while it is open.
   useEffect(() => {
     if (!isMobileMenuOpen) return;
-    return acquireOverlay();
+    const release = acquireOverlay();
+    function closeMenu(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsMobileMenuOpen(false);
+        document.querySelector<HTMLButtonElement>('[aria-label="Toggle menu"]')?.focus();
+      }
+    }
+    document.addEventListener("keydown", closeMenu);
+    return () => { document.removeEventListener("keydown", closeMenu); release(); };
   }, [isMobileMenuOpen]);
 
   // Click-outside + Escape dismissal for the notification panel.
@@ -465,7 +450,7 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
           onFocus={() => setIsBannerPaused(true)}
           onBlur={() => setIsBannerPaused(false)}
           aria-label={activeAnnouncement?.desktop ?? "Resort announcement"}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 border-b border-white/10 bg-gradient-to-r from-sunset via-[#fd5e53] to-orange-600 px-3 py-2.5 text-center font-festive-sans text-[11px] font-semibold uppercase tracking-[0.04em] text-[#fcfbf7] transition-all duration-300 hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80 sm:px-4 sm:text-[12px]"
+          className="flex w-full cursor-pointer items-center justify-center gap-2 border-b border-white/10 bg-gradient-to-r from-sunset via-[#fd5e53] to-orange-600 px-3 py-2.5 text-center font-festive-sans text-[11px] font-semibold uppercase tracking-[0.04em] text-[#030a16] transition-all duration-300 hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80 sm:px-4 sm:text-[12px]"
         >
           {activeAnnouncement ? (
             <>
@@ -486,7 +471,7 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 2xl:px-12">
           {/* Logo / Branding */}
           <Link href="/" className="group flex shrink-0 items-center gap-3">
-            <img
+            <Image width={40} height={40}
               src="/images/logo.webp"
               className="h-10 w-10 rounded-full object-contain transition-transform duration-500 group-hover:scale-105"
               alt="Lake N Trails Logo"
@@ -536,17 +521,6 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
 
           {/* CTA & Notification Bell (Desktop) */}
           <div className="relative hidden shrink-0 items-center gap-3 xl:flex 2xl:gap-4">
-            <button
-              onClick={toggleTheme}
-              className="relative cursor-pointer rounded-full border border-sand/15 bg-white/5 p-2.5 text-sand transition-all hover:border-sunset/50 hover:bg-white/10 hover:text-sunset"
-              aria-label="Toggle Theme Mode"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
-            </button>
 
             <div className="relative" data-notification-root>
               <button
@@ -573,7 +547,7 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
 
             <button
               onClick={onOpenBooking}
-              className="glass-button shrink-0 cursor-pointer whitespace-nowrap rounded-full px-5 py-2.5 font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-white 2xl:px-6 2xl:tracking-[0.2em]"
+              className="glass-button shrink-0 cursor-pointer whitespace-nowrap rounded-full px-5 py-2.5 font-sans text-[15px] font-bold tracking-wide text-white 2xl:px-6 2xl:tracking-[0.2em]"
             >
               Book Stay
             </button>
@@ -600,17 +574,6 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
               )}
             </button>
 
-            <button
-              onClick={toggleTheme}
-              className="mr-1 cursor-pointer p-2 text-white transition-colors hover:text-sunset"
-              aria-label="Toggle Theme Mode"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-5 w-5" />
-              ) : (
-                <Moon className="h-5 w-5" />
-              )}
-            </button>
 
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -652,7 +615,7 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
 
             <div className="z-10 my-auto flex flex-col items-center gap-4">
               {navLinks.map((link, idx) => {
-                const mobileClass = `font-serif text-2xl font-light uppercase tracking-widest transition-all duration-300 hover:text-sunset ${
+                const mobileClass = `font-festive-display text-xl font-semibold tracking-wide transition-all duration-300 hover:text-sunset ${
                   isActiveLink(link.href) ? "text-sunset" : "text-white/80"
                 }`;
 
@@ -694,7 +657,7 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
                   setIsMobileMenuOpen(false);
                   onOpenBooking();
                 }}
-                className="mt-3 cursor-pointer rounded-full bg-sunset px-10 py-4 font-sans text-xs font-medium uppercase tracking-[0.2em] text-white shadow-lg shadow-sunset/20 transition-all duration-300 hover:bg-[#fd5e53]"
+                className="mt-3 cursor-pointer rounded-full bg-sunset px-10 py-4 font-sans text-[15px] font-semibold tracking-wide text-white shadow-lg shadow-sunset/20 transition-all duration-300 hover:bg-[#fd5e53]"
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: navLinks.length * 0.05 + 0.1 }}

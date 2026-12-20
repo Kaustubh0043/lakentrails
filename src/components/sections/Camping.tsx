@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Flame, Moon, Tent } from "lucide-react";
+import { Flame, Tent } from "lucide-react";
 
 interface CampingProps {
   onOpenBooking: () => void;

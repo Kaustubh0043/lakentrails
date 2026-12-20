@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore, useState } from "react";
 import Link from "next/link";
 
 import LoadingScreen from "@/components/sections/LoadingScreen";
@@ -12,20 +12,17 @@ import Packages from "@/components/sections/Packages";
 import Testimonials from "@/components/sections/Testimonials";
 import { useSiteActions } from "@/components/layout/SiteActions";
 
+const subscribe = () => () => {};
+function shouldShowIntro() {
+  try {
+    return window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)").matches && sessionStorage.getItem("hasSeenLoading") !== "true";
+  } catch { return false; }
+}
+
 export default function HomePageBody() {
   const { openBooking, openEvent } = useSiteActions();
   const [isLoading, setIsLoading] = useState(true);
-  const [showLoader, setShowLoader] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    if (sessionStorage.getItem("hasSeenLoading") === "true") {
-      setIsLoading(false);
-    } else {
-      setShowLoader(true);
-    }
-  }, []);
+  const showLoader = useSyncExternalStore(subscribe, shouldShowIntro, () => false);
 
   const handleLoadingComplete = () => {
     try {

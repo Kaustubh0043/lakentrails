@@ -1,7 +1,8 @@
 "use client";
+import Image from "next/image";
 
 import { motion } from "framer-motion";
-import { Waves, Compass, Sparkles, GlassWater } from "lucide-react";
+import { Waves, Compass, PartyPopper, GlassWater } from "lucide-react";
 
 interface PoolPartyProps {
   onOpenBooking: () => void;
@@ -34,7 +35,7 @@ export default function PoolParty({ onOpenBooking }: PoolPartyProps) {
               <span className="text-glow-teal italic font-normal text-luxury-teal">Pool & Relaxation</span>
             </h2>
             <p className="text-sand/80 text-sm md:text-base font-sans leading-relaxed mb-8 max-w-xl">
-              Cool off and relax by our premium lakeside infinity swimming pool. Surrounded by lush tropical palms and scenic views of Adoshi lake, it's the perfect spot to unwind, take a refreshing dip, or lounge on the deck with a chilled drink under the warm sun.
+              Cool off and relax by our premium lakeside infinity swimming pool. Surrounded by lush tropical palms and scenic views of Adoshi lake, it&apos;s the perfect spot to unwind, take a refreshing dip, or lounge on the deck with a chilled drink under the warm sun.
             </p>
 
             {/* Vibe Points */}
@@ -71,7 +72,7 @@ export default function PoolParty({ onOpenBooking }: PoolPartyProps) {
 
               <div className="flex gap-3.5 items-center">
                 <div className="w-8 h-8 rounded-full bg-[#0d9488]/15 border border-[#0d9488]/30 flex items-center justify-center text-luxury-teal flex-shrink-0">
-                  <Sparkles className="w-4 h-4" />
+                  <PartyPopper className="w-4 h-4" />
                 </div>
                 <div>
                   <span className="text-sm font-medium text-[#fcfbf7] block">Tranquil Sunset Dips</span>
@@ -96,7 +97,7 @@ export default function PoolParty({ onOpenBooking }: PoolPartyProps) {
             viewport={{ once: true }}
             transition={{ duration: 1.2 }}
           >
-            <img 
+            <Image fill sizes="(min-width: 1024px) 50vw, 100vw"
               src="/images/img3.webp"
               alt="Lakeside Infinity Swimming Pool"
               loading="lazy"

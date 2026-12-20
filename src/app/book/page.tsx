@@ -16,24 +16,23 @@ import {
   Minus, 
   Plus, 
   ArrowLeft,
-  Tent, 
-  Waves, 
+  TentTree,
+  WavesLadder,
   Utensils, 
   Flame, 
-  Compass, 
-  Tv, 
-  Sparkles, 
-  Smile, 
+  Mountain,
+  PawPrint,
   X, 
   Check, 
-  ShieldAlert,
-  Star,
-  Sun,
-  Moon
+  ShieldCheck,
 } from "lucide-react";
 
-// Booking Form & Logic
+import Image from "next/image";
+import { bookingError, notice, phoneNumber, quote, rates, resortToday, rupees, totalGuests } from "@/lib/booking";
+import { usePolicyNotice } from "./PolicyNotice";
+import Enquiry, { PolicyLink, requestBooking, whatsappLink } from "./Enquiry";
 function BookingContent() {
+  const policyNotice = usePolicyNotice();
   const searchParams = useSearchParams();
   const router = useRouter();
   const rawExperience = searchParams.get("experience") || "camping";
@@ -43,7 +42,7 @@ function BookingContent() {
     defaultExp = "day-outing";
   }
 
-  // Steps: "form" (original layout) or "confirm" (confirm and pay layout)
+
   const [step, setStep] = useState<"form" | "confirm">("form");
 
   const [formData, setFormData] = useState({
@@ -52,7 +51,7 @@ function BookingContent() {
     phone: "",
     checkIn: "",
     checkOut: "",
-    guests: "2",
+
     experience: defaultExp,
     notes: "",
   });
@@ -73,11 +72,16 @@ function BookingContent() {
   const [hoveredDate, setHoveredDate] = useState<Date | null>(null);
   const [currentMonthOffset, setCurrentMonthOffset] = useState(0);
   const [isAmenitiesModalOpen, setIsAmenitiesModalOpen] = useState(false);
-  const [isPoliciesModalOpen, setIsPoliciesModalOpen] = useState(false);
-  const [isAgreedToTerms, setIsAgreedToTerms] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [receipt, setReceipt] = useState<{ reference: string; status: string } | null>(null);
+  const booking = { ...formData, guests: guestCounts };
+  const dayVisit = formData.experience === "day-outing";
+  const tariff = rates[dayVisit ? "day-outing" : "stay-package"];
+  const atThreshold = totalGuests(guestCounts) >= 49;
 
   const guestSelectorRef = useRef<HTMLDivElement>(null);
-  const today = new Date();
+  const today = new Date(resortToday() + "T00:00:00");
 
   // Click outside to close guest selector popover
   useEffect(() => {
@@ -90,15 +94,6 @@ function BookingContent() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Sync total guests to formData
-  useEffect(() => {
-    if (guestCounts.isLargeEvent) {
-      setFormData((prev) => ({ ...prev, guests: "event" }));
-    } else {
-      const totalPayingGuests = guestCounts.adults + guestCounts.childrenAbove5;
-      setFormData((prev) => ({ ...prev, guests: totalPayingGuests.toString() }));
-    }
-  }, [guestCounts]);
 
   const getGuestsSummary = () => {
     if (guestCounts.isLargeEvent) return "Large Event (50+ guests)";
@@ -126,7 +121,7 @@ function BookingContent() {
       parts.push(`${guestCounts.infants} Infants`);
     }
     if (guestCounts.pets > 0) {
-      parts.push(`${guestCounts.pets} Pets`);
+      parts.push(`${guestCounts.pets} ${guestCounts.pets === 1 ? "Pet" : "Pets"}`);
     }
     return parts.join(", ");
   };
@@ -135,7 +130,7 @@ function BookingContent() {
     setGuestCounts((prev) => {
       const val = prev[type];
       const newVal = val + delta;
-      if (type === "adults" && newVal < 1) return prev;
+      if ((delta > 0 && (type === "pets" ? newVal >= 50 : totalGuests(prev) >= 49)) || (type === "adults" && newVal < 1)) return prev;
       if (type !== "adults" && newVal < 0) return prev;
       return {
         ...prev,
@@ -192,11 +187,14 @@ function BookingContent() {
   };
 
   const handleDateClick = (date: Date) => {
-    if (!tempCheckIn || (tempCheckIn && tempCheckOut)) {
+    if (dayVisit) {
+      setTempCheckIn(date);
+      setTempCheckOut(date);
+    } else if (!tempCheckIn || tempCheckOut) {
       setTempCheckIn(date);
       setTempCheckOut(null);
-    } else if (tempCheckIn && !tempCheckOut) {
-      if (date < tempCheckIn) {
+    } else {
+      if (date <= tempCheckIn) {
         setTempCheckIn(date);
       } else {
         setTempCheckOut(date);
@@ -225,220 +223,46 @@ function BookingContent() {
     setIsCalendarOpen(false);
   };
 
-  // Sync calendar temp values when calendar opens or changes
-  useEffect(() => {
-    if (isCalendarOpen) {
-      if (formData.checkIn) {
-        const [y, m, d] = formData.checkIn.split("-").map(Number);
-        setTempCheckIn(new Date(y, m - 1, d));
-      } else {
-        setTempCheckIn(null);
-      }
-      if (formData.checkOut) {
-        const [y, m, d] = formData.checkOut.split("-").map(Number);
-        setTempCheckOut(new Date(y, m - 1, d));
-      } else {
-        setTempCheckOut(null);
-      }
-    }
-  }, [isCalendarOpen, formData.checkIn, formData.checkOut]);
+  function toggleCalendar() {
+    setIsGuestDropdownOpen(false);
+    setTempCheckIn(formData.checkIn ? new Date(formData.checkIn + "T00:00:00") : null);
+    setTempCheckOut(formData.checkOut ? new Date(formData.checkOut + "T00:00:00") : null);
+    setIsCalendarOpen(!isCalendarOpen);
+  }
 
-  const getNumberOfNights = () => {
-    if (!formData.checkIn || !formData.checkOut) return 1;
-    const start = new Date(formData.checkIn);
-    const end = new Date(formData.checkOut);
-    const diffTime = Math.abs(end.getTime() - start.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays || 1;
-  };
-
-  const calculatePricing = () => {
-    const adults = guestCounts.isLargeEvent ? 50 : guestCounts.adults;
-    const children = guestCounts.isLargeEvent ? 0 : guestCounts.childrenAbove5;
-    
-    let isWeekendDay = true;
-    if (formData.checkIn) {
-      const date = new Date(formData.checkIn);
-      const day = date.getDay();
-      isWeekendDay = (day === 0 || day === 5 || day === 6);
-    }
-
-    let adultRate = 0;
-    let childRate = 0;
-    let packageName = "";
-    let isStay = false;
-
-    if (formData.experience.startsWith("stay") || formData.experience === "camping") {
-      isStay = true;
-      packageName = "Ultimate Stay Package";
-      if (isWeekendDay) {
-        adultRate = 2800;
-        childRate = 1400;
-      } else {
-        adultRate = 2200;
-        childRate = 1100;
-      }
-    } else {
-      packageName = "Day Outing Package";
-      if (isWeekendDay) {
-        adultRate = 1800;
-        childRate = 800;
-      } else {
-        adultRate = 1500;
-        childRate = 700;
-      }
-    }
-
-    const nights = isStay ? getNumberOfNights() : 1;
-    const petCharge = guestCounts.pets > 0 ? (isStay ? 400 : 200) : 0;
-    const subtotal = (adultRate * adults + childRate * children) * nights + petCharge;
-    const taxes = Math.round(subtotal * 0.05);
-    const total = subtotal + taxes;
-
-    return {
-      packageName,
-      rate: adultRate,
-      adultRate,
-      childRate,
-      guestsNum: adults + children,
-      nights,
-      subtotal,
-      taxes,
-      total,
-      isStay,
-      isWeekend: isWeekendDay,
-      petCharge
-    };
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+    if (name === "phone" && !/^\+?[0-9 -]*$/.test(value)) {
+      setError("Use digits, spaces, hyphens and an optional leading +.");
+      return;
+    }
+    setError("");
+    if (name === "experience") {
+      setIsCalendarOpen(false);
+      setFormData(prev => ({ ...prev, experience: value, checkOut: value === "day-outing" ? prev.checkIn : "" }));
+    } else setFormData(prev => ({ ...prev, [name]: value }));
+  }
 
-  const handleProceed = (e: React.FormEvent) => {
+  function handleProceed(e: React.FormEvent) {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.phone) {
-      alert("Please fill in your Name, Email, and Phone number.");
-      return;
-    }
-    if (!formData.checkIn || !formData.checkOut) {
-      alert("Please select Check-in and Check-out dates.");
-      return;
-    }
+    const problem = bookingError(booking);
+    setError(problem);
+    if (problem) return;
+    setFormData(prev => ({ ...prev, email: prev.email.trim(), phone: phoneNumber(prev.phone) }));
     setStep("confirm");
     window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  }
 
-  const handleWhatsAppSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isAgreedToTerms) {
-      alert("Please agree to the booking policies and terms.");
-      return;
-    }
-    const pricing = calculatePricing();
-    const guestDetails = getDetailedGuestBreakdown();
-
-    let rateDetailsText = "";
-    if (guestCounts.isLargeEvent) {
-      rateDetailsText = `• Event Rate: Custom Quote Requested`;
-    } else {
-      const parts = [];
-      if (guestCounts.adults > 0) {
-        parts.push(`Adults: ${guestCounts.adults} x ₹${pricing.adultRate}/night`);
-      }
-      if (guestCounts.childrenAbove5 > 0) {
-        parts.push(`Kids (5-12): ${guestCounts.childrenAbove5} x ₹${pricing.childRate}/night`);
-      }
-      if (pricing.petCharge > 0) {
-        parts.push(`${pricing.isStay ? "Pet Stay Charge" : "Pet Charge"}: ₹${pricing.petCharge}`);
-      }
-      rateDetailsText = `• Rates (${pricing.isWeekend ? "Weekend" : "Weekday"}):\n  ${parts.join("\n  ")}`;
-    }
-
-    const text = `*New Booking Enquiry for Lake N Trails*
--------------------------------
-*Name:* ${formData.name}
-*Email:* ${formData.email}
-*Phone:* ${formData.phone}
-*Check-in:* ${formData.checkIn ? formatDateDisplay(formData.checkIn) : "N/A"}
-*Check-out:* ${formData.checkOut ? formatDateDisplay(formData.checkOut) : "N/A"}
-*Nights:* ${pricing.isStay ? pricing.nights : "1 (Day Trip)"}
-*Guests:* ${guestDetails}
-*Experience:* ${pricing.packageName}
--------------------------------
-*Price Breakdown:*
-${rateDetailsText}
-• Subtotal: ₹${pricing.subtotal.toLocaleString()}
-• Taxes (5% GST): ₹${pricing.taxes.toLocaleString()}
-• *Total Estimated:* ₹${pricing.total.toLocaleString()}
--------------------------------
-*Special Notes:* ${formData.notes || "None"}
--------------------------------
-_Submitted via website booking request._`;
-
-    const encodedText = encodeURIComponent(text);
-    window.open(`https://wa.me/917058434645?text=${encodedText}`, "_blank");
-  };
-
-  const handleEmailSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isAgreedToTerms) {
-      alert("Please agree to the booking policies and terms.");
-      return;
-    }
-    const pricing = calculatePricing();
-    const guestDetails = getDetailedGuestBreakdown();
-
-    let rateDetailsText = "";
-    if (guestCounts.isLargeEvent) {
-      rateDetailsText = `• Event Rate: Custom Quote Requested`;
-    } else {
-      const parts = [];
-      if (guestCounts.adults > 0) {
-        parts.push(`Adults: ${guestCounts.adults} x Rs. ${pricing.adultRate}/night`);
-      }
-      if (guestCounts.childrenAbove5 > 0) {
-        parts.push(`Kids (5-12): ${guestCounts.childrenAbove5} x Rs. ${pricing.childRate}/night`);
-      }
-      if (pricing.petCharge > 0) {
-        parts.push(`${pricing.isStay ? "Pet Stay Charge" : "Pet Charge"}: Rs. ${pricing.petCharge}`);
-      }
-      rateDetailsText = `• Rates (${pricing.isWeekend ? "Weekend" : "Weekday"}):\n  ${parts.join("\n  ")}`;
-    }
-
-    const subject = `Booking Inquiry: ${formData.name} - ${pricing.packageName}`;
-    const body = `Hi Lake N Trails Team,
-
-I would like to inquire about a booking:
-
-Name: ${formData.name}
-Email: ${formData.email}
-Phone: ${formData.phone}
-Check-in Date: ${formData.checkIn ? formatDateDisplay(formData.checkIn) : "N/A"}
-Check-out Date: ${formData.checkOut ? formatDateDisplay(formData.checkOut) : "N/A"}
-Number of Guests: ${guestDetails}
-Preferred Experience: ${pricing.packageName}
-
-Price Details:
-${rateDetailsText}
-• Subtotal: Rs. ${pricing.subtotal.toLocaleString()}
-• Taxes (5% GST): Rs. ${pricing.taxes.toLocaleString()}
-• Total Estimated: Rs. ${pricing.total.toLocaleString()}
-
-Special Request / Notes:
-${formData.notes || "No special requests."}
-
-Looking forward to your response.
-
-Best regards,
-${formData.name}`;
-
-    const encodedSubject = encodeURIComponent(subject);
-    const encodedBody = encodeURIComponent(body);
-    window.open(`mailto:lakentrailsglamping@gmail.com?subject=${encodedSubject}&body=${encodedBody}`, "_blank");
-  };
-
+  async function editBooking() {
+    setBusy(true);
+    try {
+      await requestBooking("reset", booking.email);
+      setError("");
+      setStep("form");
+    } catch {
+      setError("Could not reset verification. Please retry before editing.");
+    } finally { setBusy(false); }
+  }
   const renderMonth = (monthOffset: number) => {
     const { month, year } = getMonthYear(monthOffset);
     const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -456,7 +280,7 @@ ${formData.name}`;
         {/* Days of week header */}
         <div className="grid grid-cols-7 gap-0.5 text-center border-b border-sand/5 pb-1">
           {daysOfWeek.map((day, idx) => (
-            <span key={idx} className="text-[10px] text-sand/40 font-medium font-sans w-full">
+            <span key={idx} className="text-xs text-sand/80 font-medium font-sans w-full">
               {day}
             </span>
           ))}
@@ -504,7 +328,7 @@ ${formData.name}`;
                   disabled={isPast}
                   onClick={() => handleDateClick(date)}
                   onMouseEnter={() => handleDateMouseEnter(date)}
-                  className={`w-7.5 h-7.5 rounded-full flex items-center justify-center text-[11px] font-sans transition-all duration-150 z-10 ${btnClass}`}
+                  className={`w-7.5 h-7.5 rounded-full flex items-center justify-center text-xs font-sans transition-all duration-150 z-10 ${btnClass}`}
                 >
                   {date.getDate()}
                 </button>
@@ -518,12 +342,12 @@ ${formData.name}`;
 
   // Amenities Data matching brochure
   const quickAmenities = [
-    { icon: <Tent className="w-4 h-4 text-sunset" />, name: "Waterproof Tents", desc: "Premium cozy bedding & blankets" },
-    { icon: <Waves className="w-4 h-4 text-sunset" />, name: "Infinity Pool", desc: "Open panoramic mountain views" },
+    { icon: <TentTree className="w-4 h-4 text-sunset" />, name: "Waterproof Tents", desc: "Premium cozy bedding & blankets" },
+    { icon: <WavesLadder className="w-4 h-4 text-sunset" />, name: "Infinity Pool", desc: "Open panoramic mountain views" },
     { icon: <Utensils className="w-4 h-4 text-sunset" />, name: "Separate Kitchens", desc: "Strict Veg & Non-Veg prep (No palm oil)" },
     { icon: <Flame className="w-4 h-4 text-sunset" />, name: "Campfire & BBQ", desc: "Lakeside woodfire setups" },
-    { icon: <Compass className="w-4 h-4 text-sunset" />, name: "Adventure Trekking", desc: "Guided trails & local waterfall walk" },
-    { icon: <Smile className="w-4 h-4 text-sunset" />, name: "Pet-Friendly Stay", desc: "Open shoreline play area lawns" }
+    { icon: <Mountain className="w-4 h-4 text-sunset" />, name: "Adventure Trekking", desc: "Guided trails & local waterfall walk" },
+    { icon: <PawPrint className="w-4 h-4 text-sunset" />, name: "Pet-Friendly Stay", desc: "Open shoreline play area lawns" }
   ];
 
   const detailedAmenities = [
@@ -580,63 +404,19 @@ ${formData.name}`;
     }
   ];
 
-  const detailedPolicies = [
-    {
-      category: "Check-in & Stay Policies",
-      items: [
-        "Standard check-in time is 3:00 PM, and check-out is 11:00 AM next day.",
-        "Early check-in or late check-out is strictly subject to slot availability and prior authorization.",
-        "Guests are requested to submit valid Government ID proof (Aadhaar, Passport, or Driving License) upon arrival.",
-        "The glamping dome or tent allocation is decided based on reservations; custom rearrangements require prior notice."
-      ]
-    },
-    {
-      category: "Cancellation & Refund Terms",
-      items: [
-        "100% refund for cancellations made at least 7 days before the scheduled check-in date.",
-        "No refunds or date modifications are allowed for cancellations made within 7 days of scheduled arrival.",
-        "Peak holiday seasons, long weekends, and festival bookings are non-refundable and non-transferable.",
-        "In case of extreme weather alerts or natural lockdowns, bookings may be rescheduled to future open dates."
-      ]
-    },
-    {
-      category: "Kitchen & Dining Guidelines",
-      items: [
-        "Lake N Trails features strictly separate Vegetarian and Non-Vegetarian kitchens, utensils, and cooktops.",
-        "Absolutely NO Palm Oil is used in any kitchen preparations; we use premium high-grade sunflower/coconut oils.",
-        "High Tea and snacks are served between 4:30 PM - 5:30 PM, and morning breakfast is served from 8:30 AM - 10:00 AM.",
-        "Dinner ordering timings: à la carte dinner choices must be submitted to the service desk by 8:00 PM."
-      ]
-    },
-    {
-      category: "Lake Activities & Pool Safety",
-      items: [
-        "Wearing life jackets is 100% mandatory for kayaking, boating, or any shoreline water sports, regardless of swimming ability.",
-        "Infinity pool hours are strictly 4:00 PM - 9:00 PM. No swimming is allowed outside these hours for safety reasons.",
-        "Strictly no glassware, drinks, or food items are allowed inside or on the edge of the infinity pool.",
-        "Children must be accompanied by an adult guardian at all times in the pool area and lakefront zones."
-      ]
-    },
-    {
-      category: "Pet Guidelines (Pet-Friendly Oasis)",
-      items: [
-        "Pets are welcome at our dedicated Pet-Friendly Oasis lawns and glamping tents.",
-        "Pet stay surcharge applies: ₹400 for overnight stays, ₹200 for day outing package guests.",
-        "Pet owners are solely responsible for clean-up and safety. Pets must be supervised near common dining zones.",
-        "Special fresh pet meals (unseasoned boiled chicken/veg broth) can be prepared by our kitchens upon prior request."
-      ]
-    },
-    {
-      category: "House Rules & Code of Conduct",
-      items: [
-        "As Lake N Trails is located in an eco-sensitive lakeside valley, loud music is restricted after 10:00 PM.",
-        "Eco-friendly waste management rules apply. Littering the lake or forest floor is strictly prohibited.",
-        "Lakeside campfires are lit and managed exclusively by our staff between 7:30 PM - 10:30 PM (weather permitting).",
-        "Smoking is permitted only in designated outdoor sitout spaces, and is strictly banned inside the glamping tents/domes."
-      ]
-    }
-  ];
-
+  if (receipt) return (
+    <div className="mx-auto max-w-xl px-6 py-16 text-white space-y-5">
+      <h1 className="font-serif text-4xl">Enquiry received</h1>
+      <p className="break-all">Reference · {receipt.reference}</p>
+      <p>{notice}</p>
+      <p>{receipt.status === "queued" ? "Your acknowledgement email was queued." :
+        "Email dispatch is unconfirmed. Keep your reference and contact us if needed. Please do not resubmit."}</p>
+      {receipt.status === "queued" ? <>
+        <a className="inline-flex rounded-xl bg-emerald-800 px-5 py-3 font-semibold" href={whatsappLink(booking, receipt.reference)}>Continue on WhatsApp</a>
+        <p className="text-sm text-slate-300">WhatsApp opens a draft. You choose when to send it.</p>
+      </> : <a className="inline-flex text-[#E8CF99]" href="tel:+917058434645">Call +91 70584 34645</a>}
+    </div>
+  );
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-10 md:py-16 relative z-10 text-[#fcfbf7]">
       
@@ -645,7 +425,7 @@ ${formData.name}`;
         <div className="mb-8 flex justify-start">
           <button
             onClick={() => router.push("/")}
-            className="flex items-center gap-2.5 text-xs font-sans uppercase tracking-widest font-semibold text-sand/60 hover:text-sunset transition-colors group cursor-pointer"
+            className="flex items-center gap-2.5 text-xs font-sans uppercase tracking-widest font-semibold text-sand/80 hover:text-sunset transition-colors group cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
             Back To Home
@@ -665,75 +445,75 @@ ${formData.name}`;
             <h1 className="text-4xl md:text-5xl font-serif font-light text-white tracking-wide uppercase">
               Begin Your <span className="text-glow-sunset italic font-normal text-sunset">Lakeside Escape</span>
             </h1>
-            <p className="text-xs text-sand/50 font-sans tracking-wider uppercase mt-2.5">
-              Submit details to proceed to booking review & confirmation
+            <p className="text-xs text-sand/80 font-sans tracking-wider uppercase mt-2.5">
+              Review your trip and estimated pricing before sending an enquiry.
             </p>
           </div>
 
           {/* Form Card Container */}
           <form onSubmit={handleProceed} className="bg-[#030f26]/40 border border-sand/15 rounded-2xl p-6 md:p-10 space-y-6 text-left shadow-2xl">
             
-            {/* Name, Email, Phone Group */}
+            <p className="text-[15px] text-slate-200">Use your own adult contact details for verification and follow-up. For children, enter counts only. Do not include names or identity documents in notes. <PolicyLink slug="privacy">Privacy Policy</PolicyLink></p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-sand/40" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-sand/80" />
                 <input
                   type="text"
-                  name="name"
+                  aria-label="Your name" name="name" maxLength={100}
                   placeholder="Your Name"
                   required
                   value={formData.name}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-4 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/30"
+                  className="w-full pl-10 pr-4 py-4 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/80"
                 />
               </div>
               <div className="relative">
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-sand/40" />
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-sand/80" />
                 <input
                   type="tel"
-                  name="phone"
+                  aria-label="Phone number" name="phone" maxLength={30}
                   placeholder="Phone Number"
                   required
                   value={formData.phone}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-4 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/30"
+                  className="w-full pl-10 pr-4 py-4 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/80"
                 />
               </div>
               <div className="relative md:col-span-2">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-sand/40" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-sand/80" />
                 <input
                   type="email"
-                  name="email"
+                  aria-label="Email address" name="email"
                   placeholder="Email Address"
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-4 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/30"
+                  className="w-full pl-10 pr-4 py-4 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/80"
                 />
               </div>
             </div>
 
             {/* Dates & Guests Row */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 items-start gap-4">
               
               {/* Date Input */}
               <div className="space-y-1">
-                <label className="block text-[10px] uppercase tracking-widest text-sand/50 font-bold pl-0.5">Select Dates</label>
+                <label className="block text-xs uppercase tracking-widest text-sand/80 font-bold pl-0.5">Select Dates</label>
                 <div className="relative">
                   <button
                     type="button"
-                    onClick={() => setIsCalendarOpen(!isCalendarOpen)}
+                    onClick={toggleCalendar} aria-expanded={isCalendarOpen}
                     className="w-full pl-10 pr-4 py-4 bg-[#030f26]/30 border border-sand/15 rounded-lg text-left text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-all cursor-pointer flex items-center h-14"
                   >
-                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-sand/40" />
-                    <span className="text-xs">
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-sand/80" />
+                    <span className="text-[15px] leading-snug">
                       {formData.checkIn ? (
                         <>
                           <span className="text-white font-medium">{formatDateDisplay(formData.checkIn)}</span>
-                          {formData.checkOut && <> to <span className="text-white font-medium">{formatDateDisplay(formData.checkOut)}</span></>}
+                          {!dayVisit && formData.checkOut && <> to <span className="text-white font-medium">{formatDateDisplay(formData.checkOut)}</span></>}
                         </>
                       ) : (
-                        <span className="text-sand/30">Check-in — Check-out</span>
+                        <span className="text-sand/80">{dayVisit ? "Visit date" : "Check-in — Check-out"}</span>
                       )}
                     </span>
                   </button>
@@ -745,12 +525,13 @@ ${formData.name}`;
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 10 }}
-                        className="absolute left-0 mt-2 w-full md:w-[600px] bg-[#080e1a]/95 backdrop-blur-xl border border-sand/20 rounded-2xl p-5 shadow-2xl z-[99] flex flex-col gap-5"
+                        className="relative md:absolute md:left-0 md:w-[600px] mt-2 w-full bg-[#080e1a] border border-sand/20 rounded-2xl p-3 shadow-2xl z-10 flex flex-col gap-4"
                       >
                         {/* Unified calendar navigation header - VISIBLE and complete on mobile */}
                         <div className="flex justify-between items-center px-1 border-b border-sand/5 pb-3 w-full">
-                          <button
+                          <button aria-label="Previous month"
                             type="button"
+                            disabled={currentMonthOffset === 0}
                             onClick={() => setCurrentMonthOffset((p) => p - 1)}
                             className="w-7 h-7 rounded-full border border-sand/15 flex items-center justify-center text-white hover:border-sunset cursor-pointer"
                           >
@@ -766,7 +547,7 @@ ${formData.name}`;
                             </span>
                           </div>
  
-                          <button
+                          <button aria-label="Next month"
                             type="button"
                             onClick={() => setCurrentMonthOffset((p) => p + 1)}
                             className="w-7 h-7 rounded-full border border-sand/15 flex items-center justify-center text-white hover:border-sunset cursor-pointer"
@@ -785,19 +566,19 @@ ${formData.name}`;
                           </div>
                         </div>
  
-                        {/* Calendar Footer Actions */}
+                        <p className="text-sm text-sand">{dayVisit ? "Select a single visit date." : "Checkout must be after check-in."}</p>
                         <div className="flex justify-between items-center border-t border-sand/10 pt-3 mt-2">
                           <button
                             type="button"
                             onClick={handleClearDates}
-                            className="text-[10px] uppercase tracking-widest text-sand/40 hover:text-white transition-colors cursor-pointer"
+                            className="text-xs uppercase tracking-widest text-sand/80 hover:text-white transition-colors cursor-pointer"
                           >
                             Clear
                           </button>
                           <button
                             type="button"
-                            onClick={handleSaveDates}
-                            className="px-4 py-2 bg-sunset text-white text-[10px] uppercase tracking-widest font-semibold rounded-lg hover:bg-[#fd5e53] cursor-pointer"
+                            disabled={!tempCheckIn || !tempCheckOut} onClick={handleSaveDates}
+                            className="px-4 py-2 bg-sunset text-white text-xs uppercase tracking-widest font-semibold rounded-lg hover:bg-[#fd5e53] cursor-pointer"
                           >
                             Apply
                           </button>
@@ -810,18 +591,18 @@ ${formData.name}`;
  
               {/* Guest Count Input */}
               <div className="space-y-1" ref={guestSelectorRef}>
-                <label className="block text-[10px] uppercase tracking-widest text-sand/50 font-bold pl-0.5">Number of Guests</label>
+                <label className="block text-xs uppercase tracking-widest text-sand/80 font-bold pl-0.5">Number of Guests</label>
                 <div className="relative">
                   <button
                     type="button"
-                    onClick={() => setIsGuestDropdownOpen(!isGuestDropdownOpen)}
+                    aria-expanded={isGuestDropdownOpen} onClick={() => { setIsCalendarOpen(false); setIsGuestDropdownOpen(!isGuestDropdownOpen); }}
                     className="w-full pl-10 pr-10 py-4 bg-[#030f26]/30 border border-sand/15 rounded-lg text-left text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-all cursor-pointer flex items-center justify-between h-14"
                   >
-                    <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-sand/40" />
-                    <span className="text-xs text-white">
+                    <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-sand/80" />
+                    <span className="text-base font-medium text-white">
                       {getGuestsSummary()}
                     </span>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-sand/40" />
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-sand/80" />
                   </button>
                 </div>
 
@@ -832,20 +613,21 @@ ${formData.name}`;
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 10 }}
-                      className="absolute right-0 left-0 mt-2 bg-[#080e1a]/95 backdrop-blur-xl border border-sand/20 rounded-xl p-4 shadow-2xl z-[999] space-y-4"
+                      className="relative z-10 mt-2 w-full max-h-[65dvh] overflow-y-auto overscroll-contain bg-[#080e1a] border border-sand/20 rounded-xl p-3 shadow-2xl space-y-4"
                     >
                       {/* Adults Row */}
                       <div className="flex items-center justify-between pb-3 border-b border-sand/5">
                         <div>
-                          <h5 className="text-xs font-sans font-medium text-white">Adults</h5>
-                          <p className="text-[9px] text-sand/40">Age 13+</p>
+                          <h5 className="text-base font-sans font-medium text-white">Adults</h5>
+                          <p className="text-xs text-sand/80">Age 13+</p>
                         </div>
                         <div className="flex items-center gap-3">
                           <button
                             type="button"
+                            aria-label="Decrease adults"
                             onClick={() => updateGuestCount("adults", -1)}
                             disabled={guestCounts.adults <= 1 || guestCounts.isLargeEvent}
-                            className="w-6 h-6 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
+                            className="size-8 shrink-0 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
@@ -854,9 +636,10 @@ ${formData.name}`;
                           </span>
                           <button
                             type="button"
+                            aria-label="Increase adults"
                             onClick={() => updateGuestCount("adults", 1)}
-                            disabled={guestCounts.isLargeEvent}
-                            className="w-6 h-6 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
+                            disabled={guestCounts.isLargeEvent || atThreshold}
+                            className="size-8 shrink-0 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
@@ -866,15 +649,16 @@ ${formData.name}`;
                       {/* Children (Ages 5-12) Row */}
                       <div className="flex items-center justify-between pb-3 border-b border-sand/5">
                         <div>
-                          <h5 className="text-xs font-sans font-medium text-white">Children</h5>
-                          <p className="text-[9px] text-sand/40">Ages 5-12 (Charged)</p>
+                          <h5 className="text-base font-sans font-medium text-white">Children</h5>
+                          <p className="text-xs text-sand/80">Ages 5-12 (Charged)</p>
                         </div>
                         <div className="flex items-center gap-3">
                           <button
                             type="button"
+                            aria-label="Decrease children aged 5 to 12"
                             onClick={() => updateGuestCount("childrenAbove5", -1)}
                             disabled={guestCounts.childrenAbove5 <= 0 || guestCounts.isLargeEvent}
-                            className="w-6 h-6 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
+                            className="size-8 shrink-0 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
@@ -883,9 +667,10 @@ ${formData.name}`;
                           </span>
                           <button
                             type="button"
+                            aria-label="Increase children aged 5 to 12"
                             onClick={() => updateGuestCount("childrenAbove5", 1)}
-                            disabled={guestCounts.isLargeEvent}
-                            className="w-6 h-6 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
+                            disabled={guestCounts.isLargeEvent || atThreshold}
+                            className="size-8 shrink-0 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
@@ -895,15 +680,16 @@ ${formData.name}`;
                       {/* Children (Under 5) Row */}
                       <div className="flex items-center justify-between pb-3 border-b border-sand/5">
                         <div>
-                          <h5 className="text-xs font-sans font-medium text-white">Children</h5>
-                          <p className="text-[9px] text-sand/40">Under 5 (Complimentary)</p>
+                          <h5 className="text-base font-sans font-medium text-white">Children</h5>
+                          <p className="text-xs text-sand/80">Ages 2–4 (Complimentary)</p>
                         </div>
                         <div className="flex items-center gap-3">
                           <button
                             type="button"
+                            aria-label="Decrease children under 5"
                             onClick={() => updateGuestCount("childrenBelow5", -1)}
                             disabled={guestCounts.childrenBelow5 <= 0 || guestCounts.isLargeEvent}
-                            className="w-6 h-6 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
+                            className="size-8 shrink-0 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
@@ -912,9 +698,10 @@ ${formData.name}`;
                           </span>
                           <button
                             type="button"
+                            aria-label="Increase children under 5"
                             onClick={() => updateGuestCount("childrenBelow5", 1)}
-                            disabled={guestCounts.isLargeEvent}
-                            className="w-6 h-6 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
+                            disabled={guestCounts.isLargeEvent || atThreshold}
+                            className="size-8 shrink-0 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
@@ -924,15 +711,16 @@ ${formData.name}`;
                       {/* Infants Row */}
                       <div className="flex items-center justify-between pb-3 border-b border-sand/5">
                         <div>
-                          <h5 className="text-xs font-sans font-medium text-white">Infants</h5>
-                          <p className="text-[9px] text-sand/40">Under 2</p>
+                          <h5 className="text-base font-sans font-medium text-white">Infants</h5>
+                          <p className="text-xs text-sand/80">Under 2</p>
                         </div>
                         <div className="flex items-center gap-3">
                           <button
                             type="button"
+                            aria-label="Decrease infants"
                             onClick={() => updateGuestCount("infants", -1)}
                             disabled={guestCounts.infants <= 0 || guestCounts.isLargeEvent}
-                            className="w-6 h-6 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
+                            className="size-8 shrink-0 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
@@ -941,9 +729,10 @@ ${formData.name}`;
                           </span>
                           <button
                             type="button"
+                            aria-label="Increase infants"
                             onClick={() => updateGuestCount("infants", 1)}
-                            disabled={guestCounts.isLargeEvent}
-                            className="w-6 h-6 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
+                            disabled={guestCounts.isLargeEvent || atThreshold}
+                            className="size-8 shrink-0 rounded-full border border-sand/20 flex items-center justify-center text-white hover:border-sunset disabled:opacity-25 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
@@ -951,33 +740,29 @@ ${formData.name}`;
                       </div>
 
                       {/* Pets Row */}
-                      <div className="flex items-center justify-between pb-3 border-b border-sand/5">
-                        <div>
-                          <h5 className="text-xs font-sans font-medium text-white">Bringing a Pet?</h5>
-                          <p className="text-[9px] text-sand/40">
-                            {formData.experience.startsWith("stay") || formData.experience === "camping"
-                              ? "Pet stay charge applies (+ ₹400)"
-                              : "Pet charge applies (+ ₹200)"}
-                          </p>
+                      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-sand/5">
+                        <div className="flex-1 min-w-32">
+                          <h5 className="text-base font-medium text-white">Pets</h5>
+                          <p className="text-sm text-sand/90">{rupees(tariff.pet)} per pet {dayVisit ? "per day" : "for the entire stay"}</p>
                         </div>
-                        <div className="flex items-center">
-                          <input
-                            type="checkbox"
-                            checked={guestCounts.pets > 0}
-                            onChange={(e) => {
-                              setGuestCounts((prev) => ({
-                                ...prev,
-                                pets: e.target.checked ? 1 : 0
-                              }));
-                            }}
-                            disabled={guestCounts.isLargeEvent}
-                            className="w-4 h-4 rounded border-sand/20 text-sunset focus:ring-sunset bg-[#030f26]/30 cursor-pointer accent-sunset"
-                          />
+                        <div className="flex items-center gap-2">
+                          <button type="button" aria-label="Decrease pets" disabled={guestCounts.isLargeEvent || !guestCounts.pets}
+                            onClick={() => updateGuestCount("pets", -1)}
+                            className="grid size-10 place-items-center rounded-full border border-sand/20 text-white disabled:opacity-30">
+                            <Minus size={16} />
+                          </button>
+                          <span aria-live="polite" className="w-6 text-center tabular-nums">{guestCounts.isLargeEvent ? "–" : guestCounts.pets}</span>
+                          <button type="button" aria-label="Increase pets" disabled={guestCounts.isLargeEvent || guestCounts.pets >= 49}
+                            onClick={() => updateGuestCount("pets", 1)}
+                            className="grid size-10 place-items-center rounded-full border border-sand/20 text-white disabled:opacity-30">
+                            <Plus size={16} />
+                          </button>
                         </div>
                       </div>
 
                       {/* Dropdown Footer: Large Event & Close Button */}
-                      <div className="flex items-center justify-between pt-2 border-t border-sand/10">
+                      {atThreshold && !guestCounts.isLargeEvent && <p className="text-sm text-sand">For 50 or more guests, choose Large Event for custom pricing.</p>}
+                      <div className="flex flex-wrap gap-2 items-center justify-between pt-2 border-t border-sand/10">
                         <div className="flex items-center gap-2">
                           <input
                             type="checkbox"
@@ -991,14 +776,14 @@ ${formData.name}`;
                             }}
                             className="w-4 h-4 accent-sunset rounded border-sand/15 bg-[#030f26] cursor-pointer"
                           />
-                          <label htmlFor="isLargeEventPage" className="text-[10px] text-sand/60 cursor-pointer select-none">
+                          <label htmlFor="isLargeEventPage" className="text-[15px] font-medium text-sand/95 cursor-pointer select-none">
                             Large Event (50+)
                           </label>
                         </div>
                         <button
                           type="button"
                           onClick={() => setIsGuestDropdownOpen(false)}
-                          className="px-3 py-1.5 bg-sunset hover:bg-[#fd5e53] text-white text-[10px] font-sans uppercase tracking-widest font-semibold rounded-lg transition-all cursor-pointer"
+                          className="px-3 py-1.5 bg-sunset hover:bg-[#fd5e53] text-white text-xs font-sans uppercase tracking-widest font-semibold rounded-lg transition-all cursor-pointer"
                         >
                           Close
                         </button>
@@ -1012,38 +797,38 @@ ${formData.name}`;
 
             {/* Rates Highlight Box */}
             <div className="space-y-2">
-              <span className="block text-[10px] uppercase tracking-widest text-sunset font-bold pl-0.5">Rates & Tariffs</span>
+              <span className="block text-xs uppercase tracking-widest text-sunset font-bold pl-0.5">Rates & Tariffs</span>
               <div className="bg-sunset/10 border border-sunset/35 rounded-xl p-4.5 flex flex-wrap justify-between items-center gap-4 shadow-md shadow-sunset/5">
-                <div className="flex-1 min-w-[120px]">
-                  <span className="block text-[8px] uppercase tracking-widest text-sand/40 font-bold mb-1">Weekday Rate</span>
-                  <span className="text-xl font-serif text-white font-bold">
-                    {formData.experience === "day-outing" ? "₹1,500" : "₹2,200"}
+                <div className="flex-1 min-w-[145px]">
+                  <span className="block text-[15px] uppercase tracking-wide text-sand/80 font-bold mb-1">Weekday Rate</span>
+                  <span className="text-xl whitespace-nowrap font-sans text-white font-bold">
+                    {rupees(tariff.weekday[0])}
                   </span>
-                  <span className="text-[10px] text-sand/50"> / {formData.experience === "day-outing" ? "person" : "night"}</span>
+                  <span className="text-sm font-medium text-sand/95"> / {formData.experience === "day-outing" ? "person" : "night"}</span>
                 </div>
                 <div className="hidden sm:block h-8 border-l border-sand/10" />
-                <div className="flex-1 min-w-[120px]">
-                  <span className="block text-[8px] uppercase tracking-widest text-sand/40 font-bold mb-1">Weekend Rate</span>
-                  <span className="text-xl font-serif text-white font-bold">
-                    {formData.experience === "day-outing" ? "₹1,800" : "₹2,800"}
+                <div className="flex-1 min-w-[145px]">
+                  <span className="block text-[15px] uppercase tracking-wide text-sand/80 font-bold mb-1">Weekend Rate</span>
+                  <span className="text-xl whitespace-nowrap font-sans text-white font-bold">
+                    {rupees(tariff.weekend[0])}
                   </span>
-                  <span className="text-[10px] text-sand/50"> / {formData.experience === "day-outing" ? "person" : "night"}</span>
+                  <span className="text-sm font-medium text-sand/95"> / {formData.experience === "day-outing" ? "person" : "night"}</span>
                 </div>
                 <div className="hidden sm:block h-8 border-l border-sand/10" />
-                <div className="flex-1 min-w-[120px]">
-                  <span className="block text-[8px] uppercase tracking-widest text-sunset font-bold mb-1">Kids (5-12y)</span>
-                  <span className="text-xs font-semibold text-white block">Half Price Tariff</span>
-                  <span className="text-[9px] text-sand/40">(Under 5y is complimentary)</span>
+                <div className="flex-1 min-w-[145px]">
+                  <span className="block text-[15px] uppercase tracking-wide text-sunset font-bold mb-1">Kids (5-12y)</span>
+                  <span className="text-base font-semibold text-white block">{rupees(tariff.weekday[1])} weekday · {rupees(tariff.weekend[1])} weekend</span>
+                  <span className="text-sm font-medium text-sand/95">(Under 5y is complimentary)</span>
                 </div>
               </div>
             </div>
 
             {/* Experience Select */}
             <div>
-              <label className="block text-xs uppercase tracking-widest text-sand/50 mb-2">Select Your Experience</label>
+              <label className="block text-[15px] uppercase tracking-wide text-sand/80 mb-2">Select Your Experience</label>
               <div className="relative">
                 <select
-                  name="experience"
+                  aria-label="Select your experience" name="experience"
                   value={formData.experience}
                   onChange={handleChange}
                   className="w-full pl-4 pr-10 py-4 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors appearance-none cursor-pointer"
@@ -1051,7 +836,7 @@ ${formData.name}`;
                   <option value="day-outing" className="bg-[#030a16]">Day Outing Package</option>
                   <option value="stay-package" className="bg-[#030a16]">Ultimate Stay Package</option>
                 </select>
-                <ChevronDown className="absolute right-3 top-4.5 w-4 h-4 text-sand/50 pointer-events-none" />
+                <ChevronDown className="absolute right-3 top-4.5 w-4 h-4 text-sand/80 pointer-events-none" />
               </div>
             </div>
 
@@ -1059,17 +844,17 @@ ${formData.name}`;
             <div className="pt-4 border-t border-sand/10 space-y-4">
               <div className="flex justify-between items-center">
                 <div>
-                  <span className="text-[9px] font-sans tracking-[0.25em] text-sunset uppercase font-bold block">
+                  <span className="text-xs font-sans tracking-[0.12em] text-sunset uppercase font-bold block">
                     Amenities Included
                   </span>
                   <h4 className="text-sm font-serif font-light text-white uppercase tracking-wider mt-0.5">
-                    What's Included in your escape
+                    What&apos;s Included in your escape
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsAmenitiesModalOpen(true)}
-                  className="text-[9px] uppercase tracking-widest text-sunset hover:text-white underline transition-colors cursor-pointer font-bold font-sans"
+                  className="text-xs uppercase tracking-widest text-sunset hover:text-white underline transition-colors cursor-pointer font-bold font-sans"
                 >
                   Show All 25+
                 </button>
@@ -1082,10 +867,10 @@ ${formData.name}`;
                       {item.icon}
                     </div>
                     <div>
-                      <h4 className="text-xs font-serif font-medium text-white mb-0.5 group-hover:text-sunset transition-colors">
+                      <h4 className="text-lg font-bold text-white mb-1 group-hover:text-sunset transition-colors">
                         {item.name}
                       </h4>
-                      <p className="text-[10px] text-sand/50 font-sans leading-relaxed">
+                      <p className="text-base font-medium text-sand/95 font-sans leading-relaxed">
                         {item.desc}
                       </p>
                     </div>
@@ -1097,22 +882,22 @@ ${formData.name}`;
             {/* Notes textarea */}
             <div>
               <textarea
-                name="notes"
+                aria-label="Special requests" name="notes" maxLength={1500}
                 placeholder="Tell us about any special requirements, pet stay info, or event details..."
                 rows={4}
                 value={formData.notes}
                 onChange={handleChange}
-                className="w-full px-4 py-4 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/30 resize-none"
+                className="w-full px-4 py-4 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors placeholder:text-sand/80 resize-none"
               />
             </div>
 
-            {/* Proceed CTA button */}
+            {error && <p role="alert" className="text-amber-200">{error}</p>}
             <div className="pt-2">
               <button
                 type="submit"
-                className="w-full py-4.5 rounded-xl bg-[#ff385c] hover:bg-[#e61e4d] text-white font-sans uppercase tracking-[0.2em] font-bold text-xs transition-all duration-300 flex items-center justify-center cursor-pointer shadow-lg shadow-[#ff385c]/20"
+                className="w-full py-4.5 rounded-xl bg-[#c01e45] hover:bg-[#a51638] text-white font-sans tracking-wide font-bold text-[15px] transition-all duration-300 flex items-center justify-center cursor-pointer shadow-lg shadow-[#ff385c]/20"
               >
-                Proceed to Confirm & Pay
+                Review Booking Enquiry
               </button>
             </div>
 
@@ -1121,22 +906,23 @@ ${formData.name}`;
         </div>
       )}
 
-      {/* STEP 2: CONFIRM AND PAY DETAILS CHECKOUT */}
+
       {step === "confirm" && (
         <div className="space-y-10 text-left max-w-5xl mx-auto animate-fade-in">
           
           {/* Header Title */}
           <div className="flex items-center gap-4">
             <button
-              onClick={() => setStep("form")}
+              aria-label="Edit enquiry" disabled={busy} onClick={editBooking}
               className="p-2 hover:bg-white/5 border border-sand/10 hover:border-sand/20 rounded-full text-white cursor-pointer transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
             <h1 className="text-3xl font-serif font-light text-white uppercase tracking-wider">
-              Confirm and pay
+              Review your enquiry
             </h1>
           </div>
+          {error && <p role="alert" className="text-amber-200">{error}</p>}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             
@@ -1145,21 +931,21 @@ ${formData.name}`;
               
               {/* Trip Selection Details */}
               <div className="bg-[#030f26]/40 border border-sand/15 rounded-2xl p-6 md:p-8 space-y-4 shadow-2xl">
-                <h3 className="text-lg font-serif font-light text-white uppercase tracking-wider border-b border-sand/10 pb-3">Your Trip Details</h3>
+                <h3 className="text-lg font-semibold text-[#E8CF99] border-b border-sand/10 pb-3">Your Trip Details</h3>
                 
-                <div className="space-y-4 text-xs font-sans">
+                <div className="space-y-4 text-base font-medium font-sans">
                   
                   {/* Selected Dates */}
                   <div className="flex justify-between items-center">
                     <div>
                       <h4 className="font-semibold text-white">Dates</h4>
-                      <p className="text-sand/50 mt-0.5">
-                        {formatDateDisplay(formData.checkIn)} – {formatDateDisplay(formData.checkOut)} ({getNumberOfNights()} night{getNumberOfNights() > 1 ? "s" : ""})
+                      <p className="text-sand/80 mt-0.5">
+                        {formatDateDisplay(formData.checkIn)}{!dayVisit && " – " + formatDateDisplay(formData.checkOut)} ({quote(booking).duration})
                       </p>
                     </div>
                     <button 
-                      onClick={() => setStep("form")}
-                      className="text-xs text-white underline font-semibold cursor-pointer hover:text-sunset"
+                      disabled={busy} onClick={editBooking}
+                      className="min-h-11 px-2 text-sm text-[#E8CF99] font-semibold cursor-pointer hover:underline"
                     >
                       Edit
                     </button>
@@ -1169,11 +955,11 @@ ${formData.name}`;
                   <div className="flex justify-between items-center">
                     <div>
                       <h4 className="font-semibold text-white">Guests</h4>
-                      <p className="text-sand/50 mt-0.5">{getDetailedGuestBreakdown()}</p>
+                      <p className="text-sand/80 mt-0.5">{getDetailedGuestBreakdown()}</p>
                     </div>
                     <button 
-                      onClick={() => setStep("form")}
-                      className="text-xs text-white underline font-semibold cursor-pointer hover:text-sunset"
+                      disabled={busy} onClick={editBooking}
+                      className="min-h-11 px-2 text-sm text-[#E8CF99] font-semibold cursor-pointer hover:underline"
                     >
                       Edit
                     </button>
@@ -1183,96 +969,69 @@ ${formData.name}`;
               </div>
 
               {/* Personal Info summary */}
-              <div className="bg-[#030f26]/40 border border-sand/15 rounded-2xl p-6 md:p-8 space-y-4 shadow-2xl font-sans text-xs">
-                <h3 className="text-lg font-serif font-light text-white uppercase tracking-wider border-b border-sand/10 pb-3">Contact Information</h3>
-                <div className="space-y-3.5 text-sand/60">
+              <div className="bg-[#030f26]/40 border border-sand/15 rounded-2xl p-6 md:p-8 space-y-4 shadow-2xl font-sans text-base font-medium">
+                <h3 className="text-lg font-semibold text-[#E8CF99] border-b border-sand/10 pb-3">Contact Information</h3>
+                <div className="space-y-3.5 text-sand/80">
                   <div className="flex flex-wrap justify-between items-center py-2 border-b border-sand/5">
-                    <span className="text-[9px] uppercase tracking-widest text-sand/40 font-bold">Guest Name</span>
-                    <span className="text-white font-semibold text-sm">{formData.name}</span>
+                    <span className="text-sm uppercase tracking-wide text-sand/80 font-bold">Guest Name</span>
+                    <span className="text-white font-semibold text-base break-all">{formData.name}</span>
                   </div>
                   <div className="flex flex-wrap justify-between items-center py-2 border-b border-sand/5">
-                    <span className="text-[9px] uppercase tracking-widest text-sand/40 font-bold">Email Address</span>
-                    <span className="text-white font-semibold text-sm break-all">{formData.email}</span>
+                    <span className="text-sm uppercase tracking-wide text-sand/80 font-bold">Email Address</span>
+                    <span className="text-white font-semibold text-base break-all">{formData.email}</span>
                   </div>
                   <div className="flex flex-wrap justify-between items-center py-2 border-b border-sand/5">
-                    <span className="text-[9px] uppercase tracking-widest text-sand/40 font-bold">Phone Number</span>
-                    <span className="text-white font-semibold text-sm">{formData.phone}</span>
+                    <span className="text-sm uppercase tracking-wide text-sand/80 font-bold">Phone Number</span>
+                    <span className="text-white font-semibold text-base">{formData.phone}</span>
                   </div>
                 </div>
                 {formData.notes && (
                   <div className="pt-2">
-                    <span className="block text-[8px] uppercase tracking-wider text-sand/40 font-bold">Special Requests</span>
-                    <p className="text-white mt-1 italic text-xs">"{formData.notes}"</p>
+                    <span className="block text-xs uppercase tracking-wider text-sand/80 font-bold">Special Requests</span>
+                    <p className="text-white mt-1 text-base [overflow-wrap:anywhere]">&quot;{formData.notes}&quot;</p>
                   </div>
                 )}
               </div>
 
               {/* STAY INFO AND PRICING DETAILS CARD (MOVED HERE TO SHOW FIRST!) */}
               {(() => {
-                const pricing = calculatePricing();
+                const pricing = quote(booking);
                 return (
-                  <div className="bg-[#030f26]/40 border border-sand/15 rounded-2xl p-6 md:p-8 space-y-6 shadow-2xl text-xs font-sans text-left">
+                  <div className="bg-[#030f26]/40 border border-sand/15 rounded-2xl p-6 md:p-8 space-y-6 shadow-2xl text-base font-medium font-sans text-left">
                     
                     {/* Stay Info Card */}
                     <div className="flex gap-4 items-center border-b border-sand/10 pb-5">
-                      <img
+                      <Image width={72} height={72}
                         src={pricing.isStay ? "/images/IMG_8399.webp" : "/images/img3.webp"}
                         alt={pricing.packageName}
                         className="w-18 h-18 rounded-xl object-cover border border-sand/10 flex-shrink-0"
                       />
                       <div className="flex flex-col justify-center min-w-0">
-                        <h4 className="text-sm font-serif font-light text-white uppercase tracking-wider leading-snug truncate-2-lines">
+                        <h4 className="text-base font-semibold text-white uppercase tracking-wider leading-snug truncate-2-lines">
                           {pricing.packageName}
                         </h4>
-                        <div className="flex items-center gap-1 text-[10px] text-sand/50 font-sans mt-1">
-                          <Star className="w-3.5 h-3.5 fill-sunset text-sunset" /> 4.9 (195 reviews)
-                        </div>
+
                       </div>
                     </div>
 
                     {/* Price Details */}
                     <div className="space-y-4">
-                      <h4 className="text-xs font-serif font-bold uppercase tracking-wider text-white">Price Details</h4>
+                      <h4 className="text-[15px] font-bold uppercase tracking-wider text-white">Price Details</h4>
                       
-                      {guestCounts.isLargeEvent ? (
-                        <div className="flex justify-between items-center py-2 text-sand/80 italic">
-                          <span>Group pricing (50+ guests)</span>
-                          <span>Custom Quote</span>
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          {guestCounts.adults > 0 && (
-                            <div className="flex justify-between text-sand/70">
-                              <span>Adults (₹{pricing.adultRate.toLocaleString()} x {guestCounts.adults} guest{guestCounts.adults > 1 ? "s" : ""})</span>
-                              <span>₹{(pricing.adultRate * guestCounts.adults * pricing.nights).toLocaleString()}</span>
-                            </div>
-                          )}
-                          {guestCounts.childrenAbove5 > 0 && (
-                            <div className="flex justify-between text-sand/70">
-                              <span>Kids 5-12y (₹{pricing.childRate.toLocaleString()} x {guestCounts.childrenAbove5} guest{guestCounts.childrenAbove5 > 1 ? "s" : ""})</span>
-                              <span>₹{(pricing.childRate * guestCounts.childrenAbove5 * pricing.nights).toLocaleString()}</span>
-                            </div>
-                          )}
-                          {pricing.petCharge > 0 && (
-                            <div className="flex justify-between text-sand/70">
-                              <span>Pet Surcharge ({guestCounts.pets} pet)</span>
-                              <span>₹{pricing.petCharge.toLocaleString()}</span>
-                            </div>
-                          )}
-                          <div className="flex justify-between text-sand/70 pt-2.5 border-t border-sand/5">
-                            <span>Subtotal</span>
-                            <span>₹{pricing.subtotal.toLocaleString()}</span>
-                          </div>
-                          <div className="flex justify-between text-sand/70">
-                            <span>Taxes (5% GST)</span>
-                            <span>₹{pricing.taxes.toLocaleString()}</span>
-                          </div>
-                          <div className="flex justify-between text-white font-semibold text-sm pt-3.5 border-t border-sand/10">
-                            <span>Total (INR)</span>
-                            <span className="text-sunset text-glow-sunset">₹{pricing.total.toLocaleString()}</span>
-                          </div>
-                        </div>
-                      )}
+                      <p>{pricing.guests} · {pricing.duration}</p>
+                      <div className="space-y-3 tabular-nums text-slate-200">
+                        {pricing.lines.map(line => {
+                          const total = pricing.total !== null && line === pricing.lines.at(-1);
+                          const separator = line.includes(" = ") ? " = " : " · ";
+                          const split = line.lastIndexOf(separator);
+                          return <div key={line} className={"flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 " +
+                            (total ? "border-t border-[#C6A66B]/40 pt-4 font-bold text-[#E8CF99]" : "")}>
+                            <span className="min-w-[55%] flex-1">{split < 0 ? line : line.slice(0, split)}</span>
+                            {split >= 0 && <span className={"ml-auto whitespace-nowrap font-semibold " + (total ? "text-2xl" : "text-white")}>{line.slice(split + separator.length)}</span>}
+                          </div>;
+                        })}
+                      </div>
+                      <p className="text-sm text-sand/90">Holiday and long-weekend rates may differ. Final pricing is subject to review.</p>
                     </div>
 
                   </div>
@@ -1286,76 +1045,20 @@ ${formData.name}`;
               
               {/* Dedicated Resort Policies Card */}
               <div className="bg-[#030f26]/40 border border-sand/15 rounded-2xl p-6 md:p-8 space-y-4 shadow-2xl">
-                <h4 className="text-xs font-serif font-bold uppercase tracking-wider text-sunset flex items-center gap-1.5 border-b border-sand/10 pb-3">
-                  <ShieldAlert className="w-4 h-4" /> Resort Policies
+                <h4 className="text-[15px] font-semibold uppercase tracking-wide text-[#E8CF99] flex items-center gap-1.5 border-b border-sand/10 pb-3">
+                  <ShieldCheck className="w-4 h-4" /> Resort Policies{policyNotice.designation}
                 </h4>
-                <ul className="text-[10px] text-sand/50 space-y-2.5 font-sans leading-relaxed list-disc pl-4">
-                  <li>Complimentary cancellation up to 7 days before check-in.</li>
-                  <li>Cancellation is non-refundable within 7 days of stay.</li>
-                  <li>Refund terms are different during long weekends & holiday periods.</li>
-                  <li>Check-in: 3:00 PM | Check-out: 11:00 AM next day (overnight stays).</li>
-                  <li>Strict segregation of Veg & Non-Veg kitchens.</li>
-                  <li>NO Palm Oil used in any meals prepared.</li>
-                  <li>Mandatory life jacket rules for kayaking & lake sports.</li>
-                  <li>Infinity pool access hours: 4:00 PM - 9:00 PM.</li>
-                  <li>Safe, secured parking space inside premises.</li>
-                </ul>
+                <div className="flex flex-col items-start gap-3 text-[15px] leading-relaxed text-slate-200">
+                  {policyNotice.cancellation.map(item => <p key={item}>{item}</p>)}
+                  {policyNotice.links.map(({ slug, title }) => <PolicyLink key={slug} slug={slug}>{title}</PolicyLink>)}
+                </div>
               </div>
 
               {/* Agreement & Submit Actions */}
-              <div className="bg-[#030f26]/40 border border-sand/15 rounded-2xl p-6 md:p-8 space-y-6 shadow-2xl font-sans text-xs">
+              <div className="bg-[#030f26]/40 border border-sand/15 rounded-2xl p-4 sm:p-6 space-y-6 shadow-2xl font-sans">
                 
-                {/* Booking Process info note */}
-                <div className="space-y-2.5 border-b border-sand/10 pb-5">
-                  <h4 className="font-semibold text-white uppercase tracking-wider text-[11px] font-serif">Booking Process</h4>
-                  <p className="text-sand/65 leading-relaxed text-[11px]">
-                    Your enquiry will be sent directly to our reservation desk. Once dates are verified, our booking team will contact you via WhatsApp/Email to confirm slot availability and assist with the booking confirmation.
-                  </p>
-                </div>
-
-                {/* Policy Consent Agreement Checkbox */}
-                <div className="flex items-start gap-3 text-sand/65 leading-relaxed">
-                  <input
-                    type="checkbox"
-                    id="agreeTerms"
-                    checked={isAgreedToTerms}
-                    onChange={(e) => setIsAgreedToTerms(e.target.checked)}
-                    className="w-4.5 h-4.5 text-sunset focus:ring-sunset border-sand/20 rounded bg-[#030f26] cursor-pointer accent-sunset mt-0.5"
-                  />
-                  <label htmlFor="agreeTerms" className="cursor-pointer select-none">
-                    By checking this box, I agree to the{" "}
-                    <span 
-                      onClick={() => setIsPoliciesModalOpen(true)}
-                      className="text-white underline font-semibold cursor-pointer hover:text-sunset transition-colors"
-                    >
-                      booking terms & policies
-                    </span>
-                    , veg/non-veg kitchen split rules, and mandatory safety guidelines (wearing life jackets during lake sports).
-                  </label>
-                </div>
-
-                {/* Submit Buttons */}
-                <div className="space-y-3 pt-2">
-                  <button
-                    type="submit"
-                    onClick={handleWhatsAppSubmit}
-                    className="w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-sans uppercase tracking-widest font-bold text-xs transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-600/25 h-12"
-                  >
-                    Confirm & Pay (WhatsApp)
-                  </button>
-                  <button
-                    type="submit"
-                    onClick={handleEmailSubmit}
-                    className="w-full py-4 rounded-xl bg-sunset hover:bg-[#fd5e53] text-[#fcfbf7] font-sans uppercase tracking-widest font-bold text-xs transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-sunset/20 h-12"
-                  >
-                    Confirm & Pay (Email)
-                  </button>
-                </div>
-                
-                <p className="text-[9px] text-sand/40 text-center">
-                  * Note: Your slot is locked instantly upon submission of this payment request.
-                </p>
-
+                <Enquiry booking={booking} busy={busy} setBusy={setBusy}
+                  onSaved={result => { setReceipt(result); window.scrollTo(0, 0); }} />
               </div>
 
             </div>
@@ -1381,7 +1084,7 @@ ${formData.name}`;
           }`}
         >
           <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-sunset via-orange-500 to-amber-500" />
-          <button
+          <button aria-label="Close dialog"
             onClick={() => setIsAmenitiesModalOpen(false)}
             className="absolute top-4 right-4 text-sand/65 hover:text-sunset transition-colors p-2 cursor-pointer z-30"
           >
@@ -1391,7 +1094,7 @@ ${formData.name}`;
             <h3 className="text-xl md:text-2xl font-serif font-light text-white uppercase tracking-wider">
               What this place <span className="text-sunset italic font-normal">Offers</span>
             </h3>
-            <p className="text-[10px] text-sand/40 font-sans uppercase tracking-widest mt-1">
+            <p className="text-xs text-sand/80 font-sans uppercase tracking-widest mt-1">
               Full amenities list & terms as per official brochure
             </p>
           </div>
@@ -1405,59 +1108,7 @@ ${formData.name}`;
                   {group.items.map((item, itemIdx) => (
                     <div key={itemIdx} className="flex gap-2.5 items-start">
                       <Check className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
-                      <span className="text-xs text-sand/80 font-sans leading-relaxed">
-                        {item}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Full Detailed Policies Modal */}
-      <div 
-        className={`fixed inset-0 z-[999] flex items-center justify-center p-4 transition-all duration-300 ${
-          isPoliciesModalOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        }`}
-      >
-        <div
-          onClick={() => setIsPoliciesModalOpen(false)}
-          className="absolute inset-0 bg-black/85 backdrop-blur-md"
-        />
-        <div
-          className={`w-full max-w-3xl bg-[#030a16] border border-sand/20 rounded-2xl relative z-10 max-h-[92vh] md:max-h-[85vh] flex flex-col overflow-hidden text-left transition-all duration-300 transform ${
-            isPoliciesModalOpen ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
-          }`}
-        >
-          <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-sunset via-orange-500 to-amber-500" />
-          <button
-            onClick={() => setIsPoliciesModalOpen(false)}
-            className="absolute top-4 right-4 text-sand/65 hover:text-sunset transition-colors p-2 cursor-pointer z-30"
-          >
-            <X className="w-5 h-5" />
-          </button>
-          <div className="p-6 pb-4 border-b border-sand/10 flex-shrink-0">
-            <h3 className="text-xl md:text-2xl font-serif font-light text-white uppercase tracking-wider">
-              Resort Terms & <span className="text-sunset italic font-normal">Policies</span>
-            </h3>
-            <p className="text-[10px] text-sand/40 font-sans uppercase tracking-widest mt-1">
-              Full rules, safety mandates & cancellation guidelines
-            </p>
-          </div>
-          <div className="p-6 overflow-y-auto flex-1 space-y-8 pr-4 scrollbar-thin scrollbar-thumb-sand/20">
-            {detailedPolicies.map((group, groupIdx) => (
-              <div key={groupIdx} className="space-y-3.5">
-                <h4 className="text-xs font-sans font-bold uppercase tracking-wider text-sunset border-b border-sand/5 pb-1">
-                  {group.category}
-                </h4>
-                <div className="space-y-2.5">
-                  {group.items.map((item, itemIdx) => (
-                    <div key={itemIdx} className="flex gap-2.5 items-start">
-                      <Check className="w-4 h-4 text-sunset flex-shrink-0 mt-0.5" />
-                      <span className="text-xs text-sand/80 font-sans leading-relaxed">
+                      <span className="text-base font-medium text-sand/95 font-sans leading-relaxed">
                         {item}
                       </span>
                     </div>
@@ -1475,25 +1126,6 @@ ${formData.name}`;
 
 // Suspense-wrapped Page Export
 export default function BookingPage() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
-
-  useEffect(() => {
-    const active = document.documentElement.classList.contains("light") ? "light" : "dark";
-    setTheme(active);
-  }, []);
-
-  const toggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    if (next === "light") {
-      document.documentElement.classList.add("light");
-      localStorage.setItem("theme", "light");
-    } else {
-      document.documentElement.classList.remove("light");
-      localStorage.setItem("theme", "dark");
-    }
-  };
-
   return (
     <div className="bg-[#030a16] text-[#fcfbf7] min-h-screen relative overflow-hidden">
       
@@ -1505,24 +1137,17 @@ export default function BookingPage() {
       <header className="relative z-10 w-full border-b border-sand/5 bg-[#030a16]/40 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-6 md:px-12 py-5 flex justify-between items-center">
           <Link href="/" className="flex items-center gap-3 group">
-            <img 
+            <Image width={28} height={28}
               src="/images/logo.webp" 
               className="w-7 h-7 object-contain rounded-full group-hover:scale-105 transition-transform duration-500" 
               alt="Lake N Trails Logo" 
             />
-            <span className="text-sm font-serif uppercase tracking-[0.35em] text-[#fcfbf7] font-semibold">
+            <span className="text-sm font-serif uppercase tracking-[0.1em] sm:tracking-[0.35em] text-[#fcfbf7] font-semibold">
               Lake N Trails
             </span>
           </Link>
           <div className="flex items-center gap-4">
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-full border border-sand/15 text-sand hover:text-sunset hover:border-sunset/50 transition-all cursor-pointer bg-white/5 hover:bg-white/10"
-              aria-label="Toggle Theme Mode"
-            >
-              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-            <span className="text-[10px] font-sans font-semibold uppercase tracking-[0.2em] text-sand/40">
+            <span className="text-xs font-sans font-semibold uppercase tracking-wide text-sand/80">
               Booking Portal
             </span>
           </div>
@@ -1530,17 +1155,15 @@ export default function BookingPage() {
       </header>
 
       <Suspense fallback={
-        <div className="min-h-screen flex items-center justify-center text-sm font-sans tracking-widest uppercase text-sand/40">
+        <div className="min-h-screen flex items-center justify-center text-sm font-sans tracking-widest uppercase text-sand/80">
+          <h1>Lake N Trails booking enquiry</h1>
           Loading Booking Portal...
         </div>
       }>
         <BookingContent />
       </Suspense>
 
-      {/* Footer */}
-      <footer className="relative z-10 py-8 border-t border-sand/5 bg-[#030a16] text-center text-[10px] font-sans text-sand/30 tracking-widest uppercase">
-        © {new Date().getFullYear()} Lake N Trails Exotic Glamping. All Rights Reserved.
-      </footer>
+
 
     </div>
   );

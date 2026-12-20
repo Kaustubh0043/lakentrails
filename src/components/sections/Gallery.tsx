@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import CardImage from "./CardImage";
+
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { acquireOverlay } from "@/lib/overlay";
 import { optimizedImage, optimizedVideo } from "@/lib/mediaAssets";
@@ -50,6 +52,7 @@ const riderSpecialItems: GalleryItem[] = RIDER_SPECIAL_FILES.map(
 export default function Gallery() {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [visibleCount, setVisibleCount] = useState<number>(12);
+  const viewer = useRef<HTMLDialogElement>(null);
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
 
   const rawGalleryItems: GalleryItem[] = [
@@ -1061,11 +1064,15 @@ export default function Gallery() {
     return () => window.removeEventListener("filter-gallery", handleFilterEvent);
   }, []);
 
+  const viewerOpen = activeIdx !== null;
   // Fullscreen gallery viewer participates in the shared overlay lock.
   useEffect(() => {
-    if (activeIdx === null) return;
-    return acquireOverlay();
-  }, [activeIdx]);
+    const dialog = viewer.current;
+    if (!dialog) return;
+    dialog.showModal();
+    const release = acquireOverlay();
+    return () => { dialog.close(); release(); };
+  }, [viewerOpen]);
 
   // Apply filters
   const filteredItems = galleryItems.filter((item) => {
@@ -1120,7 +1127,7 @@ export default function Gallery() {
                 setVisibleCount(12); // Reset count on filter change
                 setActiveIdx(null);
               }}
-              className={`px-4 py-2 rounded-full text-[10px] font-sans font-medium uppercase tracking-[0.15em] transition-all duration-300 border cursor-pointer ${
+              className={`px-4 py-2 rounded-full text-[13px] font-sans font-semibold tracking-wide transition-all duration-300 border cursor-pointer ${
                 activeCategory === cat
                   ? "bg-sunset border-sunset text-white shadow-lg shadow-sunset/15"
                   : "bg-[#030f26]/40 border-sand/15 text-sand hover:text-white hover:border-sunset/50"
@@ -1138,7 +1145,7 @@ export default function Gallery() {
         >
           <AnimatePresence mode="popLayout">
             {displayedItems.map((item, idx) => (
-              <motion.div
+              <motion.button type="button" aria-label={"Preview " + item.title}
                 key={`${item.src}-${idx}`}
                 layout
                 initial={{ opacity: 0, scale: 0.9 }}
@@ -1152,7 +1159,7 @@ export default function Gallery() {
                 {item.type === "video" ? (
                   <div className="absolute inset-0 w-full h-full">
                     {item.poster ? (
-                      <img
+                      <CardImage
                         src={item.poster}
                         alt={item.title}
                         loading="lazy"
@@ -1169,7 +1176,7 @@ export default function Gallery() {
                     </div>
                   </div>
                 ) : (
-                  <img
+                  <CardImage
                     src={item.src}
                     alt={item.title}
                     loading="lazy"
@@ -1195,7 +1202,7 @@ export default function Gallery() {
                     <Maximize2 className="w-3.5 h-3.5" />
                   </div>
                 </div>
-              </motion.div>
+              </motion.button>
             ))}
           </AnimatePresence>
 
@@ -1228,7 +1235,7 @@ export default function Gallery() {
           <div className="flex justify-center mt-12">
             <button
               onClick={() => setVisibleCount((prev) => Math.min(prev + 12, filteredItems.length))}
-              className="px-8 py-3.5 rounded-full bg-[#fcfbf7] text-black hover:bg-sunset hover:text-white text-[10px] font-sans uppercase tracking-[0.2em] font-medium transition-all duration-300 shadow-xl cursor-pointer hover:-translate-y-0.5"
+              className="px-8 py-3.5 rounded-full bg-[#fcfbf7] text-black hover:bg-sunset hover:text-white text-[15px] font-sans tracking-wide font-medium transition-all duration-300 shadow-xl cursor-pointer hover:-translate-y-0.5"
             >
               View More Snaps
             </button>
@@ -1239,7 +1246,7 @@ export default function Gallery() {
       {/* Lightbox / Fullscreen Modal */}
       <AnimatePresence>
         {activeIdx !== null && filteredItems[activeIdx] && (
-          <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
+          <dialog ref={viewer} aria-label="Gallery preview" onCancel={() => setActiveIdx(null)} className="fixed inset-0 w-screen h-dvh max-w-none max-h-none bg-transparent z-[99999] flex items-center justify-center p-4">
             {/* Backdrop */}
             <motion.div
               className="absolute inset-0 bg-black/95 backdrop-blur-md"
@@ -1276,6 +1283,7 @@ export default function Gallery() {
                   className="w-full h-full object-contain max-h-[80vh] rounded-2xl shadow-2xl bg-black"
                 />
               ) : (
+                /* eslint-disable-next-line @next/next/no-img-element -- native lightbox preserves arbitrary source dimensions */
                 <img
                   src={filteredItems[activeIdx].src}
                   alt={filteredItems[activeIdx].title}
@@ -1318,7 +1326,7 @@ export default function Gallery() {
                 <ChevronRight className="w-5 h-5" />
               </button>
             </motion.div>
-          </div>
+          </dialog>
         )}
       </AnimatePresence>
     </section>

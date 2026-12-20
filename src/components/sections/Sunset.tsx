@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Sunrise, Sunset as SunsetIcon, Ship, Camera } from "lucide-react";
+import { Sunset as SunsetIcon, Ship, Camera } from "lucide-react";
 
 export default function Sunset() {
   const highlights = [

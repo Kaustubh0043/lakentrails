@@ -2,17 +2,13 @@
 
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { Bike, Dog, Sparkles } from "lucide-react";
+import { Motorbike, Dog, ArrowUpRight } from "lucide-react";
 
-interface EventShowcaseProps {
-  onOpenBooking: () => void;
-}
-
-export default function EventShowcase({ onOpenBooking }: EventShowcaseProps) {
+export default function EventShowcase() {
   const router = useRouter();
   const events = [
     {
-      icon: <Bike className="w-6 h-6 text-sunset" />,
+      icon: <Motorbike className="w-6 h-6 text-sunset" />,
       title: "Rider's Special Pitstop",
       tag: "MOTORCYCLE CLUBS",
       desc: "Designed for touring groups and passionate riders. Make our scenic lakeside resort your ultimate pitstop, complete with secure parking, food and drinks, and luxury glamping dome stays.",
@@ -85,7 +81,7 @@ export default function EventShowcase({ onOpenBooking }: EventShowcaseProps) {
                   {event.title}
                 </h3>
                 
-                <p className="text-xs text-sand/65 font-sans leading-relaxed">
+                <p className="text-base font-medium text-sand/95 font-sans leading-relaxed">
                   {event.desc}
                 </p>
               </div>
@@ -95,10 +91,10 @@ export default function EventShowcase({ onOpenBooking }: EventShowcaseProps) {
                 <span className="text-[9px] font-sans text-sand/40 uppercase tracking-widest">Inquire for pricing</span>
                 <button
                   onClick={() => handleEventClick(event.filterTag)}
-                  className="text-[10px] font-sans uppercase tracking-[0.2em] font-semibold text-sunset hover:text-white transition-colors cursor-pointer flex items-center gap-1 group/btn"
+                  className="text-[15px] font-sans tracking-wide font-semibold text-sunset hover:text-white transition-colors cursor-pointer flex items-center gap-1 group/btn"
                 >
                   View Snaps & Videos
-                  <Sparkles className="w-3 h-3 group-hover/btn:rotate-12 transition-transform" />
+                  <ArrowUpRight className="w-3 h-3 group-hover/btn:rotate-12 transition-transform" />
                 </button>
               </div>
             </motion.div>

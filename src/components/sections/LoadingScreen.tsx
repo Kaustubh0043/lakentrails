@@ -1,47 +1,18 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function LoadingScreen({ onComplete }: { onComplete: () => void }) {
   const [progress, setProgress] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [bypassed, setBypassed] = useState(false);
-
   useEffect(() => {
-    setMounted(true);
-    
-    if (typeof window !== "undefined") {
-      const hasSeen = sessionStorage.getItem("hasSeenLoading");
-      if (hasSeen === "true") {
-        setBypassed(true);
-        onComplete();
-        return;
-      }
-    }
-    
-    const timer = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(timer);
-          setTimeout(() => {
-            setIsFinished(true);
-            setTimeout(onComplete, 500); // Let exit animations play
-          }, 150);
-          return 100;
-        }
-        // Increment progress by randomized amounts for realism
-        const increment = Math.floor(Math.random() * 14) + 6;
-        return Math.min(prev + increment, 100);
-      });
-    }, 55);
-
-    return () => clearInterval(timer);
+    const timer = setInterval(() => setProgress(value => Math.min(100, value + 10)), 55);
+    const exit = setTimeout(() => setIsFinished(true), 700);
+    const finish = setTimeout(onComplete, 1200);
+    return () => { clearInterval(timer); clearTimeout(exit); clearTimeout(finish); };
   }, [onComplete]);
-
-  // Prevent hydration mismatch by returning null during server prerendering
-  if (!mounted || bypassed) return null;
 
   return (
     <AnimatePresence>
@@ -66,17 +37,17 @@ export default function LoadingScreen({ onComplete }: { onComplete: () => void }
                 key={i}
                 className="absolute w-1.5 h-1.5 rounded-full bg-sunset opacity-60"
                 style={{
-                  top: `${Math.random() * 100}%`,
-                  left: `${Math.random() * 100}%`,
+                  top: `${(i * 37 + 4) % 100}%`,
+                  left: `${(i * 23 + 7) % 100}%`,
                 }}
                 animate={{
                   y: [0, -100, 0],
-                  x: [0, Math.random() * 50 - 25, 0],
+                  x: [0, (i * 19) % 50 - 25, 0],
                   scale: [1, 1.5, 1],
                   opacity: [0.2, 0.8, 0.2],
                 }}
                 transition={{
-                  duration: 6 + Math.random() * 6,
+                  duration: 6 + (i * 5) % 6,
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
@@ -92,7 +63,7 @@ export default function LoadingScreen({ onComplete }: { onComplete: () => void }
               transition={{ duration: 1, ease: "easeOut" }}
               className="w-24 h-24 mb-6 text-sand flex items-center justify-center"
             >
-              <img 
+              <Image width={96} height={96}
                 src="/images/logo.webp" 
                 className="w-full h-full object-contain rounded-full drop-shadow-[0_0_15px_rgba(255,107,53,0.4)]" 
                 alt="Lake N Trails Logo" 

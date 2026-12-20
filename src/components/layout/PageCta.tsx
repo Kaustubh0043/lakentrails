@@ -62,7 +62,7 @@ export default function PageCta({
           </a>
         </div>
 
-        <p className="mt-5 font-sans text-[11px] text-sand/45">
+        <p className="mt-5 font-sans text-sm text-sand/85">
           Prefer the full overview?{" "}
           <Link href="/contact" className="text-sunset hover:underline">
             Contact the resort

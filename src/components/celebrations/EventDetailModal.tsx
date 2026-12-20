@@ -303,7 +303,7 @@ export default function EventDetailModal({
                         key={line.label}
                         className="rounded-xl border border-white/10 bg-black/20 px-3.5 py-3"
                       >
-                        <span className="block font-festive-sans text-[12px] font-semibold text-[#FFF5E6]/65">
+                        <span className="block font-festive-sans text-base font-medium text-[#FFF5E6]/95">
                           {line.label}
                         </span>
                         <span className="mt-1 block font-festive-sans text-[24px] font-bold leading-tight text-[#FFF5E6]">
@@ -342,7 +342,7 @@ export default function EventDetailModal({
                 {event.promo.map((line) => (
                   <p
                     key={line}
-                    className="flex items-start gap-2 font-festive-sans text-[13px] leading-relaxed text-[#FFF5E6]/72"
+                    className="flex items-start gap-2 font-festive-sans text-[15px] font-medium leading-relaxed text-[#FFF5E6]/90"
                   >
                     <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF37]" />
                     {line}

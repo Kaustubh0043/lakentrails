@@ -28,13 +28,12 @@ export function createPageMetadata({
       description,
       url,
       siteName: "Lake N Trails Exotic Glamping",
-      locale: "en_US",
+      locale: "en_IN",
       type: "website",
       images: [
         {
           url: imageUrl,
-          width: 1200,
-          height: 630,
+          ...(image === DEFAULT_IMAGE ? { width: 1200, height: 630 } : {}),
           alt: title,
         },
       ],

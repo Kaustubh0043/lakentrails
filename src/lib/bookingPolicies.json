@@ -1,0 +1,348 @@
+{
+  "email": "lakentrailsglamping@gmail.com",
+  "phone": "+91 70584 34645",
+  "marketing": "I would like Lake N Trails to email me occasional resort offers.",
+  "policies": [
+    {
+      "slug": "privacy",
+      "title": "Privacy Policy",
+      "approved": true,
+      "sections": [
+        {
+          "category": "Your information at Lake N Trails",
+          "items": [
+            "Rakesh Nandurkar owns and operates Lake N Trails Exotic Glamping at Adoshi Dam, Mandad Atkargaon, Khopoli 410203, India. This policy explains how we handle personal information when you visit our website, plan a stay or contact our team."
+          ]
+        },
+        {
+          "category": "Planning a visit",
+          "items": [
+            "We use your name, email address, phone number, visit dates, package, guest and pet counts and any special requests to prepare an estimate, check availability and respond to you. We keep the enquiry, estimate, reference, consent choices and the terms you reviewed.",
+            "We use your email address to verify your enquiry and send an acknowledgement. Please use your own contact details. The person making the enquiry must be at least 18. For children, provide only the number in each age group. Please leave names, birth dates and identity documents out of your notes."
+          ]
+        },
+        {
+          "category": "Messages and guest reviews",
+          "items": [
+            "Our contact form opens your email app. If you send the message, your email provider and our support team receive its contents. Opening a WhatsApp draft shares the prefilled details with WhatsApp. You decide whether to send it to the resort. We use correspondence to answer questions, investigate complaints and handle privacy requests.",
+            "Reviews are checked before publication. Your chosen display name, role, rating and comments may appear publicly. To request removal, email us with enough information to identify the review."
+          ]
+        },
+        {
+          "category": "TrailMate and optional services",
+          "items": [
+            "When you use TrailMate, up to eight recent messages are shared with Google’s Gemini service to generate a reply. The resort website does not save a separate transcript of your conversation. Please keep personal and financial details out of the chat.",
+            "With your permission, Vercel Analytics measures visits and Google Maps displays an interactive map. You can change these choices in Cookie Settings. Our Cookie Policy explains what each service receives."
+          ]
+        },
+        {
+          "category": "Who may process your information",
+          "items": [
+            "We use service providers to host the website, store enquiries and reviews, deliver emails and protect the site. They may process information outside India, where privacy laws may differ. External services such as WhatsApp and Instagram handle your activity under their own privacy policies."
+          ]
+        },
+        {
+          "category": "Security and retention",
+          "items": [
+            "We use email verification and limit repeated requests to help prevent misuse. Website requests may generate records of IP addresses, device information and security events. A verification code expires after five minutes. Successful verification remains valid for 15 minutes.",
+            "Our retention schedule covers enquiries that do not lead to a booking for 12 months from creation and customer correspondence for 12 months after the matter is resolved. We retain confirmed booking records and guest identification records only for the periods required by applicable law. Reviews are kept until withdrawn or removed, subject to legal obligations.",
+            "Removing submitted enquiries and reviews requires manual action. The schedule does not guarantee automatic deletion. Legal obligations may require us to preserve specific records. Please contact us with questions about information held by our service providers or in backups."
+          ]
+        },
+        {
+          "category": "Your choices and privacy requests",
+          "items": [
+            "Marketing is optional and separate from service emails. To withdraw permission, email us from the subscribed address with the subject “Stop marketing”. The booking portal does not send promotional emails.",
+            "Email us with the subject “Privacy request” to ask what information we hold, how it is used or shared, or to request access, correction, completion, updating or deletion. Where applicable, you may also nominate someone to exercise your rights. Include any relevant reference. We may need to verify your identity.",
+            "You can withdraw consent where we rely on it. This may affect services that need the information and does not undo earlier processing. For unresolved concerns, follow our Grievance & Customer Support Policy. Your rights under applicable law remain available.",
+            "Kaustubh Jadhav handles privacy requests through the official email address and phone number below. If your concern remains unresolved, ask for it to be escalated to Rakesh Nandurkar, the resort owner."
+          ]
+        }
+      ],
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
+    },
+    {
+      "slug": "terms",
+      "title": "Terms & Conditions",
+      "approved": true,
+      "sections": [
+        {
+          "category": "Before you make an enquiry",
+          "items": [
+            "You must be at least 18 to submit a booking enquiry. Use your own contact details and check the dates, package and guest numbers before submitting. For children, enter only the number in each age group.",
+            "An enquiry reference acknowledges your request. It does not reserve accommodation or confirm a payment. Please review the Booking & Payment Policy and the Cancellation & Refund Policy before making arrangements."
+          ]
+        },
+        {
+          "category": "Arrival and departure",
+          "items": [
+            "Standard check-in is at 3:00 pm. Check-out is at 11:00 am on your departure date. All times are local to the resort. If you need to arrive early or leave later, please request approval in advance. We can accommodate changes only when space is available.",
+            "Please present valid government-issued identification on arrival, such as a passport, driving licence or Aadhaar card."
+          ]
+        },
+        {
+          "category": "Your accommodation",
+          "items": [
+            "We allocate glamping domes and tents according to the reservations for your dates. Please tell us in advance if you would like a particular arrangement so our team can check what is possible."
+          ]
+        },
+        {
+          "category": "During your visit",
+          "items": [
+            "Please review the Resort Rules & Activity Safety Policy with your group. If you plan to bring a pet, check the Pet Policy and confirm the arrangements with us before travelling."
+          ]
+        }
+      ],
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
+    },
+    {
+      "slug": "cancellation",
+      "title": "Cancellation & Refund Policy",
+      "approved": true,
+      "sections": [
+        {
+          "category": "Refunds and changes to your dates",
+          "items": [
+            "For standard bookings, you receive a full refund if we receive your cancellation at least 168 hours before your scheduled check-in, measured in Indian Standard Time (IST). This includes a request received exactly 168 hours before check-in. Later cancellations are non-refundable and dates cannot be changed.",
+            "Peak holiday, long weekend and festival bookings are non-refundable and non-transferable. We will disclose any peak-date or special-event restrictions that apply to your booking before payment.",
+            "If the resort cancels your booking, you may choose a full refund or alternative dates.",
+            "If an extreme weather alert or a lockdown caused by a natural event affects your visit, we may be able to move your booking to a later available date."
+          ]
+        },
+        {
+          "category": "How to request a cancellation",
+          "items": [
+            "Contact reservations as soon as your plans change. Include your booking reference, the name on the reservation and your scheduled dates. Tell us whether you wish to cancel or request a change of dates."
+          ]
+        },
+        {
+          "category": "How refunds are processed",
+          "items": [
+            "We process eligible refunds within 7–10 working days to the original payment method. Keep your payment record and cancellation correspondence for follow-up.",
+            "These terms do not limit any remedies available to you under applicable law."
+          ]
+        }
+      ],
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
+    },
+    {
+      "slug": "booking",
+      "title": "Booking & Payment Policy",
+      "approved": true,
+      "sections": [
+        {
+          "category": "How a reservation is made",
+          "items": [
+            "Choose your dates, package and guest numbers to see an estimate. When online enquiries are available, verify your email and review the terms before submitting. You may also contact reservations directly.",
+            "An enquiry reference or acknowledgement email means we have received your request. It does not hold dates, confirm a reservation or serve as a payment receipt. If you choose WhatsApp, review the draft and send it in the app."
+          ]
+        },
+        {
+          "category": "How we estimate your stay",
+          "items": [
+            "For overnight stays, the estimate applies the per-person rate for each night, excluding the departure date. A day outing is priced as one visit. Friday, Saturday and Sunday use weekend rates. Holiday and long-weekend prices may differ.",
+            "Children aged 5 to 12 are charged the child rate. Children under 5 visit free of charge. For groups of 50 or more, contact reservations for a separate quotation.",
+            "A day outing costs an additional ₹200 per pet per day. For an overnight booking, the additional charge is ₹400 per pet for the entire stay, regardless of the number of nights. The calculator shows an estimated 5% GST on the subtotal, including pet charges. GST applicability and collection are pending verification by the resort’s accountant. The estimate is not a request for payment. Please confirm the final charges with reservations."
+          ]
+        },
+        {
+          "category": "Payment and confirmation",
+          "items": [
+            "The reservations team checks availability and communicates payment instructions, any deposit and the settlement deadline directly to you before confirming your booking. Review the itemised price and any peak-date or special-event restrictions before payment. Confirm the payment recipient directly with the resort.",
+            "The website does not collect payment. Never share passwords, card details or verification codes with anyone. Keep your payment record and request written confirmation of your reservation."
+          ]
+        }
+      ],
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
+    },
+    {
+      "slug": "safety",
+      "title": "Resort Rules & Activity Safety Policy",
+      "approved": true,
+      "sections": [
+        {
+          "category": "At the lake and pool",
+          "items": [
+            "Wear a life jacket whenever you kayak, go boating or take part in shoreline water sports, even if you are a confident swimmer. An adult guardian must accompany children at all times in the pool area and along the lakefront.",
+            "The infinity pool is open from 4:00 pm to 9:00 pm. Swimming outside these hours is prohibited. Please keep glassware, food and drinks out of the pool and away from its edge."
+          ]
+        },
+        {
+          "category": "Quiet hours and care for the grounds",
+          "items": [
+            "Please keep noise to a minimum after 10:00 pm, when loud music is restricted. Use the waste bins provided and leave the lake and surrounding forest free of litter."
+          ]
+        },
+        {
+          "category": "Campfires and smoking",
+          "items": [
+            "Only resort staff may light and supervise lakeside campfires. Weather permitting, campfires run from 7:30 pm to 10:30 pm.",
+            "Smoking is permitted only in designated outdoor seating areas. Smoking inside tents and domes is prohibited."
+          ]
+        },
+        {
+          "category": "Dining and meal times",
+          "items": [
+            "We prepare vegetarian and non-vegetarian food in separate kitchens with separate utensils and cooktops. We use sunflower or coconut oil for cooking and do not use palm oil.",
+            "Breakfast is served from 8:30 am to 10:00 am. High tea and snacks are served from 4:30 pm to 5:30 pm. Please place à la carte dinner orders with the service desk by 8:00 pm."
+          ]
+        }
+      ],
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
+    },
+    {
+      "slug": "pets",
+      "title": "Pet Policy",
+      "approved": true,
+      "sections": [
+        {
+          "category": "Planning a visit with your pet",
+          "items": [
+            "Pets are welcome on our designated Pet-Friendly Oasis lawns and in our glamping tents. Please tell reservations how many pets you plan to bring so the team can confirm suitable accommodation and any restrictions before you travel."
+          ]
+        },
+        {
+          "category": "Pet charges",
+          "items": [
+            "For day outings, the charge is ₹200 per pet per day. For overnight bookings, the charge is ₹400 per pet for the entire stay. The overnight charge applies once per pet, even if you stay several nights."
+          ]
+        },
+        {
+          "category": "During your stay",
+          "items": [
+            "You are responsible for your pet’s safety and for cleaning up after your pet. Please supervise your pet around shared dining areas and be considerate of other guests."
+          ]
+        },
+        {
+          "category": "Meals for pets",
+          "items": [
+            "Our kitchen can prepare unseasoned boiled chicken or vegetable broth for pets on request. Please contact us in advance to arrange a meal."
+          ]
+        }
+      ],
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
+    },
+    {
+      "slug": "trailmate",
+      "title": "TrailMate AI Disclaimer",
+      "approved": true,
+      "sections": [
+        {
+          "category": "What TrailMate can help with",
+          "items": [
+            "TrailMate is the automated stay assistant for Lake N Trails Exotic Glamping. It can help you explore accommodation, packages, dining and activities while you plan a visit."
+          ]
+        },
+        {
+          "category": "When to speak to our team",
+          "items": [
+            "Replies are generated by artificial intelligence and may be incomplete, inaccurate or out of date. Please confirm prices, dates, availability, accessibility needs and activity conditions directly with resort staff before making plans.",
+            "TrailMate cannot reserve accommodation, accept payment or confirm a booking. For urgent assistance, contact resort staff or local emergency services directly."
+          ]
+        },
+        {
+          "category": "How your messages are used",
+          "items": [
+            "To answer your question in context, TrailMate shares up to eight recent messages with Google’s Gemini service. Our Privacy Policy explains how your information may be processed, including outside India.",
+            "Please do not enter verification codes, payment information, identity documents, health details or children’s personal information in the chat. If your question concerns a specific booking or a private matter, contact the team by phone or email."
+          ]
+        }
+      ],
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
+    },
+    {
+      "slug": "cookies",
+      "title": "Cookie Policy",
+      "approved": true,
+      "sections": [
+        {
+          "category": "How we use browser storage",
+          "items": [
+            "Cookies and similar browser features help the website remember your choices and keep booking verification linked to your browser. You can use the booking service without enabling analytics or maps."
+          ]
+        },
+        {
+          "category": "Booking and site preferences",
+          "items": [
+            "A booking cookie lasts up to 30 minutes. It connects the email verification step to your enquiry. Blocking this cookie prevents online verification.",
+            "Your browser also remembers whether you have seen the introduction, celebration effects and TrailMate welcome. Some settings expire when you close the tab. Others remain until replaced or cleared.",
+            "We save your privacy choices and the time you made them in your browser. They apply until you change them, clear site data or are asked to choose again after a change to the preferences."
+          ]
+        },
+        {
+          "category": "Optional services",
+          "items": [
+            "If you enable website analytics, Vercel Analytics measures visits to our pages. If you enable interactive maps, Google Maps displays the resort location. Loading the map shares your request, IP address and device information with Google, which may store information in your browser.",
+            "These services are off unless you choose them. Videos on this site are served directly. Following an external link to Instagram or another service takes you to a site with its own privacy practices."
+          ]
+        },
+        {
+          "category": "Changing your choices",
+          "items": [
+            "Open Cookie Settings in the footer to accept, reject or customise optional services. Turning a service off stops future optional use on this site. To remove information already stored by a provider, use your browser’s settings."
+          ]
+        }
+      ],
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
+    },
+    {
+      "slug": "support",
+      "title": "Grievance & Customer Support Policy",
+      "approved": true,
+      "sections": [
+        {
+          "category": "Getting help with a visit",
+          "items": [
+            "For questions about availability, a reservation or a change of plans, call the resort or email the support address below. If you have a reference, please have it ready so our team can locate your enquiry."
+          ]
+        },
+        {
+          "category": "Making a complaint",
+          "items": [
+            "Email us with the subject “Guest complaint”. Include your contact details, any booking reference, the relevant dates, a description of what happened and the outcome you are seeking. Keep a copy of your message and any supporting correspondence.",
+            "Please leave out passwords, verification codes, identity scans and payment details. You may also call the team if you need help explaining your concern."
+          ]
+        },
+        {
+          "category": "Your contact and response times",
+          "items": [
+            "Kaustubh Jadhav is authorised to handle complaints and privacy requests for Lake N Trails Exotic Glamping. Please use the resort email address or phone number below.",
+            "We will acknowledge complaints within 48 hours of receipt and resolve them within 30 days of receipt, or sooner if applicable law requires."
+          ]
+        },
+        {
+          "category": "Privacy and marketing requests",
+          "items": [
+            "For access, correction, deletion or another privacy concern, use the subject “Privacy request” and describe the action you would like us to take. To request removal of a review, include the display name and enough of the review to identify it.",
+            "To stop marketing emails, write from the subscribed address with the subject “Stop marketing”. This choice is separate from correspondence about your enquiry or stay."
+          ]
+        },
+        {
+          "category": "Following up",
+          "items": [
+            "We escalate unresolved complaints to Rakesh Nandurkar, the resort owner. Follow up through the same official channels with your reference and any additional information. You retain the right to pursue remedies available under applicable law."
+          ]
+        }
+      ],
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
+    }
+  ]
+}

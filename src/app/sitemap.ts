@@ -1,9 +1,9 @@
+import { policies, policyUrl, publicationDates } from "@/lib/legal";
 import type { MetadataRoute } from "next";
 
 const SITE_URL = "https://lakentrails.in";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
   const pages: Array<{
     path: string;
     priority: number;
@@ -21,9 +21,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/book", priority: 0.8, changeFrequency: "weekly" },
   ];
 
+  for (const p of policies) {
+    if (publicationDates(p)) pages.push({ path: policyUrl(p.slug), priority: 0.4, changeFrequency: "yearly" });
+  }
   return pages.map(({ path, priority, changeFrequency }) => ({
     url: `${SITE_URL}${path}`,
-    lastModified,
     changeFrequency,
     priority,
   }));

@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Calendar, Users, Phone, Mail, User, ShieldCheck, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
@@ -10,15 +12,18 @@ interface BookingModalProps {
   defaultExperience?: string;
 }
 
-export default function BookingModal({ isOpen, onClose, defaultExperience = "day-outing" }: BookingModalProps) {
+export default function BookingModal(props: BookingModalProps) {
+  return props.isOpen ? <BookingForm key={props.defaultExperience} {...props} /> : null;
+}
+
+function BookingForm({ isOpen, onClose, defaultExperience = "day-outing" }: BookingModalProps) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     checkIn: "",
     checkOut: "",
-    guests: "2",
-    experience: defaultExperience,
+    experience: ["camping", "stay-package", "stay-glamp", "stay-tent", "pool-party", "wedding", "corporate"].includes(defaultExperience) ? "stay-package" : "day-outing",
     notes: "",
   });
 
@@ -35,33 +40,10 @@ export default function BookingModal({ isOpen, onClose, defaultExperience = "day
   const guestSelectorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (isOpen) {
-      setBookingStep(1);
-      setGuestCounts({
-        adults: 2,
-        childrenAbove5: 0,
-        childrenBelow5: 0,
-        infants: 0,
-        pets: 0,
-        isLargeEvent: false,
-      });
-      setIsGuestDropdownOpen(false);
-      document.body.style.overflow = "hidden";
-      // Map general experiences to the two actual package options
-      let mappedExp = defaultExperience;
-      if (["camping", "stay-package", "stay-glamp", "stay-tent", "pool-party", "wedding", "corporate"].includes(defaultExperience)) {
-        mappedExp = "stay-package";
-      } else {
-        mappedExp = "day-outing";
-      }
-      setFormData((prev) => ({ ...prev, experience: mappedExp }));
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [defaultExperience, isOpen]);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, []);
 
   // Click outside to close guest selector popover
   useEffect(() => {
@@ -73,16 +55,6 @@ export default function BookingModal({ isOpen, onClose, defaultExperience = "day
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  // Sync total guests to formData (only count adults and children > 5y as paying guests)
-  useEffect(() => {
-    if (guestCounts.isLargeEvent) {
-      setFormData((prev) => ({ ...prev, guests: "event" }));
-    } else {
-      const totalPayingGuests = guestCounts.adults + guestCounts.childrenAbove5;
-      setFormData((prev) => ({ ...prev, guests: totalPayingGuests.toString() }));
-    }
-  }, [guestCounts]);
 
   const getGuestsSummary = () => {
     if (guestCounts.isLargeEvent) return "Large Event (50+ guests)";
@@ -213,23 +185,11 @@ export default function BookingModal({ isOpen, onClose, defaultExperience = "day
     setIsCalendarOpen(false);
   };
 
-  // Sync calendar temp values when calendar opens or changes
-  useEffect(() => {
-    if (isCalendarOpen) {
-      if (formData.checkIn) {
-        const [y, m, d] = formData.checkIn.split("-").map(Number);
-        setTempCheckIn(new Date(y, m - 1, d));
-      } else {
-        setTempCheckIn(null);
-      }
-      if (formData.checkOut) {
-        const [y, m, d] = formData.checkOut.split("-").map(Number);
-        setTempCheckOut(new Date(y, m - 1, d));
-      } else {
-        setTempCheckOut(null);
-      }
-    }
-  }, [isCalendarOpen, formData.checkIn, formData.checkOut]);
+  function openCalendar() {
+    setTempCheckIn(formData.checkIn ? new Date(formData.checkIn + "T00:00:00") : null);
+    setTempCheckOut(formData.checkOut ? new Date(formData.checkOut + "T00:00:00") : null);
+    setIsCalendarOpen(true);
+  }
 
   const renderMonth = (monthOffset: number) => {
     const { month, year } = getMonthYear(monthOffset);
@@ -614,7 +574,7 @@ ${formData.name}`;
                       <Calendar className="absolute left-3 top-5.5 w-4 h-4 text-sand/40 pointer-events-none" />
                       <button
                         type="button"
-                        onClick={() => setIsCalendarOpen(true)}
+                        onClick={openCalendar}
                         className="w-full pl-10 pr-4 pt-5 pb-2.5 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-all text-left min-h-[48px] cursor-pointer hover:border-sunset/50"
                       >
                         {formData.checkIn ? formatDateDisplay(formData.checkIn) : <span className="text-sand/20">Select date</span>}
@@ -625,7 +585,7 @@ ${formData.name}`;
                       <Calendar className="absolute left-3 top-5.5 w-4 h-4 text-sand/40 pointer-events-none" />
                       <button
                         type="button"
-                        onClick={() => setIsCalendarOpen(true)}
+                        onClick={openCalendar}
                         className="w-full pl-10 pr-4 pt-5 pb-2.5 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-all text-left min-h-[48px] cursor-pointer hover:border-sunset/50"
                       >
                         {formData.checkOut ? formatDateDisplay(formData.checkOut) : <span className="text-sand/20">Select date</span>}
@@ -934,7 +894,7 @@ ${formData.name}`;
                       <div className="bg-[#030f26]/40 border border-sand/15 rounded-xl p-6 space-y-6 text-left">
                         {/* Package Info */}
                         <div className="flex gap-4">
-                          <img
+                          <Image width={64} height={64}
                             src={pricing.isStay ? "/images/IMG_8399.webp" : "/images/img3.webp"}
                             alt={pricing.packageName}
                             loading="lazy"
@@ -947,10 +907,6 @@ ${formData.name}`;
                             <span className="text-[9px] text-sand/40 font-sans mt-0.5">
                               Adoshi Dam Reservoir, Khopoli
                             </span>
-                            <div className="flex items-center gap-1 mt-1">
-                              <span className="text-[10px] text-sunset font-semibold">★ 4.88</span>
-                              <span className="text-[9px] text-sand/45 font-sans">(48 reviews)</span>
-                            </div>
                           </div>
                         </div>
 
@@ -969,7 +925,7 @@ ${formData.name}`;
                           <div className="flex justify-between">
                             <span className="text-sand/50">Guests</span>
                             <span className="text-white font-medium">
-                              {formData.guests === "event" ? "Large Event (50+)" : `${formData.guests} Guest${parseInt(formData.guests) > 1 ? "s" : ""}`}
+                              {getGuestsSummary()}
                             </span>
                           </div>
                         </div>

@@ -5,21 +5,16 @@ import {
   CloudSun, 
   MapPin, 
   CheckSquare, 
-  Compass, 
-  Sun, 
-  Moon, 
   Thermometer, 
   Wind, 
   Compass as CompassIcon, 
   Check, 
-  ChevronRight,
   Flame,
-  Waves
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function PremiumAdditions() {
-  const [activeTab, setActiveTab] = useState<"weather" | "attractions" | "checklist" | "tour">("weather");
+  const [activeTab, setActiveTab] = useState<"weather" | "attractions" | "checklist">("weather");
   
   // Checklist state
   const [checklistItems, setChecklistItems] = useState([
@@ -70,8 +65,6 @@ export default function PremiumAdditions() {
     }
   ];
 
-  // 360 Tour State (simulating panorama frame rotation offset)
-  const [tourRotation, setTourRotation] = useState(0);
 
   return (
     <section id="companion" className="relative w-full py-20 bg-[#030a16] overflow-hidden border-b border-sand/5">
@@ -96,15 +89,14 @@ export default function PremiumAdditions() {
 
         {/* Tab Selection Buttons */}
         <div className="flex flex-wrap justify-center gap-3 mb-10 max-w-4xl mx-auto font-sans">
-          {[
+          {([
             { id: "weather", icon: <CloudSun className="w-4 h-4" />, label: "Weather & Sun" },
             { id: "attractions", icon: <MapPin className="w-4 h-4" />, label: "Local Attractions" },
             { id: "checklist", icon: <CheckSquare className="w-4 h-4" />, label: "Packing Checklist" },
-            { id: "tour", icon: <Compass className="w-4 h-4" />, label: "360° Virtual Preview" }
-          ].map(tab => (
+          ] as const).map(tab => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-5 py-3 rounded-full text-xs uppercase tracking-wider font-semibold border transition-all cursor-pointer ${
                 activeTab === tab.id
                   ? "bg-sunset border-sunset text-white shadow-lg shadow-sunset/15 animate-none"
@@ -134,8 +126,8 @@ export default function PremiumAdditions() {
               >
                 <div className="space-y-6">
                   <div>
-                    <span className="text-[10px] uppercase tracking-widest text-sunset font-bold font-sans">Khopoli Lakeside Live</span>
-                    <h3 className="text-2xl md:text-3xl font-serif text-white font-light mt-1">Lakeside Weather</h3>
+                    <span className="text-[10px] uppercase tracking-widest text-sunset font-bold font-sans">Khopoli · illustrative conditions</span>
+                    <h3 className="text-2xl md:text-3xl font-serif text-white font-light mt-1">Sample weather, check before travel</h3>
                   </div>
                   
                   <div className="grid grid-cols-2 gap-4 font-sans">
@@ -166,7 +158,7 @@ export default function PremiumAdditions() {
                         <p className="text-[9px] text-sand/60">Scheduled for 7:30 PM - 10:30 PM</p>
                       </div>
                     </div>
-                    <span className="text-[9px] bg-sunset/20 text-sunset px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Confirmed</span>
+                    <span className="text-[9px] bg-sunset/20 text-sunset px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Weather permitting</span>
                   </div>
                 </div>
 
@@ -177,10 +169,10 @@ export default function PremiumAdditions() {
                     </h4>
                     
                     {[
-                      { name: "Lakeside Kayaking & Boating", status: "Highly Recommended" },
-                      { name: "Infinity Pool Relaxation", status: "Active (4 PM - 9 PM)" },
-                      { name: "Late Night Bonfire & Acoustic", status: "Active (Clear Sky)" },
-                      { name: "Adoshi Waterfall Forest Trek", status: "Guided Path Safe" }
+                      { name: "Lakeside Kayaking & Boating", status: "Check conditions with staff" },
+                      { name: "Infinity Pool Relaxation", status: "Usual hours 4 PM - 9 PM" },
+                      { name: "Late Night Bonfire & Acoustic", status: "Subject to weather" },
+                      { name: "Adoshi Waterfall Forest Trek", status: "Ask staff before setting out" }
                     ].map((act, i) => (
                       <div key={i} className="flex justify-between items-center gap-2">
                         <span className="font-medium text-white">{act.name}</span>
@@ -228,7 +220,7 @@ export default function PremiumAdditions() {
                           {attr.distance}
                         </span>
                       </div>
-                      <p className="text-[10px] text-sand/50 font-sans mt-2.5 leading-relaxed">
+                      <p className="text-base font-medium text-sand/95 font-sans mt-2.5 leading-relaxed">
                         {attr.desc}
                       </p>
                     </div>
@@ -286,52 +278,11 @@ export default function PremiumAdditions() {
                       }`}>
                         {item.checked && <Check className="w-3 h-3 stroke-[3]" />}
                       </div>
-                      <span className={`text-[11px] leading-snug select-none ${item.checked ? "line-through text-sand/40" : ""}`}>
+                      <span className={`text-base font-medium leading-snug select-none ${item.checked ? "line-through text-sand/40" : ""}`}>
                         {item.text}
                       </span>
                     </div>
                   ))}
-                </div>
-              </motion.div>
-            )}
-
-            {/* TAB 4: 360 VIRTUAL PREVIEW */}
-            {activeTab === "tour" && (
-              <motion.div
-                key="tour"
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 15 }}
-                transition={{ duration: 0.4 }}
-                className="p-6 md:p-10 text-left space-y-6"
-              >
-                <div>
-                  <span className="text-[10px] uppercase tracking-widest text-sunset font-bold font-sans">Lakeside 360 Panorama</span>
-                  <h3 className="text-2xl md:text-3xl font-serif text-white font-light mt-1">360° Virtual Preview</h3>
-                </div>
-
-                {/* Coming Soon Showcase */}
-                <div className="relative w-full aspect-[4/3] sm:aspect-video rounded-xl overflow-hidden border border-sand/15 bg-[#030a16] flex flex-col items-center justify-center p-5 sm:p-8 text-center group shadow-lg dark-force">
-                  {/* Blurred Background image for high-end feel */}
-                  <img 
-                    src="/images/resort_background_hd_4k.webp" 
-                    alt="360 Tour coming soon preview" 
-                    className="absolute inset-0 w-full h-full object-cover blur-[6px] opacity-40"
-                  />
-                  <div className="absolute inset-0 bg-[#030a16]/80 backdrop-blur-sm pointer-events-none" />
-
-                  <div className="relative z-10 space-y-3 sm:space-y-4 max-w-sm">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-sunset/30 bg-sunset/10 flex items-center justify-center text-sunset mx-auto animate-pulse">
-                      <Compass className="w-5 h-5 sm:w-6 sm:h-6" />
-                    </div>
-                    <div className="space-y-1.5">
-                      <span className="text-[9px] sm:text-[10px] font-sans tracking-[0.3em] text-sunset font-bold uppercase">Coming Soon</span>
-                      <h4 className="text-sm sm:text-lg font-serif font-light text-white uppercase tracking-wider">360° Immersive Walkthrough</h4>
-                      <p className="text-[9px] sm:text-[10px] text-white/70 font-sans leading-relaxed">
-                        We are currently capturing our premium geodesic domes, starlit camping decks, and lakeside dining areas in stunning 8K panoramic photography. Stay tuned!
-                      </p>
-                    </div>
-                  </div>
                 </div>
               </motion.div>
             )}

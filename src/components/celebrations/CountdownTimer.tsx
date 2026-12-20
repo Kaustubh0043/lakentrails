@@ -32,24 +32,21 @@ export default function CountdownTimer({
   const [nowMs, setNowMs] = useState<number | null>(null);
 
   useEffect(() => {
-    let interval: number | undefined;
-
+    let timer: number;
     const tick = () => {
-      const current = Date.now();
-      setNowMs(current);
-
-      if (current >= targetMs && interval !== undefined) {
-        window.clearInterval(interval);
-        interval = undefined;
-      }
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const now = Date.now();
+      setNowMs(now);
+      const remaining = targetMs - now;
+      // Align to target boundaries, including the last fractional second.
+      if (remaining > 0) timer = window.setTimeout(tick, remaining % 1000 || 1000);
     };
-
-    const frame = requestAnimationFrame(tick);
-    interval = window.setInterval(tick, 1000);
-
+    timer = window.setTimeout(tick, 0);
+    document.addEventListener("visibilitychange", tick);
     return () => {
-      cancelAnimationFrame(frame);
-      if (interval !== undefined) window.clearInterval(interval);
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", tick);
     };
   }, [targetMs]);
 
@@ -87,7 +84,7 @@ export default function CountdownTimer({
 
   return (
     <div
-      className={`grid grid-cols-4 gap-1.5 sm:gap-2 ${className}`}
+      className={`grid grid-cols-4 gap-2.5 lg:gap-3 ${className}`}
       role="timer"
       aria-label={`Countdown to ${label}`}
     >
@@ -95,21 +92,21 @@ export default function CountdownTimer({
         <div
           key={unit}
           className={`festive-countdown-tile flex flex-col items-center justify-center rounded-xl text-center ${
-            compact ? "px-1 py-1.5 sm:px-2" : "px-1.5 py-2 sm:px-2.5 sm:py-2.5"
+            compact ? "px-1 py-1.5 sm:px-2" : "px-0 py-3"
           }`}
         >
           <span
             className={`block w-full font-festive-countdown font-bold leading-none text-[#FFF5E6] tabular-nums ${
               compact
-                ? "text-[clamp(17px,5vw,22px)]"
-                : "text-[clamp(21px,5.4vw,30px)]"
+                ? "text-[clamp(28px,7vw,32px)]"
+                : "text-[clamp(28px,7.4vw,36px)]"
             }`}
           >
             {values[index]}
           </span>
           <span
-            className={`mt-1.5 block font-festive-sans font-semibold uppercase tracking-[0.1em] text-[#FFF5E6]/60 ${
-              compact ? "text-[8px] sm:text-[9px]" : "text-[9px] sm:text-[10px]"
+            className={`mt-1.5 block font-festive-sans font-semibold tracking-normal text-[#FFF5E6]/85 ${
+              compact ? "text-[10px] sm:text-xs" : "text-xs sm:text-[13px]"
             }`}
           >
             {unit}
