@@ -102,9 +102,10 @@
 .controls .share { background: #ebd19d; color: #081324; }
 .overlay button:hover, .controls a:hover { border-color: #fff3cc; }
 .overlay :is(button,a):focus-visible { outline: 2px solid white; outline-offset: 3px; }
-.dismiss {
+.dismiss { right: max(14px, env(safe-area-inset-right)); }
+.motion { left: max(14px, env(safe-area-inset-left)); }
+.motion, .dismiss {
   position: absolute;
-  right: max(14px, env(safe-area-inset-right));
   top: calc(12px + env(safe-area-inset-top));
 }
 .message textarea { width: min(100%, 380px); height: 120px; background: #091425; padding: 12px; }

@@ -157,7 +157,7 @@ function fireworks(ctx: CanvasRenderingContext2D, midnight: boolean, count: numb
         glow.addColorStop(0, pearl);
         glow.addColorStop(.3, shell.color);
         glow.addColorStop(1, "transparent");
-        ctx.globalAlpha = .5 * (1 - age / .35);
+        ctx.globalAlpha = .28 * (1 - age / .35);
         ctx.fillStyle = glow;
         ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
       }
@@ -191,7 +191,7 @@ function fireworks(ctx: CanvasRenderingContext2D, midnight: boolean, count: numb
           ctx.fillRect(hx - 1, hy - 1, 2, 2);
         }
         if (i % 3 === 0 && age > .24 && quality > .6) {
-          const shimmer = Math.sin(age * 15 + i) ** 6;
+          const shimmer = Math.sin(age * 5 + i) ** 6;
           ctx.globalAlpha = light * (.25 + .75 * shimmer);
           const r = 2 + shimmer * 5;
           ctx.drawImage(core, tx - r, ty + age * 6 - r, r * 2, r * 2);

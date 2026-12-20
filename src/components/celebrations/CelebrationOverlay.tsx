@@ -57,20 +57,21 @@ function DevCelebrationPreview({ show }: { show: (moment: CelebrationMoment | nu
 }
 
 const snowKey = "lnt:christmas-2026:snow-off";
-function DaySnow({ covered }: { covered: boolean }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
+function useEffectPreference(key: string) {
   const [off, setOff] = useState(() => {
-    try { return localStorage.getItem(snowKey) === "1"; } catch { return false; }
+    try { return localStorage.getItem(key) === "1"; } catch { return false; }
   });
-  const [reduced, setReduced] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function toggle() {
+    setOff(!off);
+    try { localStorage.setItem(key, off ? "0" : "1"); } catch { /* Keep the in-page choice. */ }
+  }
+  return [off, toggle] as const;
+}
+
+function DaySnow({ off, toggle }: { off: boolean; toggle: () => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
   const slot = document.getElementById("christmas-snow-control");
-  useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setReduced(media.matches);
-    media.addEventListener("change", change);
-    return () => media.removeEventListener("change", change);
-  }, []);
-  const enabled = !off && !reduced && !covered;
+  const enabled = !off;
   useEffect(() => {
     if (!enabled) return;
     let disposed = false;
@@ -82,18 +83,14 @@ function DaySnow({ covered }: { covered: boolean }) {
   }, [enabled]);
   return <>
     {enabled && <canvas ref={canvas} className={styles.snow} data-christmas-snow aria-hidden="true" />}
-    {slot && !reduced && createPortal(
-      <button type="button" className="min-h-11 text-left hover:text-[#E8CF99]" onClick={() => {
-        setOff(!off);
-        try { localStorage.setItem(snowKey, off ? "0" : "1"); } catch { /* Keep the in-page choice. */ }
-      }}>{off ? "Enable snowfall" : "Disable snowfall"}</button>, slot)}
+    {slot && createPortal(
+      <button type="button" className="min-h-11 text-left hover:text-[#E8CF99]" onClick={toggle}>{off ? "Enable snowfall" : "Disable snowfall"}</button>, slot)}
   </>;
 }
 
-function Greeting({ moment, dismiss }: { moment: CelebrationMoment; dismiss: () => void }) {
+function Greeting({ moment, dismiss, still, toggle }: { still: boolean; toggle: () => void; moment: CelebrationMoment; dismiss: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [still, setStill] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [sharing, setSharing] = useState(false);
   const [options, setOptions] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -106,14 +103,7 @@ function Greeting({ moment, dismiss }: { moment: CelebrationMoment; dismiss: () 
     const element = dialog.current!;
     element.showModal();
     element.querySelector("h2")?.focus({ preventScroll: true });
-    const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setStill(preference.matches);
-    change();
-    preference.addEventListener("change", change);
-    return () => {
-      element.close();
-      preference.removeEventListener("change", change);
-    };
+    return () => element.close();
   }, []);
 
   useEffect(() => {
@@ -186,6 +176,9 @@ function Greeting({ moment, dismiss }: { moment: CelebrationMoment; dismiss: () 
           {manualCopy && <textarea readOnly aria-label="Wishes to copy" onFocus={e => e.target.select()} value={wishes} />}
         </div>
       </div>
+      <button type="button" className={styles.motion} onClick={toggle}>
+        {still ? "Resume effects" : "Stop effects"}
+      </button>
       <button type="button" className={styles.dismiss} onClick={dismiss} aria-label="Dismiss celebration">
         <X size={18} aria-hidden="true" /> Dismiss
       </button>
@@ -196,6 +189,9 @@ function Greeting({ moment, dismiss }: { moment: CelebrationMoment; dismiss: () 
 export default function CelebrationOverlay() {
   const [active, setActive] = useState<{ moment: CelebrationMoment; key: number } | null>(null);
   const [snowDay, setSnowDay] = useState(false);
+  const snow = useEffectPreference(snowKey);
+  const fireworks = useEffectPreference("lnt:new-year-2027:fireworks-off");
+  const [still, toggle] = active?.moment.id === "christmas-2026" ? snow : fireworks;
   const sequence = useRef(0);
   const show = useCallback((moment: CelebrationMoment | null) => {
     setActive(moment ? { moment, key: ++sequence.current } : null);
@@ -237,8 +233,8 @@ export default function CelebrationOverlay() {
 
   return (
     <>
-      {snowDay && <DaySnow covered={!!active} />}
-      {active && <Greeting key={active.key} moment={active.moment} dismiss={dismiss} />}
+      {snowDay && !active && <DaySnow off={snow[0]} toggle={snow[1]} />}
+      {active && <Greeting still={still} toggle={toggle} key={active.key} moment={active.moment} dismiss={dismiss} />}
       {process.env.NODE_ENV === "development" && <DevCelebrationPreview show={show} />}
     </>
   );

@@ -59,7 +59,7 @@ for (const mobile of [false, true]) {
         await tick(1050);
         await overlay.waitFor();
         assert.equal(await overlay.getAttribute("data-celebration"), id);
-        assert.equal(await overlay.locator("button").count(), 2);
+        await button("Stop effects").waitFor();
         await tick(1100);
         assert.equal(await page.locator('[role="timer"]').count(), after);
         await click("Share Wishes");
@@ -111,7 +111,8 @@ for (const mobile of [false, true]) {
       assert.equal(await overlay.count(), 0);
       assert.equal(await page.locator('[role="timer"]').count(), 1);
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await snow.waitFor({ state: "detached" });
+      await tick(100);
+      assert.equal(await snow.count(), 1);
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await open("2026-12-25T18:29:58Z", "/book");
       await snow.waitFor();
