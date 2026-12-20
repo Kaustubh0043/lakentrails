@@ -98,6 +98,32 @@
     30% { opacity: 1; transform: translateY(-2px) }
   }
 }
+@media (width >= 40rem) {
+  .bubble:has(.tableWrap) { max-width: 100%; padding-inline: 10px }
+  .tableWrap table { table-layout: fixed }
+  .tableWrap :is(th,td) {
+    min-width: 0;
+    padding: 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .tableWrap:has(th:nth-child(6)) {
+    border: 0;
+    & table, & tbody { display: block }
+    & thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+    & tbody tr {
+      display: block;
+      border: 1px solid #ffffff30;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    & td { display: block }
+    & td::before { display: block; content: attr(data-label); color: #e8cf99; font-weight: 600 }
+    & td:first-child { background: #ffffff0d }
+    & td:last-child { border-bottom: 0 }
+  }
+}
+
 @media (width < 40rem) {
   .panel {
     --available: calc(var(--visible-height, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom));

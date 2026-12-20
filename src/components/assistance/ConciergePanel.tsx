@@ -173,7 +173,7 @@ export default function ConciergePanel({ onClose }: { onClose: () => void }) {
       ref={panelRef}
       role="dialog"
       aria-label="TrailMate chat"
-      className={`${styles.panel} concierge-panel dark-force flex h-[42rem] w-[min(30rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl text-left`}
+      className={`${styles.panel} concierge-panel dark-force flex h-[42rem] w-[min(660px,calc(100vw-4rem))] flex-col overflow-hidden rounded-2xl text-left`}
     >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
         <div className="flex items-center gap-2.5">

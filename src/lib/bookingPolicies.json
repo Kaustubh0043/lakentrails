@@ -6,12 +6,12 @@
     {
       "slug": "privacy",
       "title": "Privacy Policy",
-      "approved": false,
+      "approved": true,
       "sections": [
         {
           "category": "Your information at Lake N Trails",
           "items": [
-            "Lake N Trails Exotic Glamping is the trading name of the resort at Adoshi Dam, Mandad Atkargaon, Khopoli 410203, India. This policy explains how we handle personal information when you visit our website, plan a stay or contact our team."
+            "Rakesh Nandurkar owns and operates Lake N Trails Exotic Glamping at Adoshi Dam, Mandad Atkargaon, Khopoli 410203, India. This policy explains how we handle personal information when you visit our website, plan a stay or contact our team."
           ]
         },
         {
@@ -45,8 +45,8 @@
           "category": "Security and retention",
           "items": [
             "We use email verification and limit repeated requests to help prevent misuse. Website requests may generate records of IP addresses, device information and security events. A verification code expires after five minutes. Successful verification remains valid for 15 minutes.",
-            "Enquiries and reviews do not have a fixed automatic deletion date. Records may be needed to manage a stay, resolve disputes or meet legal obligations. Correspondence, backups, security records and information held by service providers may be retained for different periods.",
-            "Proposed retention periods are under review. We propose keeping enquiries that do not lead to a booking for 12 months and correspondence for 12 months after the matter is resolved. We would keep confirmed booking records as required by applicable law, reviews until withdrawn or removed, and guest identification records only where and for as long as legally necessary. These periods have not yet taken effect."
+            "Our retention schedule covers enquiries that do not lead to a booking for 12 months from creation and customer correspondence for 12 months after the matter is resolved. We retain confirmed booking records and guest identification records only for the periods required by applicable law. Reviews are kept until withdrawn or removed, subject to legal obligations.",
+            "Removing submitted enquiries and reviews requires manual action. The schedule does not guarantee automatic deletion. Legal obligations may require us to preserve specific records. Please contact us with questions about information held by our service providers or in backups."
           ]
         },
         {
@@ -55,12 +55,13 @@
             "Marketing is optional and separate from service emails. To withdraw permission, email us from the subscribed address with the subject “Stop marketing”. The booking portal does not send promotional emails.",
             "Email us with the subject “Privacy request” to ask what information we hold, how it is used or shared, or to request access, correction, completion, updating or deletion. Where applicable, you may also nominate someone to exercise your rights. Include any relevant reference. We may need to verify your identity.",
             "You can withdraw consent where we rely on it. This may affect services that need the information and does not undo earlier processing. For unresolved concerns, follow our Grievance & Customer Support Policy. Your rights under applicable law remain available.",
-            "Please use the official support channels below for privacy enquiries. Our Grievance & Customer Support Policy explains how to raise a concern and identifies the proposed contact."
+            "Kaustubh Jadhav handles privacy requests through the official email address and phone number below. If your concern remains unresolved, ask for it to be escalated to Rakesh Nandurkar, the resort owner."
           ]
         }
       ],
-      "effectiveDate": null,
-      "lastUpdated": null
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
     },
     {
       "slug": "terms",
@@ -94,13 +95,14 @@
           ]
         }
       ],
-      "effectiveDate": null,
-      "lastUpdated": null
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
     },
     {
       "slug": "cancellation",
       "title": "Cancellation & Refund Policy",
-      "approved": false,
+      "approved": true,
       "sections": [
         {
           "category": "Refunds and changes to your dates",
@@ -125,13 +127,14 @@
           ]
         }
       ],
-      "effectiveDate": null,
-      "lastUpdated": null
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
     },
     {
       "slug": "booking",
       "title": "Booking & Payment Policy",
-      "approved": false,
+      "approved": true,
       "sections": [
         {
           "category": "How a reservation is made",
@@ -145,7 +148,7 @@
           "items": [
             "For overnight stays, the estimate applies the per-person rate for each night, excluding the departure date. A day outing is priced as one visit. Friday, Saturday and Sunday use weekend rates. Holiday and long-weekend prices may differ.",
             "Children aged 5 to 12 are charged the child rate. Children under 5 visit free of charge. For groups of 50 or more, contact reservations for a separate quotation.",
-            "A day outing costs an additional ₹200 per pet per day. For an overnight booking, the additional charge is ₹400 per pet for the entire stay, regardless of the number of nights. The estimate includes GST at 5% on the subtotal, subject to verification. Please confirm the final taxes, inclusions and total with reservations before paying."
+            "A day outing costs an additional ₹200 per pet per day. For an overnight booking, the additional charge is ₹400 per pet for the entire stay, regardless of the number of nights. The calculator shows an estimated 5% GST on the subtotal, including pet charges. GST applicability and collection are pending verification by the resort’s accountant. The estimate is not a request for payment. Please confirm the final charges with reservations."
           ]
         },
         {
@@ -156,8 +159,9 @@
           ]
         }
       ],
-      "effectiveDate": null,
-      "lastUpdated": null
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
     },
     {
       "slug": "safety",
@@ -192,13 +196,14 @@
           ]
         }
       ],
-      "effectiveDate": null,
-      "lastUpdated": null
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
     },
     {
       "slug": "pets",
       "title": "Pet Policy",
-      "approved": false,
+      "approved": true,
       "sections": [
         {
           "category": "Planning a visit with your pet",
@@ -225,8 +230,9 @@
           ]
         }
       ],
-      "effectiveDate": null,
-      "lastUpdated": null
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
     },
     {
       "slug": "trailmate",
@@ -254,8 +260,9 @@
           ]
         }
       ],
-      "effectiveDate": null,
-      "lastUpdated": null
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
     },
     {
       "slug": "cookies",
@@ -290,13 +297,14 @@
           ]
         }
       ],
-      "effectiveDate": null,
-      "lastUpdated": null
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
     },
     {
       "slug": "support",
       "title": "Grievance & Customer Support Policy",
-      "approved": false,
+      "approved": true,
       "sections": [
         {
           "category": "Getting help with a visit",
@@ -312,10 +320,10 @@
           ]
         },
         {
-          "category": "Proposed contact and response times",
+          "category": "Your contact and response times",
           "items": [
-            "Kaustubh Jadhav is the proposed contact for complaints and privacy requests, subject to formal authorisation. Please continue to use the resort phone number and email address below.",
-            "Our proposed service targets are to acknowledge complaints within 48 hours of receipt and resolve them within 30 days of receipt. Any shorter legal deadline takes priority. These targets are awaiting approval."
+            "Kaustubh Jadhav is authorised to handle complaints and privacy requests for Lake N Trails Exotic Glamping. Please use the resort email address or phone number below.",
+            "We will acknowledge complaints within 48 hours of receipt and resolve them within 30 days of receipt, or sooner if applicable law requires."
           ]
         },
         {
@@ -328,12 +336,13 @@
         {
           "category": "Following up",
           "items": [
-            "Ask for a reference and reply in the same email thread if the issue remains unresolved. Include any new information that may help us review it. You retain the right to pursue the remedies available under applicable law."
+            "We escalate unresolved complaints to Rakesh Nandurkar, the resort owner. Follow up through the same official channels with your reference and any additional information. You retain the right to pursue remedies available under applicable law."
           ]
         }
       ],
-      "effectiveDate": null,
-      "lastUpdated": null
+      "effectiveDate": "2026-12-20",
+      "lastUpdated": "2026-12-20",
+      "publicationDate": "2026-12-20"
     }
   ]
 }

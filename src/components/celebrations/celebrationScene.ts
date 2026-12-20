@@ -58,24 +58,22 @@ function snowField(ctx: CanvasRenderingContext2D, count: number) {
     const layer = i % 7 < 3 ? 0 : i % 7 < 6 ? 1 : 2;
     return {
       tile: tiles[layer], x: Math.random(), phase: random(0, TAU),
-      size: [7, 13, 23][layer] * random(.7, 1.25),
-      speed: [.135, .185, .245][layer] * random(.76, 1.22),
-      spin: random(-.8, .8), delay: random(0, 4.4),
+      size: [8, 15, 27][layer] * random(.7, 1.25),
+      speed: [.052, .088, .135][layer] * random(.76, 1.22),
+      spin: random(-.8, .8), offset: Math.random(), depth: .6 + layer * .35,
       alpha: [.45, .83, .65][layer] * random(.65, 1),
     };
   });
   return (t: number, w: number, h: number, quality: number) => {
-    const wind = 20 * t + 24 * Math.sin(t * 1.2);
+    const wind = 13 * t + 28 * Math.sin(t * .8);
     for (let i = 0; i < count * quality; i++) {
       const f = flakes[i];
-      if (t < f.delay) continue;
-      const age = t - f.delay;
-      const wave = f.phase + t * 1.55;
-      const x = (f.x * (w + 60) + wind + 20 * Math.sin(wave)) % (w + 60) - 30;
-      const y = (age * f.speed * (h + 60)) % (h + 60) - 30;
+      const wave = f.phase + t * (1 + f.spin * .4);
+      const x = (f.x * (w + 60) + (wind + 18 * Math.sin(wave)) * f.depth + w + 60) % (w + 60) - 30;
+      const y = ((f.offset + t * f.speed) % 1) * (h + 60) - 30;
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(f.phase + age * f.spin);
+      ctx.rotate(f.phase + t * f.spin);
       ctx.scale(.8 + .2 * Math.cos(wave), 1);
       ctx.globalAlpha = f.alpha;
       ctx.drawImage(f.tile, -f.size / 2, -f.size / 2, f.size, f.size);
@@ -193,51 +191,83 @@ function fireworks(ctx: CanvasRenderingContext2D, midnight: boolean, count: numb
           ctx.fillRect(hx - 1, hy - 1, 2, 2);
         }
         if (i % 3 === 0 && age > .24 && quality > .6) {
-          ctx.globalAlpha = light * .55;
-          ctx.fillStyle = gold;
-          ctx.fillRect(tx + (tx - hx) * .4, ty + (ty - hy) * .4 + 4, 1.4, 1.4);
+          const shimmer = Math.sin(age * 15 + i) ** 6;
+          ctx.globalAlpha = light * (.25 + .75 * shimmer);
+          const r = 2 + shimmer * 5;
+          ctx.drawImage(core, tx - r, ty + age * 6 - r, r * 2, r * 2);
         }
       }
     }
   };
 }
 
-export function runScene(canvas: HTMLCanvasElement, moment: CelebrationMoment, start: number) {
+export function runScene(canvas: HTMLCanvasElement, moment: CelebrationMoment, still: boolean, background = false) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   let w = 0, h = 0;
-  function resize() {
+  function measure() {
     w = canvas.clientWidth;
     h = canvas.clientHeight;
-    const ratio = Math.min(devicePixelRatio, 1.5, Math.sqrt(2_400_000 / Math.max(1, w * h)));
+    const ratio = Math.min(devicePixelRatio, background ? 1 : 1.5,
+      Math.sqrt((background ? 1_000_000 : 2_400_000) / Math.max(1, w * h)));
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
     ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
-  resize();
+  measure();
   const small = w < 700 || navigator.hardwareConcurrency <= 4;
   const render = moment.id === "christmas-2026"
-    ? snowField(ctx, small ? 92 : 196)
+    ? snowField(ctx, background ? (small ? 24 : 62) : (small ? 102 : 260))
     : fireworks(ctx, moment.id === "new-year-midnight", small ? 64 : 122);
-  let frame = 0, last = 0, slow = 0, quality = 1;
+  let frame = 0, elapsed = 0, last = 0, slow = 0, quality = 1;
+  const duration = moment.id === "christmas-2026" ? Infinity : moment.durationMs;
+  function paint(seconds: number) {
+    ctx!.clearRect(0, 0, w, h);
+    render(seconds, w, h, quality);
+  }
+  function resize() {
+    measure();
+    if (still) paint(2.25);
+  }
   const draw = (now: number) => {
-    const elapsed = now - start;
-    if (elapsed >= moment.durationMs || document.hidden) return;
-    slow = last && now - last > 38 ? slow + 1 : Math.max(0, slow - 1);
+    if (document.hidden) return;
+    if (last) elapsed += now - last;
+    if (elapsed >= duration) {
+      ctx.clearRect(0, 0, w, h);
+      return;
+    }
+    slow = last && now - last > (background ? 90 : 38) ? slow + 1 : Math.max(0, slow - 1);
     if (slow >= 6) {
       quality = Math.max(.48, quality * .8);
       slow = 0;
     }
     last = now;
-    ctx.clearRect(0, 0, w, h);
-    render(elapsed / 1000, w, h, quality);
-    frame = requestAnimationFrame(draw);
+    paint(elapsed / (background ? 1800 : 1000));
+    if (background) timer = window.setTimeout(() => { frame = requestAnimationFrame(draw); }, small ? 50 : 36);
+    else frame = requestAnimationFrame(draw);
   };
-  frame = requestAnimationFrame(draw);
+  let timer = 0;
+  function pause() {
+    window.clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    last = 0;
+  }
+  function syncPlayback() {
+    pause();
+    if (!document.hidden && elapsed < duration) frame = requestAnimationFrame(draw);
+  }
+  if (still) paint(2.25);
+  else {
+    document.addEventListener("visibilitychange", syncPlayback);
+    window.addEventListener("pageshow", syncPlayback);
+    syncPlayback();
+  }
   window.addEventListener("resize", resize);
   window.visualViewport?.addEventListener("resize", resize);
   return () => {
-    cancelAnimationFrame(frame);
+    pause();
+    document.removeEventListener("visibilitychange", syncPlayback);
+    window.removeEventListener("pageshow", syncPlayback);
     window.removeEventListener("resize", resize);
     window.visualViewport?.removeEventListener("resize", resize);
     canvas.width = canvas.height = 0;

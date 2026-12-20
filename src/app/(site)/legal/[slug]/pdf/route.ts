@@ -26,7 +26,9 @@ export async function GET(_: Request, context: { params: Promise<{ slug: string 
     page.drawImage(logo, { x: 40, y: 758, width: 58, height: 58 });
     page.drawText("L A K E   N   T R A I L S    /    EXOTIC GLAMPING", { x: 112, y: 803, font: bold, size: 10, color: gold });
     page.drawText(policy!.title, { x: 112, y: 773, font: title, size: 22, color: rgb(1,1,1) });
-    page.drawText(statusLabel(policy!), { x: 112, y: 751, font: body, size: 10.5, color: gold });
+    const dates = statusLabel(policy!);
+    const size = Math.min(10.5, 440 / body.widthOfTextAtSize(dates, 1));
+    page.drawText(dates, { x: 112, y: 751, font: body, size, color: gold });
     page.drawLine({ start: { x: 44, y: 60 }, end: { x: 550, y: 60 }, color: gold });
     page.drawText(email + "    /    " + phone, { x: 44, y: 38, size: 10, font: body, color: green });
     page.drawText(String(doc.getPageCount()), { x: 538, y: 38, size: 10, font: bold, color: green });

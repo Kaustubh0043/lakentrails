@@ -1,6 +1,6 @@
 # Lake N Trails compliance checklist
 
-Review date 14 December 2026, India. This is a code review and operational handoff. Indian counsel and the business owner must confirm scope, commencement, current amendments and final wording before release. “Implemented” means the specified behaviour exists in this tree. It does not certify the business.
+Review date 20 December 2026, India. This is a code review and operational handoff. Indian counsel and the business owner must confirm scope, commencement, current amendments and final wording before release. “Implemented” means the specified behaviour exists in this tree. It does not certify the business.
 
 ## Official sources and scope
 
@@ -15,31 +15,27 @@ Review date 14 December 2026, India. This is a code review and operational hando
 
 **Confirmed business instructions** apply to the current review copy.
 
-- Lake N Trails Exotic Glamping is the trading name at Adoshi Dam, Khopoli. It does not establish the registered entity, GSTIN or registered office.
+- Rakesh Nandurkar owns and operates Lake N Trails Exotic Glamping at Adoshi Dam, Mandad Atkargaon, Khopoli 410203, India. This is the business address. Legal form, registration details, registered office and GSTIN have not been supplied.
 - Standard guest cancellations received at least 168 hours before the scheduled check-in instant in IST qualify for a full refund, including the exact boundary. Later guest cancellations do not. Apply any disclosed special terms. Highlight peak holiday, long weekend, festival and special-event restrictions in the individual quote before payment. Keep evidence of the disclosure.
 - If the resort cancels, offer a full refund or alternative dates. Process eligible refunds to the original payment method within 7–10 working days. Keep the request timestamp, outcome and processing record. No automated refund or payment collection is implemented.
 - Reservations communicates payment arrangements, deposits and settlement deadlines manually before confirmation. No fixed deposit or settlement schedule is assumed.
 - Charge ₹200 per pet per day for a day outing or ₹400 per pet once for the whole overnight stay. The estimator counts pets separately from people. It does not guarantee capacity. The existing 5% GST is an estimate pending accountant verification.
 
-**Proposals and outstanding authorisations**
+**Owner decisions for the local candidate**
 
-| Area | Decision needed |
-|---|---|
-| Business identity | Confirm the registered operator, legal form, registered address and any applicable registration or tax identifiers. Do not infer these from the trading name or resort location. |
-| Grievances and privacy | Formally authorise Kaustubh Jadhav to handle requests through the existing official inbox and phone. Confirm escalation cover and the proposed 48-hour acknowledgement and 30-day resolution targets from receipt, subject to any earlier legal deadline. |
-| Retention | Approve the proposed schedule below, including when the 12-month period starts for unconverted enquiries. Specify lawful exceptions, vendor and backup handling and implementation owners. No deletion jobs added. |
-| Tax | Accountant to verify GST applicability, rate and taxable base before reliance on the estimate. |
-| Release | Obtain renewed sign-off for privacy, support, cancellation, booking and pet wording. The other four texts are unchanged. Confirm all required disclosures before activation. |
+Rakesh Nandurkar signed off all nine texts and authorised 20 December 2026 as the publication, effective and last-updated dates for local activation. This does not establish public deployment. Reconfirm dates before publishing. Archive the exact policy JSON with the owner’s sign-off and matching digest. Any change to the bundle requires fresh approval, regeneration of the pages and PDFs, and a new digest using the [booking release procedure](booking-setup.md).
 
-Use 2026-12-14 for both dates only if publication occurs that day. Otherwise obtain the actual authorised dates. All nine documents remain undated and display as drafts until publication is confirmed. The five revised texts also have their approval flags reset. Do not calculate, publish or configure the final booking approval digest until all mandatory decisions, wording and dates are signed off. Follow the [booking release procedure](booking-setup.md) at that point.
+Kaustubh Jadhav is authorised to handle privacy requests and grievances through the resort inbox and phone. Acknowledge complaints within 48 hours and resolve within 30 days from receipt, or sooner where applicable law requires. Escalate unresolved complaints to Rakesh using the same channels. He oversees business compliance and legal retention exceptions. Confirm delegated authority before Kaustubh performs vendor, backup or deletion administration.
+
+The accountant still needs to verify GST applicability, base and collection. Keep 5% as an estimate including pet charges. Do not collect unverified GST or treat an estimate as an invoice. Check any required business disclosures with the owner before public release.
 
 ## Evidence and release gates
 
 | Requirement | Status | Evidence or next step |
 |---|---|---|
 | Nine policy URLs and branded downloads | Implemented | `src/app/(site)/legal/[slug]` and its PDF route render the same sections from `src/lib/bookingPolicies.json`. PDFs use INR for the rupee symbol. |
-| Legal wording and effective dates | Pending Client Approval | See decision register. No publication date has been asserted. |
-| Registered business, privacy and grievance contacts | Pending Client Approval | Supply registered name, office, entity type, applicable registration/tax details, officer name, designation, contact and escalation path. The displayed resort address and support inbox are existing public contacts. |
+| Legal wording and effective dates | Implemented | Nine signed-off texts dated 20 December 2026 for local testing. Reconfirm before deployment. |
+| Registered business, privacy and grievance contacts | Partial | Owner, business address, authorised contact and escalation are confirmed. Registration identifiers unavailable. |
 | Footer on all pages | Implemented | Root layout and Footer.tsx include logo, navigation, legal, Instagram, WhatsApp, complaint, rights, withdrawal, settings and copyright. |
 | Privacy notices at collection | Implemented | Book form and verification, Contact.tsx, Testimonials.tsx and ConciergePanel.tsx. Contact opens a mail client. |
 | Purposes, lawful grounds, notices and languages | Partial | Privacy page describes actual flows. Client to confirm processing grounds, translations, vendor locations, evidence of notice and offline collection. |
@@ -62,16 +58,25 @@ Use 2026-12-14 for both dates only if publication occurs that day. Otherwise obt
 | Flow | Data, destination and purpose | Current lifetime and action |
 |---|---|---|
 | Hosting and assets | IP, path and browser request metadata to hosting/CDN. Check Vercel and optional media origin in mediaAssets.ts. | Provider settings unknown. Inventory log regions, access, retention and export. |
-| Verification | Booking-only MongoDB holds email, keyed challenge and session identifiers, expiry, attempt counts and hashed rate buckets. Resend receives email and code. | Code valid 5 minutes, verified window 15 minutes, cookie up to 30 minutes. Cooldown 60 seconds, counters 15 minutes. Mongo TTL cleanup asynchronous. Verify provider retention and restrict message access. |
-| Submitted enquiries | Adult details, dates, guest counts, pet flag, notes, price, channel, reference, consent and dispatch status in lakentrails_bookings. Resend receives acknowledgement details. | Proposed only. Keep unconverted enquiries for 12 months and confirmed booking records as required by applicable law. No automatic deletion. Separate marketing suppression from service data. |
-| Reviews | Display name, role, rating and text in existing review MongoDB, published after moderation. | Proposed only. Retain reviews until withdrawn or removed. No automatic deletion. Redact children's and sensitive details before approval. |
+| Verification | Booking-only MongoDB holds email, keyed challenge and session identifiers, expiry, attempt counts and hashed rate buckets. Resend receives email and code. | Code valid 5 minutes, verified window 15 minutes, cookie up to 30 minutes. Cooldown 60 seconds, counters 15 minutes. Code expiry and the enquiry TTL index were verified in isolated collections. Physical cleanup is asynchronous and was not timed. Verify provider retention and restrict message access. |
+| Submitted enquiries | Adult details, dates, guest counts, pet flag, notes, price, channel, reference, consent and dispatch status in lakentrails_bookings. Resend receives acknowledgement details. | Manual review. Keep unconverted enquiries for 12 months from creation and confirmed bookings only for legally required periods. No automatic deletion. Separate marketing suppression from service data. |
+| Reviews | Display name, role, rating and text in existing review MongoDB, published after moderation. | Manual review. Retain reviews until withdrawn or removed, subject to legal obligations. No automatic deletion. Redact children's and sensitive details before approval. |
 | TrailMate | Browser chat state, up to eight recent messages to Google Gemini. Per-instance IP rate buckets. | No application chat database. Rate window 10 minutes, not a guaranteed deletion time. Confirm Google product tier, training, access, retention and transfer settings. |
-| Contact, rights, complaints and direct messages | Email inbox, telephone and WhatsApp/Meta handled by staff. Instagram opens externally. Reels use local assets by default. | Proposed only. Keep correspondence for 12 months after resolution. Confirm device, export and backup controls. Verify consent for identifiable video subjects. |
-| Guest identification | On-site ID checks. Collection of copies has not been established. | Proposed only. Keep records only if legally necessary and only for the legally necessary period. |
+| Contact, rights, complaints and direct messages | Email inbox, telephone and WhatsApp/Meta handled by staff. Instagram opens externally. Reels use local assets by default. | Manual review. Keep correspondence for 12 months after resolution. Confirm device, export and backup controls. Verify consent for identifiable video subjects. |
+| Guest identification | On-site ID checks. Collection of copies has not been established. | Manual review. Keep records only if legally necessary and only for the legally necessary period. |
 | Optional analytics and maps | Page events to Vercel Analytics and interactive embed requests to Google after choice. | Confirm vendor retention and browser data. Revocation prevents future collection through the controls, cannot retract prior requests. |
 | Browser storage | lnt-privacy-v1, trailmate-welcomed, celebration markers, hasSeenLoading and booking cookie. | Preferences/local flags persist until cleared, changed or superseded. Session flags typically expire on tab closure. No central preference ledger. |
 
 Owner must document a retention trigger, period, exception, deletion job and evidence per system before release. Suspend disposal under legal hold. Reconcile minimisation with applicable CERT-In and future DPDP Rules 6 and 8 safeguards and specified one-year retention requirements, including the Seventh Schedule. Do not retain plaintext codes or duplicate personal data for routine logs. Obtain advice before changing TTLs. Apply deletions to vendors, replicas, archives and restored backups.
+
+## Manual retention procedures and evidence
+
+These are operating instructions. Completion has not been verified. No automated purge was added.
+
+- Kaustubh should maintain a restricted register of creation and resolution dates, conversion status, requested deletions, due dates and decisions. Use the enquiry acceptance timestamp for creation. Reconcile conversions with the owner before removing records. Submitted enquiries have no TTL. Review copies, correspondence and any ID records require manual follow-up.
+- For each approved deletion, identify affected providers, copies and exports. Submit a scoped request to each provider. Record the ticket, completion evidence, outstanding exceptions and follow-up date. Escalate unresolved requests to Rakesh.
+- Inventory backup locations, custodians and provider expiry settings. Confirm an authorised expiry schedule. Restrict access to residual copies until expiry, record expiry evidence and reapply deletions before restored data is returned to service.
+- Rakesh must document each legal hold, its justification, affected records, access restrictions and review date. Suspend deletion only for the covered records. On release, check overdue deletions across primary storage, vendors and backup recovery procedures.
 
 ## Staff procedures to establish
 

@@ -3,6 +3,7 @@ import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
 import { bookingError, emailAddress, phoneNumber, type Booking } from "@/lib/booking";
 import policies from "@/lib/bookingPolicies.json";
+import { publicationDates } from "@/lib/legal";
 import { verificationEmail } from "@/lib/bookingEmails";
 import { acknowledgeEnquiry, bookingStore, sendEmail } from "@/lib/bookingStore";
 
@@ -21,7 +22,7 @@ function settings() {
   if ((process.env.NODE_ENV === "production" && process.env.VERCEL !== "1") ||
     !uri || !secret || secret.length < 32 || !process.env.RESEND_API_KEY || !process.env.BOOKING_FROM_EMAIL ||
     process.env.BOOKING_APPROVED_POLICY_SHA256 !== version || !policies.marketing.trim() ||
-    !requiredPolicies.every(slug => policies.policies.some(p => p.slug === slug && p.approved === true &&
+    !requiredPolicies.every(slug => policies.policies.some(p => p.slug === slug && p.approved === true && publicationDates(p) &&
       p.sections.length && p.sections.every(section => section.items.length && section.items.every(item => item.trim()))))) return null;
   return { uri, secret };
 }

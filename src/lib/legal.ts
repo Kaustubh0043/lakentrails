@@ -2,7 +2,7 @@ import bundle from "./bookingPolicies.json";
 
 export const { policies, email, phone, marketing } = bundle;
 export type Policy = typeof policies[number];
-type Publication = { approved: boolean; effectiveDate: string | null; lastUpdated: string | null };
+type Publication = Pick<Policy, "approved" | "publicationDate" | "effectiveDate" | "lastUpdated">;
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
 });
@@ -11,9 +11,10 @@ function validDate(value: string | null): value is string {
   const date = new Date(value);
   return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value;
 }
-export function publicationDates({ approved, effectiveDate, lastUpdated }: Publication) {
-  if (approved !== true || !validDate(effectiveDate) || !validDate(lastUpdated)) return null;
+export function publicationDates({ approved, publicationDate, effectiveDate, lastUpdated }: Publication) {
+  if (approved !== true || !validDate(publicationDate) || !validDate(effectiveDate) || !validDate(lastUpdated)) return null;
   return [
+    { label: "Published", iso: publicationDate, text: dateFormat.format(new Date(publicationDate)) },
     { label: "Effective date", iso: effectiveDate, text: dateFormat.format(new Date(effectiveDate)) },
     { label: "Last updated", iso: lastUpdated, text: dateFormat.format(new Date(lastUpdated)) },
   ];

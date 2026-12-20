@@ -47,6 +47,7 @@ export default function Footer() {
               <a href={emailLink("Privacy request")}>Privacy rights request</a>
               <a href={emailLink("Stop marketing")}>Withdraw marketing consent</a>
               <SettingsButton />
+              <div id="christmas-snow-control" className="empty:hidden" />
             </div>
           </div>
         </div>

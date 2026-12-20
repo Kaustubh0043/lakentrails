@@ -1,77 +1,116 @@
+.snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 40;
+  opacity: .55;
+}
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 100020;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   overflow: hidden;
-  pointer-events: none;
+  color: #fff5df;
+  background: radial-gradient(ellipse at top, #11243b, #030814 78%);
 }
+.overlay::backdrop { background: #02061299; }
+.overlay canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .scene {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse at center, #020816eb, #030917b0 46%, #03091785);
-  animation: curtain ease-in-out both;
+  display: flex;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(68px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
 }
-.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .message {
-  position: relative;
-  padding: 32px 20px;
+  margin: auto;
+  width: min(100%, 850px);
+  padding: 24px 0;
   text-align: center;
-  background: radial-gradient(ellipse, #05101cdb, transparent 71%);
-  text-shadow: 0 2px 16px #020611, 0 0 32px #f1c16b44;
+  background: radial-gradient(ellipse, #030916fa 10%, #030916cc 47%, transparent 73%);
+  text-shadow: 0 2px 7px #020611, 0 0 18px #020611;
 }
 .message h2 {
-  margin: auto;
-  max-width: 17ch;
-  font: 500 clamp(38px, 6.3vw, 100px)/1.14 var(--font-luxury-serif), Georgia, serif;
+  margin: 0;
+  font: 500 clamp(40px, min(9vw, 11vh), 100px)/1.06 var(--font-luxury-serif), Georgia, serif;
   letter-spacing: -.025em;
-  color: #fff0ce;
+  color: #ffe6af;
   text-wrap: balance;
+  outline: none;
 }
 .message p {
-  color: #f6d69a;
-  font-size: clamp(13px, 1.25vw, 20px);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .18em;
-  margin-top: 22px;
+  margin: 18px auto 0;
+  max-width: 47ch;
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.6;
+  text-wrap: balance;
 }
-.message::before, .message::after {
+.message .subtitle {
+  color: #efd39a;
+  font-size: clamp(13px, 1.2vw, 17px);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .19em;
+}
+.subtitle::after {
   content: "";
   display: block;
-  width: 40%;
+  width: 160px;
   height: 1px;
   background: linear-gradient(to right, transparent, #ebc37c, transparent);
-  margin: 24px auto;
+  margin: 20px auto;
 }
-.dismiss {
-  pointer-events: auto;
-  position: absolute;
-  right: max(14px, env(safe-area-inset-right));
-  bottom: max(18px, env(safe-area-inset-bottom));
-  left: max(14px, env(safe-area-inset-left));
-  margin-inline: auto;
+.message .closing {
+  color: #ffe2a4;
+  font: italic 500 clamp(22px, 2vw, 30px)/1.25 var(--font-luxury-serif), Georgia, serif;
+  margin-bottom: 28px;
+}
+.controls {
   display: flex;
-  align-items: center;
-  gap: 6px;
   width: fit-content;
-  min-height: 44px;
-  padding-inline: 16px;
-  background: #030a16e6;
-  border: 1px solid #e8cf9980;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px auto 0;
+}
+.overlay button, .controls a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 8px clamp(12px, 1.4vw, 22px);
   border-radius: 30px;
+  background: #060f20ee;
+  border: 1px solid #e8cf9980;
+  color: #ffe8bc;
   font-size: 14px;
+  font-weight: 600;
+  text-shadow: none;
   cursor: pointer;
 }
-@keyframes curtain {
-  0%, 100% { opacity: 0; }
-  10%, 79% { opacity: 1; }
+.controls .share { background: #ebd19d; color: #081324; }
+.overlay button:hover, .controls a:hover { border-color: #fff3cc; }
+.overlay :is(button,a):focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.dismiss {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  top: calc(12px + env(safe-area-inset-top));
 }
-@media (prefers-reduced-motion: reduce) {
-  .scene { animation: none; }
-}
-@media (max-height: 480px) {
-  .message h2 { font-size: 34px; }
-  .message::before, .message::after { margin: 12px auto; }
+.message textarea { width: min(100%, 380px); height: 120px; background: #091425; padding: 12px; }
+@media (max-height: 530px) {
+  .scene { padding-block: 60px 12px; }
+  .message { padding: 8px 0; }
+  .message p, .subtitle::after { margin-block: 8px; }
+  .message h2 { font-size: 36px; }
 }

@@ -27,6 +27,16 @@ function safeLink(value: string) {
   }
 }
 
+function labelWideRows(table: HTMLTableElement | null) {
+  const headers = table?.tHead?.rows[0]?.cells;
+  if (!table || !headers || headers.length < 6) return;
+  for (const row of Array.from(table.tBodies[0]?.rows ?? [])) {
+    for (const cell of Array.from(row.cells)) {
+      cell.dataset.label = headers[cell.cellIndex]?.textContent ?? "";
+    }
+  }
+}
+
 const components: Components = {
   a({ href, children }) {
     if (!href) return <>{children}</>;
@@ -40,7 +50,7 @@ const components: Components = {
   table({ children }) {
     return (
       <div className={styles.tableWrap} role="region" aria-label="Comparison table" tabIndex={0}>
-        <table>{children}</table>
+        <table ref={labelWideRows}>{children}</table>
       </div>
     );
   },
