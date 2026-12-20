@@ -78,14 +78,16 @@ export async function POST(request: NextRequest) {
       const session = randomBytes(32).toString("hex");
       const challenge = await store.issue(session, email);
       if (!challenge) return fail("Wait 60 seconds before requesting another code.", 429);
-      if (token) await store.reset(token);
-      const sent = await sendEmail(email, "Lake N Trails · Verify your email",
-        verificationEmail(challenge.code),
-        "verify/" + challenge.nonce);
-      if (!sent) {
-        await store.reset(session);
-        return fail("Could not confirm email dispatch. Please retry after 60 seconds.", 502);
+      let sent = false;
+      try {
+        sent = await sendEmail(email, "Lake N Trails · Verify your email",
+          verificationEmail(challenge.code),
+          "verify/" + challenge.nonce);
+      } finally {
+        if (!sent) await store.cancelIssue(session, email);
       }
+      if (!sent) return fail("Could not confirm email dispatch. Please try again.", 502);
+      if (token) await store.reset(token);
       const response = reply({ sent: true });
       response.cookies.set(cookie, session, { httpOnly: true, secure: !local, sameSite: "strict", path: "/api/booking", maxAge: 1800 });
       return response;

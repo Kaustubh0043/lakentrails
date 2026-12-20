@@ -18,7 +18,7 @@ async function connect(uri: string) {
   const client = new mongo.MongoClient(uri, { serverSelectionTimeoutMS: 5000, maxPoolSize: 5 });
   const db = client.db("lakentrails_bookings");
   const sessions = db.collection<RecordData>("enquiries");
-  const limits = db.collection<{ _id: string; expiresAt: Date; hits: number }>("limits");
+  const limits = db.collection<{ _id: string; expiresAt: Date; hits: number; owner?: string }>("limits");
   try {
     await Promise.all([
       sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
@@ -37,7 +37,16 @@ export async function bookingStore(uri: string, secret: string) {
   connection ??= connect(uri).catch(error => { connection = undefined; throw error; });
   const { sessions, limits } = await connection;
   const hash = (...parts: string[]) => createHmac("sha256", secret).update(JSON.stringify(parts)).digest("hex");
+  async function cancelIssue(token: string, email: string) {
+    const owner = hash(token);
+    // Never release a newer send's cooldown or the IP/email window counters.
+    await Promise.all([
+      sessions.deleteOne({ _id: owner, enquiry: { $exists: false } }),
+      limits.deleteOne({ _id: hash("cooldown", email), owner }),
+    ]);
+  }
   return {
+    cancelIssue,
     async allowed(kind: string, value: string, max: number) {
       const window = Math.floor(Date.now() / (15 * minute));
       const counter = await limits.findOneAndUpdate({ _id: hash(kind, value, String(window)) },
@@ -52,7 +61,7 @@ export async function bookingStore(uri: string, secret: string) {
       const now = Date.now();
       try {
         await limits.updateOne({ _id: hash("cooldown", email), expiresAt: { $lte: new Date(now) } },
-          { $set: { expiresAt: new Date(now + minute), hits: 1 } }, { upsert: true });
+          { $set: { expiresAt: new Date(now + minute), hits: 1, owner: hash(token) } }, { upsert: true });
       } catch (error) {
         if (error instanceof mongo.MongoServerError && error.code === 11000) return null;
         throw error;
@@ -61,7 +70,12 @@ export async function bookingStore(uri: string, secret: string) {
       const nonce = randomUUID();
       const challenge = { email, nonce, digest: hash(token, email, nonce, code), attempts: 0,
         expiresAt: new Date(now + 5 * minute) };
-      await sessions.replaceOne({ _id: hash(token), enquiry: { $exists: false } }, challenge, { upsert: true });
+      try {
+        await sessions.replaceOne({ _id: hash(token), enquiry: { $exists: false } }, challenge, { upsert: true });
+      } catch (error) {
+        await cancelIssue(token, email);
+        throw error;
+      }
       return { code, nonce };
     },
     async verify(token: string, email: string, code: string) {
@@ -110,19 +124,36 @@ export async function bookingStore(uri: string, secret: string) {
 }
 
 export async function sendEmail(email: string, subject: string, message: { text: string; html: string }, key: string) {
+  const kind = key.startsWith("verify/") ? "verification" : "acknowledgement";
+  const fail = (stage: string, status?: number) => {
+    console.error("booking.mail.failed", { kind, stage, status });
+    return false;
+  };
+  let stage = "configuration";
   try {
-    const replyTo = emailAddress(process.env.BOOKING_REPLY_TO_EMAIL || policies.email);
-    if (!replyTo) return false;
-    const logo = await readFile(process.cwd() + "/public/images/resort-mark.png", "base64");
+    const apiKey = process.env.RESEND_API_KEY?.trim();
+    const from = process.env.BOOKING_FROM_EMAIL?.trim();
+    const replyTo = emailAddress(process.env.BOOKING_REPLY_TO_EMAIL?.trim() || policies.email);
+    if (!apiKey || /\s/.test(apiKey)) return fail("api-key");
+    if (!from || /[\r\n]/.test(from) || !emailAddress(from.match(/^[^<>]*<([^<>]+)>$/)?.[1] ?? from)) return fail("sender");
+    if (!replyTo) return fail("reply-to");
+    const logo = await readFile(process.cwd() + "/public/images/resort-mark.png", "base64").catch(() => {
+      console.warn("booking.mail.logo-unavailable", { kind });
+      return null;
+    });
+    stage = "network";
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST", signal: AbortSignal.timeout(8000),
-      headers: { Authorization: "Bearer " + process.env.RESEND_API_KEY, "Content-Type": "application/json", "Idempotency-Key": key },
-      body: JSON.stringify({ from: process.env.BOOKING_FROM_EMAIL, reply_to: replyTo, to: [email], subject, ...message,
-        attachments: [{ filename: "lake-n-trails.png", content: logo, content_id: "resort-mark" }] }),
+      headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json", "Idempotency-Key": key },
+      body: JSON.stringify({ from, reply_to: replyTo, to: [email], subject, text: message.text,
+        html: logo ? message.html : message.html.replace(/<img src="cid:resort-mark"[^>]*>/, "Lake N Trails"),
+        attachments: logo ? [{ filename: "lake-n-trails.png", content: logo, content_id: "resort-mark" }] : undefined }),
     });
-    return response.ok && !!(await response.json()).id;
-  } catch {
-    return false;
+    if (!response.ok) return fail("provider", response.status);
+    stage = "response";
+    return !!(await response.json()).id || fail(stage);
+  } catch (error) {
+    return fail(error instanceof Error && error.name === "TimeoutError" ? "timeout" : stage);
   }
 }
 
