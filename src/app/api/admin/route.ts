@@ -4,7 +4,7 @@ import { permits } from "@/lib/management/permissions";
 import { audit, Invalid, type Data } from "@/lib/management/base";
 import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
-import { currentAdmin, login, logout } from "@/lib/adminAuth";
+import { currentAdmin, login, logout, reportAdminFailure } from "@/lib/adminAuth";
 import { pageSize, statuses, type Result, type Status } from "@/lib/adminTypes";
 import { bookingDatabase } from "@/lib/bookingStore";
 import { handle } from "@/lib/management/handlers";
@@ -88,6 +88,7 @@ export async function POST(request: NextRequest) {
     return reply({ inventoryReady: !!await db.collection<{_id:string}>("resortSettings").findOne({_id:"inventory",approvedBy:{$type:"string"},rules:{$type:"object"}}), stats, count: result.matches[0]?.n ?? 0, rows: result.rows });
   } catch (error) {
     if (error instanceof Invalid) return fail(error.message,error.status);
+    reportAdminFailure(data.action === "login" ? "login" : "request", error);
     return fail("Management service unavailable. Please retry.", 503);
   }
 }

@@ -1,4 +1,4 @@
-import { privateSetting } from "./bookingEnvironment";
+import { deployment, privateSetting } from "./bookingEnvironment";
 import "server-only";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { audit, collection } from "./management/base";
@@ -25,6 +25,38 @@ export function accounts(): string[] {
 
 export function bootstrapOwner(email: string) {
   return !!email && (privateSetting("ADMIN_OWNER_EMAILS") ?? "").split(",").map(emailAddress).includes(email);
+}
+
+// Only fixed diagnostic labels may reach hosted logs. Driver errors and JSON
+// parser messages can contain credentials or fragments of account records.
+export function reportAdminFailure(stage: string, error: unknown) {
+  const code = (error as { code?: unknown } | null)?.code;
+  const reason = error instanceof SyntaxError ? "invalid-json"
+    : code === 18 || code === 8000 ? "atlas-auth"
+    : code === 13 ? "atlas-permissions"
+    : code === 11000 ? "duplicate-key"
+    : code === 85 || code === 86 ? "index-conflict"
+    : error instanceof Error && error.name === "MongoServerSelectionError" ? "atlas-selection"
+    : error instanceof Error && error.message === "Unverified test privileges" ? "unexpected-roles"
+    : error instanceof Error && error.message === "Booking storage unavailable" ? "storage-config"
+    : "unexpected";
+  console.error("[admin]", stage, reason);
+}
+
+let checked = false;
+export async function checkPreviewAdmin() {
+  if (deployment() !== "preview" || checked) return;
+  checked = true;
+  try {
+    // bookingDatabase checks connectionStatus and exact readWrite scope first.
+    await bookingDatabase();
+    console.info("[admin] preview-storage exact-role-ok");
+    const ids = accounts();
+    console.info("[admin] preview-accounts", !ids.length ? "missing-or-invalid" :
+      ids.some(bootstrapOwner) ? "owner-configured" : "owner-unmatched");
+  } catch (error) {
+    reportAdminFailure("preview-check", error);
+  }
 }
 
 export async function identity(email: string) {

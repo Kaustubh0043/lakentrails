@@ -5,6 +5,7 @@ import {
   privateSetting,
   permittedRoles,
   deliveryAllowed,
+  reviewsAvailable,
 } from "../../src/lib/bookingEnvironment.ts";
 const name = "lakentrails_bookings_preview";
 const preview = {
@@ -15,6 +16,14 @@ const preview = {
   TEST_BOOKING_MONGODB_URI:
     "mongodb+srv://fixture:example@cluster.mongodb.net/" + name,
 };
+test("a shared reviews URI never enables reviews outside hosted production", () => {
+  const shared = { MONGODB_URI: "fixture", ADMIN_REVIEW_MODERATION: "true" };
+  assert.equal(reviewsAvailable(shared), false);
+  assert.equal(reviewsAvailable({ ...preview, ...shared }), false);
+  const prod = { ...preview, VERCEL_ENV: "production" };
+  assert.equal(reviewsAvailable(prod), false);
+  assert.equal(reviewsAvailable({ ...prod, ...shared }), true);
+});
 test("environment scope and database permissions fail closed", () => {
   assert.equal(databaseTarget(preview)?.name, name);
   const production = {

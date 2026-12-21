@@ -2,8 +2,15 @@ import { requestJson } from "@/lib/requestJson";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import Review from "@/models/Review";
+import { reviewsAvailable } from "@/lib/bookingEnvironment";
+
+const unavailable = () => NextResponse.json(
+  { error: "Reviews are temporarily unavailable." },
+  { status: 503, headers: { "Cache-Control": "no-store" } }
+);
 
 export async function GET() {
+  if (!reviewsAvailable()) return unavailable();
   try {
     await connectToDatabase();
     // Fetch only reviews that have been approved by the admin, newest first
@@ -24,6 +31,7 @@ export async function GET() {
 const attempts = new Map<string, { count: number; until: number }>();
 
 export async function POST(req: Request) {
+  if (!reviewsAvailable()) return unavailable();
   const now = Date.now();
   const ip = process.env.VERCEL === "1" ? req.headers.get("x-vercel-forwarded-for") || "unknown" : "local";
   for (const [key, entry] of attempts) if (entry.until <= now) attempts.delete(key);
@@ -43,7 +51,7 @@ export async function POST(req: Request) {
     await connectToDatabase();
     await Review.create({ name: name.trim(), role: (typeof role === "string" && role.trim()) || "Resort Guest",
       text: text.trim(), rating, isApproved: false });
-    return NextResponse.json({ message: "Review submitted for approval" }, { status: 201 });
+    return NextResponse.json({ submitted: true, message: "Review submitted for approval" }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Failed to submit review" }, { status: 500 });
   }

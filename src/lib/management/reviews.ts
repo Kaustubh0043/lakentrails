@@ -1,9 +1,10 @@
 import { Types } from "mongoose";
+import { reviewsAvailable } from "../bookingEnvironment";
 import { connectToDatabase } from "../db";
 import Review from "@/models/Review";
 import { ensure,field,type Context } from "./base";
 export function moderationEnabled(){
-  return process.env.ADMIN_REVIEW_MODERATION==="true" && !!process.env.MONGODB_URI;
+  return process.env.ADMIN_REVIEW_MODERATION==="true" && reviewsAvailable();
 }
 export async function reviews({data,user}:Context){
   if(!moderationEnabled()){

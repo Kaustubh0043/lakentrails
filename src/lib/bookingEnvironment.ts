@@ -11,6 +11,10 @@ export function deployment(env: Env = process.env) {
   return "development";
 }
 
+export function reviewsAvailable(env: Env = process.env) {
+  return deployment(env) === "production" && !!env.MONGODB_URI?.trim();
+}
+
 type SecretName =
   | "BOOKING_MONGODB_URI"
   | "BOOKING_OTP_SECRET"

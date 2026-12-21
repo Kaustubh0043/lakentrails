@@ -15,6 +15,7 @@ interface Review {
 
 export default function Testimonials() {
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [available, setAvailable] = useState<boolean | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [newReview, setNewReview] = useState({
     name: "",
@@ -32,7 +33,7 @@ export default function Testimonials() {
   useEffect(() => {
     const fetchReviews = async () => {
       try {
-        const response = await fetch("/api/reviews");
+        const response = await fetch("/api/reviews", { cache: "no-store", redirect: "error" });
         if (response.ok) {
           const data = await response.json();
           const mappedReviews = data.filter((r: Review) => Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 5).map((r: Review, idx: number) => ({
@@ -41,11 +42,13 @@ export default function Testimonials() {
             floatDuration: 4.5 + Math.random() * 2,
           }));
           setReviews(mappedReviews);
+          setAvailable(true);
         } else {
+          setAvailable(false);
           setReviews([]);
         }
-      } catch (err) {
-        console.error("Failed to load reviews:", err);
+      } catch {
+        setAvailable(false);
         setReviews([]);
       }
     };
@@ -66,6 +69,7 @@ export default function Testimonials() {
     try {
       const response = await fetch("/api/reviews", {
         method: "POST",
+        redirect: "error",
         headers: {
           "Content-Type": "application/json",
         },
@@ -77,7 +81,8 @@ export default function Testimonials() {
         }),
       });
 
-      if (response.ok) {
+      const result = await response.json().catch(() => null);
+      if (response.status === 201 && result?.submitted === true) {
         setSubmitSuccess(true);
         setNewReview({ name: "", role: "", text: "", rating: 0 });
         setTimeout(() => {
@@ -85,11 +90,9 @@ export default function Testimonials() {
           setSubmitSuccess(false);
         }, 3500);
       } else {
-        const errData = await response.json();
-        setSubmitError(errData.error || "Failed to submit review. Please try again.");
+        setSubmitError(result?.error || "We couldn't confirm your review submission.");
       }
-    } catch (err) {
-      console.error("Submit review error:", err);
+    } catch {
       setSubmitError("Network error. Please check your internet connection.");
     } finally {
       setIsSubmitting(false);
@@ -123,13 +126,15 @@ export default function Testimonials() {
 
         {/* Action Button: Write a Review */}
         <div className="flex justify-center mb-16">
-          <button
+          {available ? <button
             onClick={() => setIsFormOpen(true)}
             className="px-8 py-3.5 rounded-full border border-sunset/40 text-sunset hover:bg-sunset hover:text-white text-xs font-sans uppercase tracking-[0.2em] font-medium transition-all duration-300 flex items-center gap-2 cursor-pointer shadow-lg shadow-sunset/10"
           >
             <Plus className="w-4 h-4" />
             Share Your Experience
-          </button>
+          </button> : <p role="status" className="text-sand/80">
+            {available === null ? "Loading reviews…" : "Reviews are temporarily unavailable."}
+          </p>}
         </div>
 
         {/* Review Submission Form Drawer Overlay */}
