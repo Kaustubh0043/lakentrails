@@ -106,7 +106,7 @@ function jsonError(
 }
 
 export async function POST(request: Request) {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.VERCEL_ENV==="preview" ? process.env.TEST_GEMINI_API_KEY : process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return jsonError(503, "not_configured");
   }

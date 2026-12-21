@@ -9,6 +9,9 @@ import "./globals.css";
 import CelebrationOverlay from "@/components/celebrations/CelebrationOverlay";
 import CookieSettings from "@/components/layout/CookieSettings";
 import Footer from "@/components/sections/Footer";
+import SiteShell from "./SiteShell";
+import { OffersProvider } from "@/components/layout/Offers";
+import { approved } from "@/lib/management/analytics";
 
 const luxurySerif = Playfair_Display({
   variable: "--font-luxury-serif",
@@ -138,11 +141,13 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased bg-[#030a16] text-[#fcfbf7] selection:bg-sunset selection:text-white">
-        <CookieSettings>
-          {children}
-          <Footer />
-          <CelebrationOverlay />
-        </CookieSettings>
+        <SiteShell admin={children}>
+          <CookieSettings metrics={approved()}>
+            <OffersProvider>{children}</OffersProvider>
+            <Footer />
+            <CelebrationOverlay />
+          </CookieSettings>
+        </SiteShell>
       </body>
     </html>
   );

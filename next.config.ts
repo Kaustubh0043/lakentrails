@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.1.3", "localhost:3000"],
   async headers() {
     return [
+      ...["/admin/:path*", "/api/admin/:path*"].map(source => ({
+        source,
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      })),
       {
         source: "/images/:path*",
         headers: [

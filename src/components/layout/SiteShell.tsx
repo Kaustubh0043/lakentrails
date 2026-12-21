@@ -14,6 +14,7 @@ import {
 } from "@/components/layout/SiteActions";
 import { getCelebrationById, type CelebrationId } from "@/lib/celebrations";
 import { registerLenis } from "@/lib/lenis";
+import { managedEvent,useOffers } from "./Offers";
 
 /**
  * Shared public-site chrome: announcement bar, navbar, footer, booking modal,
@@ -24,8 +25,9 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [activeEventId, setActiveEventId] = useState<CelebrationId | null>(null);
 
+  const offers=useOffers();
   const activeEvent = activeEventId
-    ? (getCelebrationById(activeEventId) ?? null)
+    ? (managedEvent(getCelebrationById(activeEventId),offers) ?? null)
     : null;
 
   const openBooking = useCallback(

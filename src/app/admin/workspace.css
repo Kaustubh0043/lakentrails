@@ -1,0 +1,91 @@
+.resort-admin {
+  & .workspace, & .module, & fieldset { min-width:0 }
+  & .module { overflow-wrap:anywhere; padding-bottom:30px }
+  & .module header { margin-bottom:26px }
+  & .module > header h1 { font-size:clamp(31px,3vw,43px) }
+  & .module input, & .module select, & .module textarea { max-width:100%; min-height:44px }
+  & .module textarea { width:100%; resize:vertical }
+  & .module p { margin:10px 0; color:#b8c7db }
+  & .box, & .panels section, & .stats > div, & .table {
+    padding:clamp(16px,2vw,26px); background:linear-gradient(145deg,#0f2036,#0a1729);
+    border:1px solid #2a4058; border-radius:17px; margin-block:14px;
+  }
+  & .box section { border-top:1px solid var(--edge); margin-top:20px; padding-top:20px }
+  & .box h2 { margin-bottom:16px }
+  & .box summary { color:#f2deba; font-size:17px; font-weight:600; padding:4px 0 }
+  & details[open] > summary { margin-bottom:16px }
+  & .module .stats { grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); margin:20px 0 }
+  & .stats > div { margin:0; color:var(--soft) }
+  & .stats > div strong { font-size:clamp(23px,2vw,34px) }
+  & .notice { padding:14px 18px; background:#c59c5312; color:#f4d69e; border:1px solid #ecc87d45; border-radius:12px; margin-bottom:24px }
+  & .module .notice { color:#f4d69e }
+  & .tools { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-block:15px }
+  & .tools form { margin:0 }
+  & .tools label { margin:0 }
+  & .tools button, & .box button { color:var(--gold); font-weight:600 }
+  & .module .gold { color:#06101f; max-width:360px }
+  & .module [aria-pressed=true] { border-color:#d3b57b; background:#ecc87d20; color:#fff3d9 }
+  & .fields, & .panels { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr)); gap:12px 18px; align-items:end; margin:18px 0 }
+  & .panels { align-items:stretch }
+  & .panels section { min-width:0; margin:0 }
+  & .fields label { margin:0; font-size:14px; text-transform:capitalize }
+  & .check { display:flex; align-items:center; gap:10px }
+  & input[type=checkbox] { width:20px; height:20px; min-height:20px; accent-color:var(--gold) }
+  & .table { display:block; max-width:100%; padding:0; max-height:68dvh; overflow:auto }
+  & table { min-width:100%; text-align:left; white-space:nowrap }
+  & td, & th { padding:14px 18px; border-bottom:1px solid var(--edge) }
+  & th { background:#14263b; color:var(--gold); position:sticky; top:0 }
+  & .bars { padding-top:20px; max-height:380px; overflow:auto }
+  & .bars > div { display:grid; grid-template-columns:38% 1fr auto; gap:10px; align-items:center; min-height:32px; font-size:14px }
+  & meter { width:100%; accent-color:var(--gold) }
+  & meter::-webkit-meter-optimum-value { background:var(--gold) }
+  & .month { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; text-align:center; color:var(--soft); margin:24px 0 }
+  & .month button { align-items:flex-start; flex-direction:column; gap:4px; padding:10px; font-size:13px; min-height:84px }
+  & .month b { font-size:17px; color:white }
+  & .month small { letter-spacing:0; text-transform:none }
+  & .skeleton { height:380px; background:repeating-linear-gradient(0deg,#142339 0 55px,transparent 55px 69px); opacity:.65; border-radius:12px }
+  & nav { margin:20px 0; overflow-y:auto; gap:4px; scrollbar-width:thin; scrollbar-color:#374b65 transparent }
+  & nav button { padding:8px 12px; min-height:40px; text-align:left }
+  & nav button span:only-of-type:last-child { margin-left:0;font-size:14px }
+  & aside { padding:22px 14px 8px }
+  & .collapse { visibility:visible; margin:18px 0 0; min-height:36px; padding:6px }
+  & .compact nav button:focus-visible { outline:2px solid var(--gold) }
+  & button:focus-visible, & summary:focus-visible { outline:2px solid #ecd19b; outline-offset:-2px }
+}
+@media(min-width:1101px){
+  .resort-admin {
+    & .compact { grid-template-columns:82px minmax(0,1fr) }
+    & .compact aside .brand div, & .compact nav button span:last-child {display:none}
+    & .compact aside button:not(.collapse) { font-size:0; justify-content:center;gap:0; padding:8px 0 }
+    & .compact aside nav button { min-height:42px }
+    & .compact aside .brand { justify-content:center }
+  }
+}
+@media(max-width:1100px) {
+  .resort-admin {
+    & aside { grid-template-columns:minmax(0,1fr) auto auto; gap:10px; padding:14px; border-bottom:1px solid var(--edge) }
+    & .collapse { grid-column:2; grid-row:1; margin:0; min-height:44px; padding:10px }
+    & .logout { grid-column:3; margin:0 }
+    & nav { margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr)); overflow:visible }
+    & .compact nav { display:none }
+    & nav button span:only-of-type:last-child { display:inline; font-size:13px }
+  }
+}
+@media(max-width:760px){
+  .resort-admin {
+    & .month { gap:3px; font-size:12px }
+    & .month button { font-size:11px; text-align:center; padding:4px 1px; align-items:center; min-height:70px }
+    & .month small { display:none }
+    & .tools > *, & .tools label { max-width:100%; min-width:0 }
+    & .module .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
+    & .module .stats > div { font-size:13px; padding:12px }
+    & .module .stats strong { font-size:21px }
+    & .module input[type=date] { width:142px }
+    & .box .fields input[type=date] { width:100% }
+    & aside { gap:6px }
+    & .logout { font-size:0; gap:0; padding:10px }
+    & .brand img { width:38px }
+    & .module .tools > label { flex:1 1 145px }
+    & .workspace header { flex-wrap:wrap }
+  }
+}

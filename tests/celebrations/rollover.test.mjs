@@ -26,7 +26,7 @@ for (const mobile of [false, true]) {
       return url.origin === origin && !url.pathname.startsWith("/api/") ? route.continue() : route.abort();
     });
     await page.addInitScript(() => {
-      localStorage.setItem("lnt-privacy-v1", JSON.stringify({ version: 1, analytics: false, maps: false }));
+      localStorage.setItem("lnt-privacy-v2", JSON.stringify({ version: 2, analytics: false, maps: false }));
       Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
       Object.defineProperty(navigator, "clipboard", { value: {
         writeText: async text => { window.copied = text; },

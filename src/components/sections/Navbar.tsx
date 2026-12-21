@@ -1,4 +1,5 @@
 "use client";
+import { useOffers } from "@/components/layout/Offers";
 import Image from "next/image";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -218,15 +219,16 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
     return () => cancelAnimationFrame(frame);
   }, [isNotificationsOpen]);
 
+  const offers=useOffers();
   const newFestiveAnnouncements = useMemo<Announcement[]>(() => {
-    return getFestiveAnnouncements(nowMs).map((announcement) => ({
+    return getFestiveAnnouncements(nowMs).filter(a=>!offers.some(o=>o.id===a.id&&!o.available)).map((announcement) => ({
       id: announcement.id,
       kind: "festive",
       eventId: announcement.id,
       desktop: announcement.desktop,
       mobile: announcement.mobile,
     }));
-  }, [nowMs]);
+  }, [nowMs,offers]);
 
   const bannerAnnouncements = useMemo(
     () => [...newFestiveAnnouncements, ...LEGACY_ANNOUNCEMENTS],
@@ -251,7 +253,7 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
   }, [isBannerPaused, prefersReducedMotion, bannerAnnouncements.length]);
 
   const notifications = useMemo<NotificationItem[]>(() => {
-    const festive: NotificationItem[] = getFestiveNotifications(nowMs).map(
+    const festive: NotificationItem[] = getFestiveNotifications(nowMs).filter(a=>!offers.some(o=>o.id===a.id&&!o.available)).map(
       (notification) => ({
         id: notification.id,
         kind: "festive",
@@ -263,7 +265,7 @@ export default function Navbar({ onOpenBooking, onOpenEvent }: NavbarProps) {
       })
     );
     return [...festive, ...LEGACY_NOTIFICATIONS];
-  }, [nowMs]);
+  }, [nowMs,offers]);
 
   const safeBannerIdx =
     bannerAnnouncements.length > 0

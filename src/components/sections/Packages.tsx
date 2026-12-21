@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { PublishedOffers,useOffers } from "@/components/layout/Offers";
 import { motion } from "framer-motion";
 import { 
   Camera,
@@ -27,6 +28,7 @@ export default function Packages({
   onOpenBooking,
   variant = "full",
 }: PackagesProps) {
+  const offers=useOffers();
   const inclusionsAll = [
     { icon: WavesLadder, label: "Swimming Pool" },
     { icon: Mountain, label: "Nature Trails" },
@@ -76,6 +78,7 @@ export default function Packages({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 max-w-6xl mx-auto mb-20">
           
           {/* Day Outing Package - Code Pink */}
+          {!offers.some(o=>o.id==="day-outing"&&o.version!==0)&&
           <motion.div 
             className="rounded-2xl overflow-hidden glass-panel border border-pink-500/10 hover:border-pink-500/30 transition-all duration-500 relative group flex flex-col justify-between h-full bg-gradient-to-b from-pink-500/[0.02] to-transparent"
             initial={{ opacity: 0, y: 45 }}
@@ -172,9 +175,10 @@ export default function Packages({
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
-          </motion.div>
+          </motion.div>}
 
           {/* Ultimate Stay Package - Code Blue */}
+          {!offers.some(o=>o.id==="stay-package"&&o.version!==0)&&
           <motion.div 
             className="rounded-2xl overflow-hidden glass-panel border border-blue-500/10 hover:border-blue-500/30 transition-all duration-500 relative group flex flex-col justify-between h-full bg-gradient-to-b from-blue-500/[0.02] to-transparent"
             initial={{ opacity: 0, y: 45 }}
@@ -271,13 +275,14 @@ export default function Packages({
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
-          </motion.div>
+          </motion.div>}
 
         </div>
 
         {variant === "full" && (
           <>
         {/* Common Inclusions Footer Banner */}
+        <PublishedOffers kind="package"/>
         <motion.div 
           className="max-w-5xl mx-auto rounded-2xl glass-panel border border-sand/10 p-8 text-center relative bg-[#030f26]/20 mb-12"
           initial={{ opacity: 0, scale: 0.98 }}

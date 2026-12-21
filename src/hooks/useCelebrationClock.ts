@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { managedEvent,useOffers } from "@/components/layout/Offers";
 import {
   CELEBRATIONS,
   getCelebrationStatus,
@@ -34,7 +35,8 @@ export function useCelebrationClock(refreshMs = 30_000) {
     };
   }, [refreshMs]);
 
-  const events: CelebrationClockEntry[] = CELEBRATIONS.map((event) => ({
+  const offers=useOffers();
+  const events: CelebrationClockEntry[] = CELEBRATIONS.flatMap(e=>managedEvent(e,offers)??[]).map((event) => ({
     event,
     status:
       nowMs === null

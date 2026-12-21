@@ -4,6 +4,7 @@ import { BadgeCheck, ExternalLink, Info, Mail, MessageCircle, Phone, ShieldCheck
 import { useEffect, useRef, useState } from "react";
 import { notice, quote, type Booking } from "@/lib/booking";
 import { usePolicyNotice } from "./PolicyNotice";
+import { measure } from "@/lib/management/metrics";
 
 type Result = { reference: string; status: string };
 type Props = {
@@ -97,14 +98,18 @@ export default function Enquiry({ booking, onSaved, busy, setBusy }: Props) {
         action === "submit" ? { booking, consent, version, channel, adult, marketing } : action === "verify" ? { code } : { adult, version });
       setCode("");
       if (action === "send") {
+        measure("requested");
         setSent(true);
         setWait(60);
         setDeadline(Date.now() + 60000);
         requestAnimationFrame(() => input.current?.focus());
       } else if (action === "verify") {
         setVerified(true);
+        measure("verified");
       } else {
         onSaved(result);
+        measure("booking");
+        if (channel === "whatsapp" && result.status === "queued") measure("whatsapp");
         if (channel === "whatsapp" && result.status === "queued") window.location.assign(whatsappLink(booking, result.reference));
       }
     } catch (error) {

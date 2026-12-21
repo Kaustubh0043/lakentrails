@@ -1,3 +1,4 @@
+import {databaseTarget, privateSetting, permittedRoles, deliveryAllowed} from "./bookingEnvironment";
 import { readFile } from "node:fs/promises";
 import { mongo } from "mongoose";
 import { createHmac, randomInt, randomUUID } from "node:crypto";
@@ -14,18 +15,22 @@ type RecordData = {
   fingerprint?: string;
 };
 
-async function connect(uri: string) {
+async function connect({uri,name,local,scope}:NonNullable<ReturnType<typeof databaseTarget>>) {
   const client = new mongo.MongoClient(uri, { serverSelectionTimeoutMS: 5000, maxPoolSize: 5 });
-  const db = client.db("lakentrails_bookings");
+  const db = client.db(name);
   const sessions = db.collection<RecordData>("enquiries");
   const limits = db.collection<{ _id: string; expiresAt: Date; hits: number; owner?: string }>("limits");
   try {
+    if(scope!=="production"&&!local){
+      const status=await db.command({connectionStatus:1});
+      if(!permittedRoles(name,status.authInfo?.authenticatedUserRoles))throw new Error("Unverified test privileges");
+    }
     await Promise.all([
       sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
       sessions.createIndex({ fingerprint: 1 }, { unique: true, sparse: true }),
       limits.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     ]);
-    return { sessions, limits };
+    return { db, sessions, limits };
   } catch (error) {
     await client.close();
     throw error;
@@ -33,9 +38,18 @@ async function connect(uri: string) {
 }
 
 let connection: ReturnType<typeof connect> | undefined;
+let bound:{name:string;uri:string}|undefined;
+export async function bookingDatabase(uri?:string) {
+  const target=databaseTarget();
+  if(!target||(uri!==undefined&&uri!==target.uri)||
+    (bound&&(target.uri!==bound.uri||target.name!==bound.name)))throw new Error("Booking storage unavailable");
+  bound=target;
+  connection ??= connect(target).catch(error => { connection = undefined; bound=undefined; throw error; });
+  return connection;
+}
+
 export async function bookingStore(uri: string, secret: string) {
-  connection ??= connect(uri).catch(error => { connection = undefined; throw error; });
-  const { sessions, limits } = await connection;
+  const { sessions, limits } = await bookingDatabase(uri);
   const hash = (...parts: string[]) => createHmac("sha256", secret).update(JSON.stringify(parts)).digest("hex");
   async function cancelIssue(token: string, email: string) {
     const owner = hash(token);
@@ -123,17 +137,18 @@ export async function bookingStore(uri: string, secret: string) {
   };
 }
 
-export async function sendEmail(email: string, subject: string, message: { text: string; html: string }, key: string) {
-  const kind = key.startsWith("verify/") ? "verification" : "acknowledgement";
+export async function sendEmail(email: string, subject: string, message: { text: string; html: string }, key: string, accepted?: (id:string)=>void) {
+  if(!deliveryAllowed(email))return false;
+  const kind = key.startsWith("verify/") ? "verification" : key.startsWith("owner/") ? "owner" : "acknowledgement";
   const fail = (stage: string, status?: number) => {
     console.error("booking.mail.failed", { kind, stage, status });
     return false;
   };
   let stage = "configuration";
   try {
-    const apiKey = process.env.RESEND_API_KEY?.trim();
-    const from = process.env.BOOKING_FROM_EMAIL?.trim();
-    const replyTo = emailAddress(process.env.BOOKING_REPLY_TO_EMAIL?.trim() || policies.email);
+    const apiKey = privateSetting("RESEND_API_KEY")?.trim();
+    const from = privateSetting("BOOKING_FROM_EMAIL")?.trim();
+    const replyTo = emailAddress(privateSetting("BOOKING_REPLY_TO_EMAIL")?.trim() || policies.email);
     if (!apiKey || /\s/.test(apiKey)) return fail("api-key");
     if (!from || /[\r\n]/.test(from) || !emailAddress(from.match(/^[^<>]*<([^<>]+)>$/)?.[1] ?? from)) return fail("sender");
     if (!replyTo) return fail("reply-to");
@@ -151,7 +166,10 @@ export async function sendEmail(email: string, subject: string, message: { text:
     });
     if (!response.ok) return fail("provider", response.status);
     stage = "response";
-    return !!(await response.json()).id || fail(stage);
+    const id=(await response.json()).id;
+    if(typeof id!=="string"||!id)return fail(stage);
+    accepted?.(id);
+    return true;
   } catch (error) {
     return fail(error instanceof Error && error.name === "TimeoutError" ? "timeout" : stage);
   }

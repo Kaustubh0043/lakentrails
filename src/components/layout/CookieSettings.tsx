@@ -3,8 +3,9 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { Cookie } from "lucide-react";
 import { Analytics } from "@vercel/analytics/react";
+import VisitMetrics from "./VisitMetrics";
 
-const key = "lnt-privacy-v1";
+import {consentKey as key,consentCookie,eligibleBrowser} from "@/lib/management/metrics";
 const essential = { analytics: false, maps: false };
 type Choice = typeof essential;
 const Settings = createContext({ maps: false, customize: () => {} });
@@ -14,23 +15,32 @@ function focusFirstOption(input: HTMLInputElement | null) {
   input?.focus({ preventScroll: true });
 }
 
-function read(): Choice | null {
+function consentMarker(allow:boolean){
+  try{
+    document.cookie=consentCookie+"="+(allow?"v2":"")+"; Path=/; Secure; SameSite=Strict; Max-Age="+(allow?86400:0);
+  }catch{ /* Block collection when storage is unavailable. */ }
+}
+function read(firstParty=false): Choice | null {
   try {
     const stored = JSON.parse(localStorage.getItem(key) || "null");
-    if (stored?.version === 1 && typeof stored.maps === "boolean" && typeof stored.analytics === "boolean")
+    if (stored?.version === 2 && (!firstParty || stored.firstParty===true) && typeof stored.maps === "boolean" && typeof stored.analytics === "boolean")
       return { analytics: stored.analytics, maps: stored.maps };
   } catch { /* A private browser may block storage. */ }
   return null;
 }
 
-export default function CookieSettings({ children }: { children: React.ReactNode }) {
+export default function CookieSettings({ children, metrics }: { children: React.ReactNode; metrics?: boolean }) {
   const [choice, setChoice] = useState<Choice | null | undefined>();
   const [draft, setDraft] = useState<Choice | null>(null);
   const [unavailable, setUnavailable] = useState(false);
 
+  const [eligible,setEligible]=useState(false);
   useEffect(() => {
     function sync() {
-      setChoice(read());
+      const saved=read(metrics);
+      setEligible(eligibleBrowser());
+      consentMarker(saved?.analytics===true && !!metrics);
+      setChoice(saved);
       setDraft(null);
     }
     sync();
@@ -43,14 +53,17 @@ export default function CookieSettings({ children }: { children: React.ReactNode
       window.removeEventListener("storage", syncPreferences);
       window.removeEventListener("pageshow", sync);
     };
-  }, []);
+  }, [metrics]);
 
   function save(next: Choice) {
+    if (!next.analytics) try { sessionStorage.removeItem("lnt-visit"); } catch {}
     try {
-      localStorage.setItem(key, JSON.stringify({ ...next, version: 1, savedAt: new Date().toISOString() }));
+      localStorage.setItem(key, JSON.stringify({ ...next, firstParty:!!metrics, version: 2, savedAt: new Date().toISOString() }));
+      consentMarker(next.analytics && !!metrics);
       setChoice(next);
       setUnavailable(false);
     } catch {
+      consentMarker(false);
       setChoice(essential);
       setUnavailable(true);
     }
@@ -62,7 +75,8 @@ export default function CookieSettings({ children }: { children: React.ReactNode
   return (
     <Settings.Provider value={{ maps: !!choice?.maps, customize }}>
       {children}
-      {choice?.analytics && <Analytics beforeSend={event => read()?.analytics ? event : null} />}
+      {eligible && choice?.analytics && <Analytics beforeSend={event => read(metrics)?.analytics && eligibleBrowser() && !new URL(event.url,location.origin).pathname.startsWith("/admin") ? {...event,url:event.url.split(/[?#]/)[0]} : null} />}
+      {eligible && choice?.analytics && metrics && <VisitMetrics />}
       {(choice === null || draft || unavailable) && (
         <aside aria-label="Cookie preferences" data-lenis-prevent
           style={process.env.NODE_ENV === "development" ? { bottom: "max(68px, env(safe-area-inset-bottom))" } : undefined}
@@ -70,7 +84,7 @@ export default function CookieSettings({ children }: { children: React.ReactNode
           <h2 className="flex items-center gap-3 font-serif text-2xl sm:text-3xl font-semibold text-[#E8CF99]"><Cookie size={23} strokeWidth={1.6} aria-hidden="true" />Your privacy matters</h2>
           {unavailable && <p>We could not save your choices. Optional services are off. <button className="underline" onClick={() => setUnavailable(false)}>Dismiss</button></p>}
           {!unavailable || draft ? <>
-            <p className="text-slate-200">We use essential storage for bookings and security. With your permission, we can also measure site visits and show interactive maps. Change your choices anytime in Cookie Settings. <a className="text-[#E8CF99] underline underline-offset-4" href="/legal/cookies" target="_blank" rel="noopener">Cookie Policy</a></p>
+            <p className="text-slate-200">We use essential storage for bookings and security. With your permission, we can also measure site visits{metrics?" and anonymous activity such as verification and enquiry counts":""} and show interactive maps. Change your choices anytime in Cookie Settings. <a className="text-[#E8CF99] underline underline-offset-4" href="/legal/cookies" target="_blank" rel="noopener">Cookie Policy</a></p>
             {draft && (["analytics","maps"] as const).map(name =>
               <label key={name} className="flex cursor-pointer gap-3 items-center rounded-xl bg-white/5 px-4 min-h-12">
                 <input type="checkbox" ref={name === "analytics" ? focusFirstOption : undefined} checked={draft[name]} className="size-5 accent-[#C6A66B]"

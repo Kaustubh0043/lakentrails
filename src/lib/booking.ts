@@ -3,6 +3,7 @@ export type Guests = {
   infants: number; pets: number; isLargeEvent: boolean;
 };
 export type Booking = {
+  offer?: { id:string; title:string; version:number; weekday:number[]; weekend:number[] };
   name: string; phone: string; email: string; experience: string;
   checkIn: string; checkOut: string; notes: string; guests: Guests;
 };
@@ -58,8 +59,8 @@ export function bookingError(b: Booking, today = resortToday()) {
 export const rupees = (value: number) => "₹" + value.toLocaleString("en-IN");
 export function quote(b: Booking) {
   const isStay = b.experience === "stay-package";
-  const packageName = isStay ? "Ultimate Stay Package" : "Day Outing Package";
-  const tariff = rates[isStay ? "stay-package" : "day-outing"];
+  const packageName = b.offer?.title ?? (isStay ? "Ultimate Stay Package" : "Day Outing Package");
+  const tariff = { ...rates[isStay ? "stay-package" : "day-outing"], ...b.offer };
   const units = isStay ? (Date.parse(b.checkOut) - Date.parse(b.checkIn)) / day : 1;
   const duration = isStay ? units + (units === 1 ? " night" : " nights") : "1 day visit";
   const g = b.guests;

@@ -1,4 +1,5 @@
 "use client";
+import { managedEvent,useOffers } from "@/components/layout/Offers";
 
 import { useRef, useState } from "react";
 import Image from "next/image";
@@ -30,7 +31,7 @@ export default function EventDetailPageBody({
 }: {
   eventId: CelebrationId;
 }) {
-  const event = getCelebrationById(eventId);
+  const event = managedEvent(getCelebrationById(eventId),useOffers());
   const { status } = useCelebrationStatus(event ?? null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const previewTriggerRef = useRef<HTMLButtonElement | null>(null);

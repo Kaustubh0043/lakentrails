@@ -6,16 +6,19 @@ import EventShowcase from "@/components/sections/EventShowcase";
 import PageCta from "@/components/layout/PageCta";
 import { useSiteActions } from "@/components/layout/SiteActions";
 import { useCelebrationClock } from "@/hooks/useCelebrationClock";
+import { PublishedOffers,useOffers } from "@/components/layout/Offers";
 
 export default function EventsPageBody() {
   const { openEvent } = useSiteActions();
   const { visibleEvents } = useCelebrationClock(60_000);
+  const more = useOffers().some(o=>o.kind==="event"&&o.available);
 
   return (
     <>
       <FestiveCelebrations onOpenEvent={openEvent} />
+      <PublishedOffers kind="event"/>
 
-      {visibleEvents.length === 0 && (
+      {!more&&visibleEvents.length === 0 && (
         <section className="relative w-full border-y border-sand/5 bg-[#030a16] py-16">
           <div className="mx-auto max-w-3xl px-6 text-center">
             <h2 className="font-serif text-3xl font-light text-white">

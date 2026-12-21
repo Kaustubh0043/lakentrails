@@ -1,6 +1,11 @@
+import { databaseTarget, privateSetting, deliveryAllowed } from "@/lib/bookingEnvironment";
 import { createHash, randomBytes } from "node:crypto";
 import { isIP } from "node:net";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { notifyOwners } from "@/lib/notifyOwners";
+import { priceSelection } from "@/lib/management/catalog";
+import { Invalid } from "@/lib/management/base";
+import { bookingDatabase } from "@/lib/bookingStore";
 import { bookingError, emailAddress, phoneNumber, type Booking } from "@/lib/booking";
 import policies from "@/lib/bookingPolicies.json";
 import { publicationDates } from "@/lib/legal";
@@ -17,10 +22,10 @@ const reply = (data: object, status = 200) => NextResponse.json(data, { status, 
 const fail = (error: string, status = 400) => reply({ error }, status);
 
 function settings() {
-  const uri = process.env.BOOKING_MONGODB_URI;
-  const secret = process.env.BOOKING_OTP_SECRET;
+  const uri = databaseTarget()?.uri;
+  const secret = privateSetting("BOOKING_OTP_SECRET");
   if ((process.env.NODE_ENV === "production" && process.env.VERCEL !== "1") ||
-    !uri || !secret || secret.length < 32 || !process.env.RESEND_API_KEY || !process.env.BOOKING_FROM_EMAIL ||
+    !uri || !secret || secret.length < 32 || !privateSetting("RESEND_API_KEY") || !privateSetting("BOOKING_FROM_EMAIL") ||
     process.env.BOOKING_APPROVED_POLICY_SHA256 !== version || !policies.marketing.trim() ||
     !requiredPolicies.every(slug => policies.policies.some(p => p.slug === slug && p.approved === true && publicationDates(p) &&
       p.sections.length && p.sections.every(section => section.items.length && section.items.every(item => item.trim()))))) return null;
@@ -67,6 +72,7 @@ export async function POST(request: NextRequest) {
   try {
     const email = emailAddress(body?.email);
     if (!email) return fail("Enter a valid email address.");
+    if(!deliveryAllowed(email))return fail(unavailable,503);
     const store = await bookingStore(config.uri, config.secret);
     if (!await store.allowed("ip", ip, 90)) return fail(limited, 429);
     if (body.action === "send" || body.action === "submit") {
@@ -115,10 +121,14 @@ export async function POST(request: NextRequest) {
       checkIn: b.checkIn, checkOut: b.checkOut, notes: b.notes.trim(),
       guests: { adults, childrenAbove5, childrenBelow5, infants, pets, isLargeEvent },
     };
+    const offer = await priceSelection((await bookingDatabase()).db,booking,b.offer);
+    if (offer) booking.offer=offer;
     const saved = await store.submit(token, booking, version, body.channel, body.marketing);
     if (!saved) return fail(invalid, 401);
+    if (saved.fresh) after(() => notifyOwners(saved.enquiry));
     return reply(await acknowledgeEnquiry(store, saved));
-  } catch {
+  } catch (err) {
+    if(err instanceof Invalid)return fail(err.message,err.status);
     return fail("Could not confirm your request. Retry with the same details or call +91 70584 34645.", 503);
   }
 }

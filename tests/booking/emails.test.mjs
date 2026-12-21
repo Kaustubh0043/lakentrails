@@ -1,7 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { verificationEmail, acknowledgement } from "../../src/lib/bookingEmails.ts";
+import { verificationEmail, acknowledgement, ownerEmail } from "../../src/lib/bookingEmails.ts";
 import { quote } from "../../src/lib/booking.ts";
+
+test("owner notice links to sign-in without guest contact details", () => {
+  const booking = { experience: "day-outing", checkIn: "2027-01-02",
+    name: "Sample Guest", email: "sample@example.invalid", phone: "+919000000000",
+    guests: { adults: 2, childrenAbove5: 0, childrenBelow5: 0, infants: 0, pets: 0 } };
+  const email = ownerEmail("LNT-TEST", quote(booking), booking.checkIn);
+  for (const body of [email.html, email.text]) {
+    assert.ok(body.includes("https://lakentrails.in/admin"));
+    assert.ok(body.includes("LNT-TEST") && body.includes("Day Outing Package"));
+    for (const field of [booking.name, booking.email, booking.phone]) assert.ok(!body.includes(field));
+  }
+});
 
 test("verification email has the same six digits and validity in both parts", () => {
   const email = verificationEmail("012345");

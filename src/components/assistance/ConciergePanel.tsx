@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import TrailMateMessage from "./TrailMateMessage";
+import { measure } from "@/lib/management/metrics";
 import styles from "./ConciergePanel.module.css";
 import TrailMateLogo from "./TrailMateLogo";
 import { Loader2, MessageCircle, Phone, Send, X } from "lucide-react";
@@ -135,6 +136,7 @@ export default function ConciergePanel({ onClose }: { onClose: () => void }) {
         return;
       }
 
+      measure("trailmate");
       setMessages((current) => [
         ...current,
         { role: "assistant", content: data.reply!.trim() },

@@ -31,6 +31,8 @@ import Image from "next/image";
 import { bookingError, notice, phoneNumber, quote, rates, resortToday, rupees, totalGuests } from "@/lib/booking";
 import { usePolicyNotice } from "./PolicyNotice";
 import Enquiry, { PolicyLink, requestBooking, whatsappLink } from "./Enquiry";
+import { useOffers } from "@/components/layout/Offers";
+import { selectedTariff } from "@/lib/management/offers";
 function BookingContent() {
   const policyNotice = usePolicyNotice();
   const searchParams = useSearchParams();
@@ -52,7 +54,7 @@ function BookingContent() {
     checkIn: "",
     checkOut: "",
 
-    experience: defaultExp,
+    experience: /^[a-f0-9-]{36}$/.test(rawExperience) ? rawExperience : defaultExp,
     notes: "",
   });
 
@@ -75,9 +77,11 @@ function BookingContent() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState<{ reference: string; status: string } | null>(null);
-  const booking = { ...formData, guests: guestCounts };
-  const dayVisit = formData.experience === "day-outing";
-  const tariff = rates[dayVisit ? "day-outing" : "stay-package"];
+  const offers=useOffers().filter(o=>o.kind==="package");
+  const selected=offers.find(o=>o.id===formData.experience);
+  const dayVisit=selected?!selected.stay:formData.experience==="day-outing";
+  const booking = { ...formData, experience:dayVisit?"day-outing":"stay-package", guests: guestCounts, offer:selected?selectedTariff(selected):undefined };
+  const tariff = { ...rates[dayVisit ? "day-outing" : "stay-package"], ...booking.offer };
   const atThreshold = totalGuests(guestCounts) >= 49;
 
   const guestSelectorRef = useRef<HTMLDivElement>(null);
@@ -239,13 +243,14 @@ function BookingContent() {
     setError("");
     if (name === "experience") {
       setIsCalendarOpen(false);
-      setFormData(prev => ({ ...prev, experience: value, checkOut: value === "day-outing" ? prev.checkIn : "" }));
+      setFormData(prev => ({ ...prev, experience: value, checkOut: value === "day-outing" || offers.find(o=>o.id===value)?.stay===false ? prev.checkIn : "" }));
     } else setFormData(prev => ({ ...prev, [name]: value }));
   }
 
   function handleProceed(e: React.FormEvent) {
     e.preventDefault();
-    const problem = bookingError(booking);
+    const problem = bookingError(booking) || (selected && (!selected.available || (selected.start && (booking.checkIn<selected.start || booking.checkOut>selected.end))) ||
+      (!selected && formData.experience!==booking.experience) ? "Choose a package available for these dates." : "");
     setError(problem);
     if (problem) return;
     setFormData(prev => ({ ...prev, email: prev.email.trim(), phone: phoneNumber(prev.phone) }));
@@ -833,8 +838,9 @@ function BookingContent() {
                   onChange={handleChange}
                   className="w-full pl-4 pr-10 py-4 bg-[#030f26]/30 border border-sand/15 rounded-lg text-sm text-white focus:outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-colors appearance-none cursor-pointer"
                 >
-                  <option value="day-outing" className="bg-[#030a16]">Day Outing Package</option>
-                  <option value="stay-package" className="bg-[#030a16]">Ultimate Stay Package</option>
+                  {!offers.some(o=>o.id==="day-outing")&&<option value="day-outing" className="bg-[#030a16]">Day Outing Package</option>}
+                  {!offers.some(o=>o.id==="stay-package")&&<option value="stay-package" className="bg-[#030a16]">Ultimate Stay Package</option>}
+                  {offers.map(o=><option key={o.id} value={o.id} disabled={!o.available}>{o.title}{!o.available?" · Unavailable":""}</option>)}
                 </select>
                 <ChevronDown className="absolute right-3 top-4.5 w-4 h-4 text-sand/80 pointer-events-none" />
               </div>

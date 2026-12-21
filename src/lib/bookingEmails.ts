@@ -5,11 +5,11 @@ const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<
 const contact = "Lake N Trails Reservations · +91 70584 34645 · lakentrailsglamping@gmail.com";
 const disclaimer = "This enquiry is not a confirmed reservation or a payment receipt.";
 
-function template(title: string, introduction: string, highlight: string, caption: string, details: string[], closing: string) {
+function template(title: string, introduction: string, highlight: string, caption: string, details: string[], closing: string, owner = false) {
   const enquiry = details.length > 0;
-  const cta = enquiry ? "Contact reservations" : "Get verification help";
+  const cta = owner ? "Open dashboard" : enquiry ? "Contact reservations" : "Get verification help";
   const subject = enquiry ? "Lake N Trails enquiry " + highlight : "Lake N Trails email verification help";
-  const link = "mailto:lakentrailsglamping@gmail.com?subject=" + encodeURIComponent(subject);
+  const link = owner ? "https://lakentrails.in/admin" : "mailto:lakentrailsglamping@gmail.com?subject=" + encodeURIComponent(subject);
   const text = ["LAKE N TRAILS · Exotic Glamping", "", title, introduction, "", highlight, caption,
     "", ...details, "", closing, "", cta, link, "", contact, "Adoshi Dam, Khopoli 410203, India"].join("\n");
 
@@ -81,6 +81,12 @@ ${rows ? `<tr><td class="inset" style="padding:30px 40px 0">
 Adoshi Dam, Khopoli 410203, India
 </td></tr></table></td></tr></table></body></html>`;
   return { text, html };
+}
+
+export function ownerEmail(reference: string, pricing: ReturnType<typeof quote>, checkIn: string) {
+  return template("New booking enquiry", "A guest has requested a reservation. Sign in to review the enquiry.",
+    reference, "Awaiting review", [pricing.packageName, "Arrival · " + checkIn, pricing.duration, pricing.guests],
+    "Please check availability before confirming the reservation.", true);
 }
 
 export function verificationEmail(code: string) {
