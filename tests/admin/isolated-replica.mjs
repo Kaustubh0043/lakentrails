@@ -135,6 +135,41 @@ export {POST as metrics} from "./src/app/api/metrics/route";export {POST as admi
   const { db } = await api.bookingDatabase(),
     ctx = (data) => ({ db, user, data });
   assert.equal(db.databaseName, "lakentrails_bookings_development");
+  // Same disposable loopback replica and transaction client, separate Preview fixtures.
+  const preview=db.client.db("lakentrails_bookings_preview");
+  const testCtx=data=>({db:preview,user,data});
+  const refs=[randomUUID(),randomUUID()].map(id=>"LNT-"+id);
+  const enquiries=preview.collection("enquiries");
+  await enquiries.insertMany(refs.map(reference=>({enquiry:{reference,booking:{
+    experience:"stay-package",checkIn:"2031-03-04",checkOut:"2031-03-05",
+    guests:{adults:2,childrenAbove5:0,childrenBelow5:0,infants:0}
+  }}})));
+  const change=(reference,warningToken)=>testCtx({reference,revision:0,status:"Confirmed",
+    value:1000,note:"",acknowledge:!!warningToken,warningToken});
+  await assert.rejects(api.update({...change(refs[0]),user:{...user,role:"Staff"}}),/Manager access/);
+  const first=await api.update(change(refs[0]));
+  const second=await api.update(change(refs[1]));
+  assert(first.warningToken && second.warningToken);
+  assert.equal(await enquiries.countDocuments({"admin.status":"Confirmed"}),0);
+  assert((await api.update(change(refs[0],first.warningToken))).ok);
+  const stale=await api.update(change(refs[1],second.warningToken));
+  assert(!stale.ok&&stale.warnings.some(w=>w.includes("overlap")));
+  assert((await api.update(change(refs[1],stale.warningToken))).ok);
+  assert.equal(await preview.collection("adminAudit").countDocuments({action:/Availability acknowledged/}),2);
+  assert.equal(await enquiries.countDocuments({"admin.history.0.acknowledged.0":{$exists:true}}),2);
+  await assert.rejects(api.inventory(testCtx({save:true,revision:0,approved:true,overnight:3})),/Guest limit/);
+  await api.inventory(testCtx({save:true,revision:0,approved:true,overnight:4}));
+  const extra=[randomUUID(),randomUUID()].map(id=>"LNT-"+id);
+  await enquiries.insertMany(extra.map(reference=>({enquiry:{reference,booking:{
+    experience:"stay-package",checkIn:"2031-03-10",checkOut:"2031-03-11",
+    guests:{adults:3,childrenAbove5:0,childrenBelow5:0,infants:0}
+  }}})));
+  const pending=await Promise.all(extra.map(id=>api.update(change(id))));
+  const concurrent=await Promise.allSettled(extra.map((id,i)=>api.update(change(id,pending[i].warningToken))));
+  assert.equal(concurrent.filter(item=>item.status==="fulfilled"&&item.value.ok).length,1);
+  assert(concurrent.some(item=>item.status==="rejected"&&/Guest limit/.test(item.reason.message)));
+  console.log("Preview manual acknowledgement, stale warning, audit and partial safety limits OK");
+  if(process.argv.includes("--preview-only"))return;
   assert(api.approved());
   const correct = process.env.BOOKING_APPROVED_POLICY_SHA256;
   process.env.BOOKING_APPROVED_POLICY_SHA256 = "invalid";
@@ -360,7 +395,7 @@ export {POST as metrics} from "./src/app/api/metrics/route";export {POST as admi
         note: "",
       }),
     );
-  await assert.rejects(confirm(ref));
+  assert((await confirm(ref)).warningToken);
   await api.inventory(
     ctx({
       approved: true,

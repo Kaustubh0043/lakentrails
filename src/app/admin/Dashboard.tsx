@@ -24,6 +24,7 @@ const initial = { page: 1, status: "All", search: "", sort: "newest" };
 
 function Details({ entry, close, saved, role }: { role: Role; entry: Entry; close: () => void; saved: () => void }) {
   const [selection,setSelection]=useState<string>(entry.status);
+  const [review,setReview]=useState<{warnings:string[];warningToken:string}|null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,14 +54,23 @@ function Details({ entry, close, saved, role }: { role: Role; entry: Entry; clos
           {p.lines.map((line, i) => <p key={i}>{line}</p>)}
         </details>
       </section>
-      <form onSubmit={async event => {
+      <form onChange={event=>{
+        if(event.target.name!=="acknowledge")setReview(null);
+      }} onSubmit={async event => {
         event.preventDefault();
         if (busy) return;
         const fields = Object.fromEntries(new FormData(event.currentTarget));
         setBusy(true);
+        setError("");
         try {
-          await request("update", { ...fields, approved:!!fields.approved,exclusive:!!fields.exclusive,
+          const result=await request("update", { ...fields, approved:!!fields.approved,exclusive:!!fields.exclusive,
+            acknowledge:fields.acknowledge==="on",warningToken:review?.warningToken,
             units:splitUnits(String(fields.units??"")),value:Number(fields.value),adults:Number(fields.adults),children:Number(fields.children),infants:Number(fields.infants),reference: entry.reference, revision: entry.revision });
+          if(result.warningToken){
+            setReview(result);
+            setBusy(false);
+            return;
+          }
           saved();
         } catch (err) {
           setError(err instanceof Error ? err.message : "Could not save changes.");
@@ -70,20 +80,26 @@ function Details({ entry, close, saved, role }: { role: Role; entry: Entry; clos
         <label>Status<select name="status" value={selection} onChange={e=>setSelection(e.target.value)}>{statuses.map(s => <option disabled={role==="Staff" && (["Confirmed","Cancelled"].includes(s)||["Confirmed","Cancelled"].includes(entry.status))} key={s}>{s}</option>)}</select></label>
         {selection==="Confirmed" && entry.status!==selection && <>
           <label>Agreed booking value (₹)<input name="value" required min={0} type="number" defaultValue={p.total??""}/></label>
-          {p.isStay&&<label>Unit codes, comma separated<input name="units" placeholder="T1, R1" required/></label>}
+          {p.isStay&&<label>Unit codes · required when unit limits apply<input name="units" placeholder="T1, R1"/></label>}
           {b.guests?.isLargeEvent&&["adults","children","infants"].map(k=><label key={k}>{k}<input required name={k} type="number" min={0}/></label>)}
           <label className="check"><input type="checkbox" name="exclusive"/>Exclusive resort use</label>
           {role==="Owner"&&<label className="check"><input type="checkbox" name="approved"/>Approve large group</label>}
         </>}
         <label>Internal note<textarea name="note" rows={3} maxLength={1500} placeholder="Visible only to administrators" /></label>
+        {review&&<div className="notice" key={review.warningToken} role="alert">
+          <strong>Check availability before confirming</strong>
+          {review.warnings.map(w=><p key={w}>{w}</p>)}
+          <label className="check"><input required type="checkbox" name="acknowledge"/>I checked availability with the resort and accept these warnings.</label>
+        </div>}
         {error && <p role="alert">{error}</p>}
-        <button className="gold" disabled={busy}><CheckCircle2 />{busy ? "Saving…" : "Save changes"}</button>
+        <button className="gold" disabled={busy}><CheckCircle2 />{busy ? "Saving…" : review ? "Confirm reservation" : "Save changes"}</button>
       </form>
       <section><h3>Activity history</h3>
         {entry.history.slice().reverse().map((item, i) => <div className="change" key={i}>
           <p>{date(item.at, true)} IST · {item.actor}</p>
           {item.from !== item.to && <strong>{item.from} → {item.to}</strong>}
           {item.note && <div>{item.note}</div>}
+          {item.acknowledged?.length&&<p>Availability acknowledged · {item.acknowledged.join(" ")}</p>}
         </div>)}
         <p>New enquiry · {date(entry.acceptedAt, true)} IST</p>
       </section>
@@ -176,7 +192,7 @@ export default function Dashboard({role,email}:{role:Role;email:string}) {
       </div>
       {area==="overview"?<Overview result={result} role={role} busy={busy} error={error} refresh={()=>update(initial)} go={go} filter={filter}/>:
       area!=="list"?<Workspace key={area} area={area} role={role} go={go}/>:<>
-      {result&&!result.inventoryReady&&<p className="notice">Confirmations are blocked until the owner approves inventory and capacity. Enquiries remain open.</p>}
+      {result&&!result.inventoryReady&&<p className="notice">Capacity unknown. Check availability with the resort before confirming.</p>}
       <header><div><small>Reservations</small><h1>Enquiries</h1></div>
         <button onClick={() => update(query)} aria-label="Refresh enquiries"><RefreshCw /> <span>Refresh</span></button>
       </header>

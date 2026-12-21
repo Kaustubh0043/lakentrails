@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { limits,type Rules } from "@/lib/management/inventory";
+import { limits,manualRules,type Rules } from "@/lib/management/inventory";
 import { originals,selectedTariff,type Offer } from "@/lib/management/offers";
 
 export type Run=(action:string,data:Record<string,unknown>)=>Promise<void>;
@@ -13,19 +13,24 @@ export function Inventory({inventory,run}:{inventory?:{rules:Rules;revision:numb
   return <form className="box" onSubmit={e=>{
     e.preventDefault();const fields=formValues(e.currentTarget);
     const values:Record<string,unknown>={...fields,revision:inventory?.revision??0,approved:fields.approved==="on",save:true};
-    for(const key of Object.keys(limits))values[key]=Number(fields[key]);
+    for(const key of Object.keys(limits))values[key]=fields[key]===""?null:Number(fields[key]);
     for(const key of Object.keys(switches))values[key]=fields[key]==="yes";
     values.blocks=blocks.map((_,i)=>({start:fields["start"+i],end:fields["end"+i],units:splitUnits(fields["units"+i]),
       blackout:!!fields["blackout"+i],override:fields["override"+i]?Number(fields["override"+i]):null}));
     void run("inventory",values);
   }}>
     <h2>Guest and unit limits</h2>
-    <p>Use zero for unavailable categories. Unit codes start at T1 for tents, R1 for rooms and O1 for other units. Unit child limits include infants.</p>
+    <p>Only enter verified limits. Blank means unknown. Zero means unavailable. Unit codes start at T1, R1 and O1. Child limits include infants.</p>
     <div className="fields">
-      {(Object.keys(limits) as (keyof typeof limits)[]).map(k=><label key={k}>{limits[k]}<input type="number" min={0} name={k} defaultValue={r?.[k]} required/></label>)}
-      {(Object.keys(switches) as (keyof typeof switches)[]).map(k=><label key={k}>{switches[k]}<select required name={k} defaultValue={r?r[k]?"yes":"no":""}><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option></select></label>)}
-      {(Object.keys(times) as (keyof typeof times)[]).map(k=><label key={k}>{times[k]} · IST<input type="time" name={k} required defaultValue={r?.[k]}/></label>)}
+      {(Object.keys(limits) as (keyof typeof limits)[]).map(k=><label key={k}>{limits[k]}<input type="number" min={k==="group"?1:0} name={k} placeholder="Unknown" defaultValue={r?.[k]??""}/></label>)}
     </div>
+    <details><summary>Counting rules, approvals and hours</summary>
+      <div className="fields">
+        {(Object.keys(switches) as (keyof typeof switches)[]).map(k=><label key={k}>{switches[k]}<select name={k} defaultValue={(r??manualRules)[k]?"yes":"no"}><option value="yes">Yes</option><option value="no">No</option></select></label>)}
+        {(Object.keys(times) as (keyof typeof times)[]).map(k=><label key={k}>{times[k]} · IST<input type="time" name={k} defaultValue={(r??manualRules)[k]}/></label>)}
+      </div>
+      <p>Leave day hours blank to check the full date for conflicts.</p>
+    </details>
     <h2>Maintenance, closures and event limits</h2>
     {blocks.map((b,i)=><fieldset key={i+"-"+b.start+"-"+b.end} className="fields">
       <label>First day<input type="date" required name={"start"+i} defaultValue={b.start}/></label>
@@ -37,7 +42,7 @@ export function Inventory({inventory,run}:{inventory?:{rules:Rules;revision:numb
     </fieldset>)}
     <button type="button" onClick={()=>setBlocks([...blocks,{start:"",end:"",units:[],blackout:false,override:null}])}>Add period</button>
     <label className="check"><input type="checkbox" required name="approved"/>I have verified these rules and approve their use for confirmations.</label>
-    <button className="gold">Approve inventory</button>
+    <button className="gold">Save verified rules</button>
   </form>;
 }
 export function Manual({run,offers}:{run:Run;offers:Offer[]}){

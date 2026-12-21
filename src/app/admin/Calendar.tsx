@@ -35,7 +35,7 @@ export function Calendar({rows,rules,view,start,end,navigate,manual}:{rows:Reser
       {["Month","Week","List"].map(v=><button key={v} aria-pressed={view===v} onClick={()=>navigate(date,v)}>{v}</button>)}
       <button onClick={manual}><CalendarPlus/>New enquiry</button>
     </div>
-    {!rules&&<p className="notice">Confirmations blocked until the owner approves capacity.</p>}
+    {!rules&&<p className="notice">Verify availability manually before confirming reservations.</p>}
     {view!=="List"&&<div className="month">
       {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=><span key={d}>{d}</span>)}
       {days.map((d,i)=>{
@@ -53,7 +53,7 @@ export function Calendar({rows,rules,view,start,end,navigate,manual}:{rows:Reser
     </div>}
     <div className="tools"><h2>{view==="List"?start+" – "+end:date}</h2>
     <select aria-label="Movement" value={kind} onChange={e=>setKind(e.target.value)}>{["All","Arrivals","Departures","Confirmed"].map(k=><option key={k}>{k}</option>)}</select></div>
-    {rules&&<p>Capacity · {rules.overnight} overnight · {rules.day} day visitors {rules.shared&&" · "+rules.combined+" combined"} · {rules.arrival} to {rules.departure} IST</p>}
+    <p>Capacity · {rules?.overnight??"Unknown"} overnight · {rules?.day??"Unknown"} day visitors {rules?.shared&&" · "+(rules.combined??"Unknown")+" combined"} {rules&&`· ${rules.arrival} to ${rules.departure} IST`}</p>
     <div className="panels">{filtered.map(r=><section key={r.reference}><small>{r.status}</small><h3>{r.booking.name}</h3>
       <p>{r.booking.checkIn} — {r.booking.checkOut} · {r.pricing.duration}</p>
       <p>{r.pricing.guests} {r.allocation?.units.join(", ")}</p><p>{r.reference}</p></section>)}

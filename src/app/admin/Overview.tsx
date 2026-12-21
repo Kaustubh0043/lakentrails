@@ -41,7 +41,7 @@ function Summary({role,go,result,filter}:Props){
   const transactions=ledger?.flatMap(r=>r.payments).filter(p=>p.date>=start&&p.date<=today)??[];
   const net=transactions.reduce((total,p)=>total+p.amount,0);
   return <>
-    {!result?.inventoryReady&&<div className="guard"><ShieldAlert/><div><strong>Confirmations paused</strong><p>Enquiries remain open while the owner verifies capacity.</p></div>
+    {!result?.inventoryReady&&<div className="guard"><ShieldAlert/><div><strong>Manual availability checks</strong><p>Capacity is unknown. Confirm availability with the resort before reserving.</p></div>
       {role==="Owner"&&<button onClick={()=>go("inventory")}>Review inventory</button>}</div>}
     <div className="tiles">{cards.map(([key,label,Icon])=><button key={key} onClick={()=>filter(key)}>
       <Icon/><strong>{result?.stats[key]}</strong>{label}

@@ -1,8 +1,8 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { mongo } from "mongoose";
 import { bookingError, emailAddress, phoneNumber, quote, resortToday, type Booking } from "../booking";
 import { audit, collection, day, ensure, field, transaction, type Context, type Data } from "./base";
-import { conflict, limits, unitCodes, type Allocation, type Rules } from "./inventory";
+import { conflict, limits, manualRules, warnings, validUnit, type Allocation } from "./inventory";
 import { statuses, type Status } from "../adminTypes";
 import { priceSelection } from "./catalog";
 
@@ -15,22 +15,25 @@ function units(input:unknown) {
   return input.map(u=>field(u,10).toUpperCase());
 }
 function rules(input:Data) {
-  const r={} as Rules;
-  for(const key of Object.keys(limits) as (keyof typeof limits)[])r[key]=number(input[key]);
-  ensure(r.group>0&&r.maxGroup>=r.group&&r.tents+r.rooms+r.other<=1000,"Check group or inventory limits.");
+  const r={...manualRules};
+  for(const key of Object.keys(limits) as (keyof typeof limits)[])r[key]=input[key]==null?null:number(input[key]);
+  ensure((r.group==null||r.group>0&&(r.maxGroup==null||r.maxGroup>=r.group))&&
+    (r.tents??0)+(r.rooms??0)+(r.other??0)<=1000,"Check group or inventory limits.");
   for(const key of ["shared","countChildren","countInfants","approveGroups","allowExclusive"] as const){
-    const v=input[key];ensure(typeof v==="boolean","Complete all policy selections.");r[key]=v;
+    const v=input[key]??manualRules[key];ensure(typeof v==="boolean","Check policy selections.");r[key]=v;
   }
-  ensure(!r.shared||r.combined>0,"Enter combined capacity.");
+  ensure(!r.approveGroups||r.group!=null,"Set a threshold for owner group approval.");
+  ensure(r.shared||r.combined==null,"Enable shared capacity to apply a combined limit.");
   for(const key of ["arrival","departure","dayStart","dayEnd"] as const){
+    if(input[key]==null||input[key]==="")continue;
     const v=field(input[key],5);ensure(/^([01]\d|2[0-3]):[0-5]\d$/.test(v),"Invalid time.");r[key]=v;
   }
-  ensure(r.dayStart<r.dayEnd,"Day visits must end after arrival.");
-  const valid=new Set(unitCodes(r));
-  ensure(Array.isArray(input.blocks)&&input.blocks.length<=100,"Invalid blocks.");
-  r.blocks=input.blocks.map(b=>{
+  ensure((!r.dayStart&&!r.dayEnd)||(r.dayStart&&r.dayStart<r.dayEnd),"Enter both day visit hours or leave both blank.");
+  const blocks=input.blocks??[];
+  ensure(Array.isArray(blocks)&&blocks.length<=100,"Invalid blocks.");
+  r.blocks=blocks.map(b=>{
     const start=day(b.start),end=day(b.end),list=units(b.units);
-    ensure(start<=end&&list.every(u=>valid.has(u)),"Check block dates and unit codes.");
+    ensure(start<=end&&list.every(u=>validUnit(r,u)),"Check block dates and unit codes.");
     return {start,end,units:list,blackout:b.blackout===true,override:b.override===null?null:number(b.override)};
   });
   const overrides=r.blocks.filter(b=>b.override!==null).sort((a,b)=>a.start.localeCompare(b.start));
@@ -72,6 +75,7 @@ export async function update({db,user,data}:Context) {
     const from:Status=prior.admin?.status??"New";
     ensure(from!==status||note,"Change the status or add a note.");
     const set:mongo.Document={"admin.status":status};
+    let acknowledged:string[]=[];
     if(from!==status&&[from,status].some(s=>s==="Cancelled"||s==="Confirmed"))
       ensure(user.role!=="Staff","Manager access required.",403);
     if(from!==status&&from==="Confirmed") {
@@ -80,8 +84,9 @@ export async function update({db,user,data}:Context) {
     }
     if(from!==status&&status==="Confirmed"){
       // A shared write serializes transactions even when two different enquiry documents are updated.
-      const config=await collection(db,"resortSettings").findOneAndUpdate({_id:"inventory"},{$inc:{lock:1}},{session});
-      ensure(config?.rules&&config.approvedBy,"Owner approval of inventory is required.",409);
+      const config=await collection(db,"resortSettings").findOneAndUpdate({_id:"inventory"},{$inc:{lock:1}},{session,upsert:true});
+      ensure(!config?.rules||config.approvedBy,"Owner review of existing rules is required.",409);
+      const policy=config?.rules??manualRules;
       const b=prior.enquiry.booking,g=b.guests;
       const large=g.isLargeEvent;
       const a:Allocation={reference,start:day(b.checkIn),end:day(b.checkOut),stay:b.experience==="stay-package",
@@ -90,17 +95,25 @@ export async function update({db,user,data}:Context) {
         exclusive:data.exclusive===true,approved:user.role==="Owner"&&data.approved===true};
       ensure(!large||a.adults+a.children+a.infants>=50,"Enter actual group numbers.");
       ensure(a.start>=resortToday(),"Cannot confirm a past arrival.");
-      const reason=conflict(config.rules,[...await allocations(db,session,a.start,a.end),a]);
+      const existing=await allocations(db,session,a.start,a.end);
+      const reason=conflict(policy,[...existing,a]);
       ensure(!reason,reason,409);
+      acknowledged=warnings(policy,a,existing);
+      if(acknowledged.length){
+        const token=createHash("sha256").update(JSON.stringify([user.email,revision,config?.revision??0,a,
+          existing.map(o=>o.reference).sort(),acknowledged])).digest("hex");
+        if(data.acknowledge!==true||data.warningToken!==token)
+          return {ok:false,warnings:acknowledged,warningToken:token};
+      }
       set["admin.allocation"]=a;
       set["admin.value"]=number(data.value,0,100000000);
       set["admin.everConfirmed"]=true;
       set["admin.confirmedAt"]=new Date();
     }
-    const change={actor:user.email,from,to:status,note,at:new Date()};
+    const change={actor:user.email,from,to:status,note,at:new Date(),...(acknowledged.length?{acknowledged}:{})};
     set["admin.history"]=[...(prior.admin?.history??[]),change];
     await records.updateOne({_id:prior._id},{$inc:{"admin.revision":1},$set:set},{session});
-    await audit(db,user,"enquiry "+from+" → "+status,reference,session);
+    await audit(db,user,"enquiry "+from+" → "+status+(acknowledged.length?" · Availability acknowledged: "+acknowledged.join(" "):""),reference,session);
     return {ok:true};
   });
 }
